@@ -52,10 +52,11 @@ Sistem ini dibangun di atas lima aturan arsitektur yang tidak dapat dilanggar (*
   - Verifikator rantai hash SHA-256 independen.
   - Formulir pelaporan & penanganan sengketa pemilu.
   - Pusat peringatan operasional otomatis (*Alert Center*: badai login gagal, stall partisipasi, freeze aktif).
-- **Keamanan Tingkat Tinggi**:
+- **Keamanan & Usability Tingkat Tinggi (10 Heuristik Nielsen)**:
   - Autentikasi operator berbasis sesi HMAC-SHA256 cookie `httpOnly`.
   - Dukungan **2FA TOTP (Google Authenticator / RFC 6238)** dilengkapi kode pemulihan cadangan sekali pakai.
   - Tanda tangan digital kriptografis **Ed25519 (RFC 8032)** pada Berita Acara dan arsip pemilu.
+  - Antarmuka dirancang mengikuti **10 Prinsip Heuristik Usability Jakob Nielsen** (indikator status jaringan/sinkronisasi *real-time*, dialog konfirmasi *high-friction* `AlertDialog`, pintasan keyboard PPUR, pratinjau validasi CSV DPT, pemulihan error terarah, dan pusat bantuan kontekstual per peran).
 
 ---
 
@@ -190,7 +191,8 @@ npm run build
 │   │   ├── kpum/             # Dashboard KPUM & Berita Acara Model C-KWE
 │   │   ├── pleno/            # Monitor Pengawasan Panwaslu & Alert Center
 │   │   ├── ppur/             # Meja Pencarian DPT & Slip Token
-│   │   └── public-portal/    # Portal Publik & Profil Kandidat
+│   │   ├── public-portal/    # Portal Publik & Profil Kandidat
+│   │   └── shared/           # Komponen UX bersama (HelpGuideDialog, LiveSyncBadge, dll.)
 │   ├── hooks/                # Custom hooks (SSE, polling, mobile)
 │   └── lib/                  # Logika bisnis, server auth, kriptografi & Prisma
 ├── scripts/

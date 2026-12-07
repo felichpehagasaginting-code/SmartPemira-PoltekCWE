@@ -19,7 +19,7 @@ Pemira Poltek CWE dilaksanakan **100% online** menggunakan gawai (*smartphone*/l
 ### 2. Cara Mencoblos di Bilik Suara (`/pemilih`)
 1. Buka peramban (Chrome/Safari) di HP Anda dan kunjungi alamat portal pemilih:
    - `[URL_APLIKASI]/pemilih` (atau langsung pindai **QR Code** dari slip token).
-2. Masukkan **Token 6 Karakter** lalu tekan **Masuk ke Bilik Suara**.
+2. Masukkan **Token 6 Karakter** lalu tekan **Masuk ke Bilik Suara** (atau tekan `Enter`). Huruf mirip seperti `0/O` dan `1/I` tidak digunakan; jika ragu, klik tombol **Panduan Memilih** di kanan atas halaman `/pemilih`.
 3. Anda akan melewati **3 tahap surat suara** secara berurutan:
    - **Surat Suara 1 — DPM**: Pilih pasangan calon pimpinan DPM atau pilih **Suara Kosong** di kartu terakhir.
    - **Surat Suara 2 — BEM / PRESMA**: Pilih pasangan calon Presma & Wapresma atau **Suara Kosong**.
@@ -42,7 +42,7 @@ Pemira Poltek CWE dilaksanakan **100% online** menggunakan gawai (*smartphone*/l
 Seluruh petugas mengakses sistem melalui **satu gerbang login utama** di halaman depan (`/`). Setelah login, menu di bilah atas otomatis menyesuaikan hak akses peran Anda.
 
 ### 1. Petugas Meja PPUR (`ppur`)
-- **Menerbitkan Token**: Cari nama atau NIM mahasiswa di kolom pencarian DPT. Jika status masih **`BELUM_MEMILIH`**, klik **TERBITKAN TOKEN + QR** dan berikan kode/QR kepada mahasiswa.
+- **Menerbitkan Token**: Tekan `/` untuk langsung fokus ke kolom pencarian DPT (atau `Esc` untuk membersihkan), lalu cari nama/NIM mahasiswa. Jika status masih **`BELUM_MEMILIH`**, klik **TERBITKAN TOKEN + QR** dan berikan kode/QR kepada mahasiswa. Jika menerbitkan ulang saat status **`DALAM_ANTREAN`**, sistem akan meminta konfirmasi agar token lama tidak terhanguskan tanpa sengaja.
 - **Mencabut Token Bermasalah**: Jika slip token hilang atau HP mahasiswa bermasalah sebelum mencoblos (`DALAM_ANTREAN`), klik **Cabut Token** agar hak pilih kembali ke `BELUM_MEMILIH` dan token baru dapat diterbitkan.
 
 ### 2. Komisioner KPUM (`kpum`)
@@ -51,12 +51,12 @@ Seluruh petugas mengakses sistem melalui **satu gerbang login utama** di halaman
   2. Klik **+ Tambah Paslon Baru** untuk mendaftarkan paslon baru, atau klik **Kelola & Foto** pada kartu paslon yang sudah ada.
   3. Di tab **Profil & Visi Misi**, lengkapi nomor urut, nama Ketua/Presma, Wakil, Ketua 2 (khusus DPM), visi, dan misi.
   4. Di tab **Foto Anggota Paslon (BLOB)**, klik **Unggah Foto** / **Ganti Foto** per peran. Sistem otomatis memotong dan mengompresi foto ke rasio **3:4 WebP (~50 KB)** sebelum menyimpannya ke Turso Cloud.
-- **Manajemen DPT**: Buka tab **Manajemen DPT** untuk mengimpor data mahasiswa secara massal menggunakan format CSV.
-- **Kontrol Tahapan & Pleno**: Buka tab **Tahapan & Pleno** untuk membuka/menutup pemungutan suara, mengaktifkan *Emergency Freeze*, dan menekan **BUKA BRANKAS SIDANG PLENO** setelah pemungutan selesai.
+- **Manajemen DPT**: Buka tab **Manajemen DPT** untuk mengimpor data mahasiswa secara massal menggunakan format CSV (dapat menempel teks langsung atau mengunggah file **`.csv`**, dilengkapi **Template CSV** dan pratinjau validasi format sebelum impor).
+- **Kontrol Tahapan & Pleno**: Buka tab **Tahapan & Pleno** untuk membuka/menutup pemungutan suara, mengaktifkan *Emergency Freeze*, dan menekan **BUKA KOTAK SUARA DIGITAL (PLENO UNLOCK)** setelah pemungutan selesai (memerlukan konfirmasi ketik `BUKA PLENO` untuk mencegah salah klik).
 - **Berita Acara**: Buka tab **Berita Acara** setelah pleno terbuka untuk melihat rekapitulasi Model C-KWE, QR verifikasi, dan mencetak/ekspor PDF.
 
 ### 3. Panwaslu (`panwaslu`) & Saksi (`saksi01`)
-- **Monitor Real-Time**: Pantau grafik partisipasi, log audit *append-only* (tanpa pilihan suara), dan keutuhan **5 Rantai Hash SHA-256** prodi secara langsung.
+- **Monitor Real-Time**: Pantau grafik partisipasi, log audit *append-only* (dilengkapi filter kategori cepat: *Semua*, *Suara*, *Token*, *Keamanan*, *Sengketa*), dan keutuhan **5 Rantai Hash SHA-256** prodi (dengan tombol salin hash 1-klik) secara langsung.
 - **Penanganan Sengketa & Emergency Freeze**: Tindak lanjuti tiket laporan pelanggaran mahasiswa dan aktifkan **Emergency Freeze** apabila terjadi pelanggaran serius di lapangan.
 - **Tanda Tangan Pleno (*Multisig*)**: Setelah pemungutan ditutup, berikan persetujuan tanda tangan digital pada dokumen Berita Acara Model C-KWE.
 

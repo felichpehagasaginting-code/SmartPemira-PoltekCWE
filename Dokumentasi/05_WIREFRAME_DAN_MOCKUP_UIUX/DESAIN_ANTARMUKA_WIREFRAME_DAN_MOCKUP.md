@@ -29,6 +29,7 @@
    - 7.5 [Modul Live Audit Monitor Panwaslu & Rantai Hash](#75-modul-live-audit-monitor-panwaslu--rantai-hash)
    - 7.6 [Modul Portal Publik & Verifikasi Struk Mandiri](#76-modul-portal-publik--verifikasi-struk-mandiri)
 8. [Matriks Kepatuhan Aksesibilitas (WCAG AAA) & Micro-Interactions](#8-matriks-kepatuhan-aksesibilitas-wcag-aaa--micro-interactions)
+9. [Penerapan 10 Prinsip Heuristik Usability Jakob Nielsen](#9-penerapan-10-prinsip-heuristik-usability-jakob-nielsen)
 
 ---
 
@@ -705,6 +706,25 @@ Portal informasi publik terbuka (`/public`) menyediakan akses informasi pemiliha
    Indikator online pada monitor Panwaslu menggunakan animasi denyut halus (*subtle pulse*) dengan opacity bergantian $0.4 \leftrightarrow 1.0$ setiap 2 detik.
 3. **Konfirmasi Sentuh Taktil (Haptic Visual Feedback)**:
    Saat kartu kandidat disentuh, kartu memberikan umpan balik visual instan: translasi $+1\text{px}$ ke kanan-bawah dan pengurangan offset bayangan menjadi `2px 2px 0px`, menirukan sensasi fisik tombol sakelar mekanis.
+
+---
+
+## 9. Penerapan 10 Prinsip Heuristik Usability Jakob Nielsen
+
+Untuk memastikan seluruh antarmuka pemilih maupun panitia bebas dari kebingungan operasional (*cognitive load*), sistem menerapkan ke-10 prinsip heuristik usability Jakob Nielsen secara terstruktur melalui komponen bersama (`src/components/shared/ux-primitives.tsx` dan `src/components/shared/help-guide-dialog.tsx`):
+
+| # | Prinsip Heuristik Nielsen | Penerapan Teknis pada Smart Pemira |
+|---|---|---|
+| **H1** | *Visibility of System Status* | `NetworkStatusPill` (`TERHUBUNG`/`OFFLINE`) pada navbar operator, `LiveSyncBadge` (*"Sinkron • X dtk lalu"* + tombol Segarkan) di PPUR & KPUM, serta indikator SSE/Polling di Panwaslu. |
+| **H2** | *Match Between System and the Real World* | Penyederhanaan salinan antarmuka (menghapus jargon internal *PRD/RBAC* dari layar pengguna akhir) menuju istilah pemilu mahasiswa yang akrab (*Suara Kosong*, *Pleno Terbuka*). |
+| **H3** | *User Control and Freedom* | Tombol **Keluar Bilik** dengan `AlertDialog` aman di bilik suara, tombol **Clear (`×`)** pencarian di PPUR & KPUM, banner panduan *dismissible* di Portal Publik, serta tautan kembali ke Portal Utama di `/cek-struk` dan `/verify`. |
+| **H4** | *Consistency and Standards* | Mengganti seluruh `window.confirm()` bawaan browser (seperti *Pleno Unlock* dan hapus paslon) dengan komponen `AlertDialog` shadcn/ui yang konsisten dengan gaya *Tactile Neo-Brutalism*. |
+| **H5** | *Error Prevention* | *High-friction typed confirmation* (`BUKA PLENO`) pada Pleno Unlock, konfirmasi `AlertDialog` untuk *Emergency Freeze*, *Cabut Token*, *Terbit Ulang Token Aktif*, dan *Kunci Suaraku*; deteksi otomatis karakter ambigu (`0/O`, `1/I`) pada gerbang token; serta pratinjau validasi CSV DPT sebelum impor. |
+| **H6** | *Recognition Rather Than Recall* | Kartu ringkasan review bilik menampilkan foto mini, nomor urut, nama lengkap paslon, dan badge warna kategori; *Quick Event Filter Pills* (`Semua`, `Suara`, `Token`, `Keamanan`, `Sengketa`) pada Audit Log Panwaslu. |
+| **H7** | *Flexibility and Efficiency of Use* | Pintasan keyboard `/` (fokus pencarian) dan `Esc` (bersihkan query) di Meja PPUR, tombol `Enter` di gerbang token, serta fitur **Upload File `.csv`** dan **Template CSV** pada Import DPT KPUM. |
+| **H8** | *Aesthetic and Minimalist Design* | `CopyableHash` meringkas hash rantai SHA-256 yang panjang disertai tombol salin 1-klik, dan banner pengantar di beranda dapat ditutup permanen (`localStorage`). |
+| **H9** | *Help Users Recognize, Diagnose, and Recover from Errors* | `ErrorRetryCard` dengan tombol **Coba Lagi** saat gagal memuat data di KPUM, PPUR, dan Panwaslu; pemetaan kode error token (`EXPIRED_TOKEN`, `REVOKED_TOKEN`, `LOCKED_TOKEN`, `FROZEN`) ke langkah pemulihan yang jelas; serta petunjuk reset sandi di layar login. |
+| **H10** | *Help and Documentation* | `HelpGuideDialog` kontekstual (`? BANTUAN` di navbar operator & `Panduan Memilih` di `/pemilih`) berisi langkah kerja, daftar pintasan, dan glosarium sesuai peran aktif, ditambah `InfoTooltip` pada kontrol kritis. |
 
 ---
 *Disahkan oleh:*  
