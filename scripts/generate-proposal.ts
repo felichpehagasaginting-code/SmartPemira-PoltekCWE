@@ -430,7 +430,7 @@ async function generate() {
           ),
           listP(
             "5.",
-            "Mengevaluasi keandalan fungsional dan performa sistem melalui automated unit testing (43 test suite Vitest), pengujian konkurensi (30 voting serentak), dan pengujian integrasi deployment cloud serverless (Turso LibSQL + Vercel)."
+            "Mengevaluasi keandalan fungsional dan performa sistem melalui automated unit testing (10 test suite dengan 81 kasus uji Vitest), pengujian konkurensi (30 voting serentak), dan pengujian integrasi deployment cloud serverless (Turso LibSQL + Vercel)."
           ),
 
           heading2("1.5 Manfaat Penelitian"),
@@ -705,7 +705,7 @@ async function generate() {
           ),
           listP(
             "5.",
-            "Arsitektur Basis Data Dual-Mode dan Antarmuka Ergonomis Dual-Environment: Sistem dirancang menggunakan pola adapter dual-mode pada lapisan basis data, memungkinkan eksekusi secara offline di LAN tertutup kampus (SQLite on-premise) demi kekebalan terhadap serangan siber eksternal pada hari-H pemilihan, sekaligus mendukung deployment produksi cloud serverless global (Turso LibSQL di Vercel). Antarmuka pengguna mengadopsi polaritas tema ganda: Warm Oat Milk (#F6F4EE) pada bilik suara untuk kenyamanan visual pemilih dan Obsidian Forest (#0D1512) pada layar pleno dan monitor Panwaslu untuk penayangan sinematik bebas silau."
+            "Arsitektur Basis Data Dual-Mode dan Antarmuka Ergonomis Berbasis Heuristik Nielsen: Sistem dirancang menggunakan pola adapter dual-mode pada lapisan basis data, memungkinkan eksekusi secara offline di LAN tertutup kampus (SQLite on-premise) demi kekebalan terhadap serangan siber eksternal pada hari-H pemilihan, sekaligus mendukung deployment produksi cloud serverless global (Turso LibSQL di Vercel). Antarmuka pengguna mengusung estetika Neo-Editorial Botanical (kanvas Warm Oat Milk #F6F4EE berpadu Tactile Neo-Brutalism pada bilik suara dan Bento Grid berdensitas tinggi pada terminal panitia) serta menerapkan 10 Prinsip Heuristik Usability Jakob Nielsen."
           ),
 
           new Paragraph({ children: [new PageBreak()] }),
@@ -767,7 +767,7 @@ async function generate() {
             "2. Kinerja, Caching & Efisiensi Cloud: Waktu respons pengiriman suara di bilik berada di bawah 500 milidetik; antarmuka admin menggunakan In-Memory SWR Cache (perpindahan menu 0 ms), visibility-aware polling, throttle token kedaluwarsa, serta caching sessionSecret dan paralelisasi login untuk memangkas latensi dan rows-read Turso."
           ),
           bodyP(
-            "3. Aksesibilitas & Ergonomi: Memenuhi kepatuhan kontras warna WCAG AA; mendukung navigasi layar sentuh (touchscreen) dan keyboard fisik; antarmuka mobile-responsive bebas pergeseran tata letak (zero Cumulative Layout Shift)."
+            "3. Aksesibilitas, Ergonomi & 10 Heuristik Usability Jakob Nielsen (Nielsen, 1994): Memenuhi kepatuhan kontras warna WCAG AA; mendukung navigasi layar sentuh (touchscreen) dan keyboard fisik (pintasan '/' fokus pencarian dan 'Esc' bersihkan filter di meja PPUR, serta tombol 'Enter' di gerbang token); antarmuka mobile-responsive bebas pergeseran tata letak (zero Cumulative Layout Shift). Seluruh modul juga menerapkan 10 prinsip heuristik Nielsen, meliputi visibilitas status jaringan dan sinkronisasi real-time (NetworkStatusPill & LiveSyncBadge), pencegahan kesalahan kritis melalui dialog konfirmasi high-friction (AlertDialog ketik 'BUKA PLENO' untuk Pleno Unlock, konfirmasi Emergency Freeze, deteksi karakter ambigu token 0/O/1/I, serta pratinjau validasi CSV DPT), pemulihan kesalahan terarah (ErrorRetryCard), dan pusat bantuan kontekstual per peran (HelpGuideDialog)."
           ),
 
           heading2("3.3 Perancangan Arsitektur Basis Data Zero-Knowledge"),
@@ -809,7 +809,7 @@ async function generate() {
           ),
           listP(
             "a.",
-            "Automated Unit Testing: Menguji seluruh fungsi kriptografi (token generator, time-jitter, hash chaining SHA-256, RFC 6238 TOTP, dan RFC 8032 Ed25519) menggunakan test harness Vitest 5 yang mencakup 43 kasus uji otomatis."
+            "Automated Unit Testing: Menguji seluruh fungsi kriptografi (token generator, time-jitter, hash chaining SHA-256, RFC 6238 TOTP, dan RFC 8032 Ed25519), triase sengketa, dan transaksi kotak suara menggunakan test harness Vitest 5 yang mencakup 10 test suite (81 kasus uji otomatis)."
           ),
           listP(
             "b.",
@@ -991,6 +991,10 @@ async function generate() {
           ),
           bodyP(
             "National Institute of Standards and Technology (NIST). (2015). Secure Hash Standard (SHS). Federal Information Processing Standards Publication (FIPS PUB 180-4). U.S. Department of Commerce.",
+            false
+          ),
+          bodyP(
+            "Nielsen, J. (1994). Usability Engineering. San Francisco, CA: Morgan Kaufmann.",
             false
           ),
           bodyP(
