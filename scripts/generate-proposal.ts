@@ -761,10 +761,10 @@ async function generate() {
 
           heading3("3.2.2 Kebutuhan Non-Fungsional (Non-Functional Requirements)"),
           bodyP(
-            "1. Keamanan: Seluruh transaksi suara terisolasi zero-knowledge; token sensitif di-hash SHA-256; password operator di-hash scrypt; rahasia 2FA dienkripsi AES-256-GCM; integritas audit log append-only."
+            "1. Keamanan: Seluruh transaksi suara terisolasi zero-knowledge; token sensitif di-hash SHA-256; password operator di-hash scrypt; cookie sesi dilindungi flag httpOnly + Secure di produksi; rahasia 2FA dienkripsi AES-256-GCM; kunci Ed25519 mendukung injeksi environment variable serverless (PEMIRA_BA_PRIVATE_KEY_PEM) serta Multi-Signature kuorum; rate-limiter persisten lintas instance (Upstash Redis / RateLimitBucket); integritas audit log append-only disertai structured JSON logging."
           ),
           bodyP(
-            "2. Kinerja, Caching & Efisiensi Cloud: Waktu respons pengiriman suara di bilik berada di bawah 500 milidetik; antarmuka admin menggunakan In-Memory SWR Cache (perpindahan menu 0 ms), visibility-aware polling, throttle token kedaluwarsa, serta caching sessionSecret dan paralelisasi login untuk memangkas latensi dan rows-read Turso."
+            "2. Kinerja, Caching & Efisiensi Cloud: Waktu respons pengiriman suara di bilik berada di bawah 500 milidetik; basis data dilengkapi composite indexes Prisma pada tabel BallotBox, Voter, VotingToken, dan AuditLog untuk memangkas rows-read Turso; antarmuka admin menggunakan In-Memory SWR Cache (perpindahan menu 0 ms), visibility-aware polling, serta pencadangan otomatis terjadwal via GitHub Actions."
           ),
           bodyP(
             "3. Aksesibilitas, Ergonomi & 10 Heuristik Usability Jakob Nielsen (Nielsen, 1994): Memenuhi kepatuhan kontras warna WCAG AA; mendukung navigasi layar sentuh (touchscreen) dan keyboard fisik (pintasan '/' fokus pencarian dan 'Esc' bersihkan filter di meja PPUR, serta tombol 'Enter' di gerbang token); antarmuka mobile-responsive bebas pergeseran tata letak (zero Cumulative Layout Shift). Seluruh modul juga menerapkan 10 prinsip heuristik Nielsen, meliputi visibilitas status jaringan dan sinkronisasi real-time (NetworkStatusPill & LiveSyncBadge), pencegahan kesalahan kritis melalui dialog konfirmasi high-friction (AlertDialog ketik 'BUKA PLENO' untuk Pleno Unlock, konfirmasi Emergency Freeze, deteksi karakter ambigu token 0/O/1/I, serta pratinjau validasi CSV DPT), pemulihan kesalahan terarah (ErrorRetryCard), dan pusat bantuan kontekstual per peran (HelpGuideDialog)."

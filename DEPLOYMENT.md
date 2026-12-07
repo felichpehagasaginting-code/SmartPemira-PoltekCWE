@@ -92,7 +92,11 @@ Sebelum membuka gerbang pemungutan suara resmi di *production*:
    - Atau gunakan akun `itpo` pada tab **Manajemen Operator** untuk mereset sandi petugas (petugas otomatis dipaksa ganti sandi saat login berikutnya).
 2. **Aktifkan 2FA TOTP untuk Akun Kritis**:
    - Wajib aktifkan autentikasi dua faktor (**2FA TOTP**) pada akun `kpum`, `itpo`, dan `panwaslu` melalui dialog pengaturan keamanan agar akses pembukaan Pleno Vault & Emergency Freeze terlindungi lapis kedua.
-3. **Verifikasi Kunci Penandatanganan Ed25519**:
-   - Pastikan pasangan kunci Ed25519 untuk Berita Acara Model C-KWE telah tersedia (atau jalankan `npx tsx scripts/ba-keygen.ts` bila perlu rotasi kunci baru sebelum pemira dimulai).
-4. **Uji Backup & Restore Turso**:
-   - Jalankan `npm run db:turso:backup --sync-local` untuk memastikan salinan database offline aman sebelum hari-H.
+3. **Verifikasi Kunci Penandatanganan Ed25519 (Serverless Env)**:
+   - Di Vercel (filesystem *read-only*), wajib pasang environment variable **`PEMIRA_BA_PRIVATE_KEY_PEM`** (dan opsional `PEMIRA_BA_PUBLIC_KEY_PEM`) yang diambil dari output `npx tsx scripts/ba-keygen.ts` agar kunci penandatanganan Berita Acara persisten di setiap *cold start*. Cek statusnya di `/api/health` (`crypto.baKeySource: "env"`).
+4. **Pastikan Mode Demo Nonaktif di Produksi**:
+   - Jangan menyetel `NEXT_PUBLIC_DEMO_MODE=true` di lingkungan produksi agar panel Matriks Akun Demo otomatis tersembunyi di halaman login.
+5. **Rate Limiter Lintas Instance (Opsional Redis)**:
+   - Sistem mendukung sinkronisasi lockout otomatis ke tabel `RateLimitBucket` di Turso. Untuk trafik sangat tinggi, dapat menambahkan `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`.
+6. **Uji Backup & Restore Turso (Otomatis Hari-H)**:
+   - Jalankan `npm run db:turso:backup --sync-local` secara manual sebelum hari-H, dan pasang GitHub Secrets (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) agar workflow terjadwal `.github/workflows/backup-scheduled.yml` berjalan otomatis.

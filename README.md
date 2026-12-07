@@ -52,11 +52,12 @@ Sistem ini dibangun di atas lima aturan arsitektur yang tidak dapat dilanggar (*
   - Verifikator rantai hash SHA-256 independen.
   - Formulir pelaporan & penanganan sengketa pemilu.
   - Pusat peringatan operasional otomatis (*Alert Center*: badai login gagal, stall partisipasi, freeze aktif).
-- **Keamanan & Usability Tingkat Tinggi (10 Heuristik Nielsen)**:
-  - Autentikasi operator berbasis sesi HMAC-SHA256 cookie `httpOnly`.
+- **Keamanan & Usability Tingkat Tinggi (10 Heuristik Nielsen & Production Hardening)**:
+  - Autentikasi operator berbasis sesi HMAC-SHA256 cookie `httpOnly` + `Secure` di produksi; panel akun demo otomatis tersembunyi di produksi kecuali `NEXT_PUBLIC_DEMO_MODE=true`.
   - Dukungan **2FA TOTP (Google Authenticator / RFC 6238)** dilengkapi kode pemulihan cadangan sekali pakai.
-  - Tanda tangan digital kriptografis **Ed25519 (RFC 8032)** pada Berita Acara dan arsip pemilu.
-  - Antarmuka dirancang mengikuti **10 Prinsip Heuristik Usability Jakob Nielsen** (indikator status jaringan/sinkronisasi *real-time*, dialog konfirmasi *high-friction* `AlertDialog`, pintasan keyboard PPUR, pratinjau validasi CSV DPT, pemulihan error terarah, dan pusat bantuan kontekstual per peran).
+  - Tanda tangan digital kriptografis **Ed25519 (RFC 8032)** mendukung injeksi *environment variables* (`PEMIRA_BA_PRIVATE_KEY_PEM`) untuk lingkungan serverless, disertai panel **Multi-Signature Kuorum** dan verifikasi publik di `/verify`.
+  - Rate-limiter persisten lintas instance (Upstash Redis / tabel `RateLimitBucket`), *composite indexes* Prisma untuk efisiensi *rows-read* Turso, *structured JSON logging*, dan backup terjadwal via GitHub Actions.
+  - **In-App QR Scanner** di `/pemilih` (kamera browser via `BarcodeDetector`) serta penerapan penuh **10 Prinsip Heuristik Usability Jakob Nielsen**.
 
 ---
 
@@ -70,7 +71,7 @@ Sistem ini dibangun di atas lima aturan arsitektur yang tidak dapat dilanggar (*
 | **ORM** | Prisma ORM 6 | Type-safe query engine & data modeling |
 | **Database** | **Dual-Mode**: SQLite lokal / Turso LibSQL Cloud | Transisi mulus antara offline dev dan produksi cloud |
 | **Kriptografi** | Node.js `crypto` bawaan | SHA-256, scrypt password hashing, Ed25519, AES-256-GCM |
-| **Testing** | Vitest 5 | 43 unit tests mencakup beban paralel & kriptografi |
+| **Testing** | Vitest 5 | 10 test suite (81 unit tests) mencakup beban paralel, multisig & kriptografi |
 
 ---
 

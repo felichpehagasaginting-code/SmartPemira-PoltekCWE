@@ -18,8 +18,7 @@ export async function GET(
     }
 
     // 1. Cari BLOB di tabel CandidatePhoto
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const photo = await (db as any).candidatePhoto.findUnique({
+    const photo = await db.candidatePhoto.findUnique({
       where: {
         candidateId_role: { candidateId: id, role },
       },

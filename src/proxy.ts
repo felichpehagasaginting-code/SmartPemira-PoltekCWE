@@ -1,5 +1,5 @@
 // ============================================================
-// MIDDLEWARE GLOBAL — Smart Pemira (Rekomendasi #5 — Hardening Produksi)
+// PROXY GLOBAL — Smart Pemira (Next.js 16 Proxy Convention)
 // Dua fungsi:
 //  1. ANTI-CSRF ORIGIN CHECK (produksi): setiap metode mutasi (POST/PUT/
 //     PATCH/DELETE) yang membawa header Origin dari host asing ditolak 403.
@@ -9,8 +9,7 @@
 //  2. CSP PRODUKSI: Content-Security-Policy ketat — default-src 'self'
 //     memutus eksfiltrasi data ke domain luar (connect/img/form), object-src
 //     'none', frame-ancestors 'none'. Di development CSP sengaja dilewati
-//     agar panel preview sandbox & HMR tetap berfungsi (sama seperti
-//     kebijakan framing sadar-lingkungan di next.config.ts).
+//     agar panel preview sandbox & HMR tetap berfungsi.
 // ============================================================
 import { NextRequest, NextResponse } from "next/server";
 
@@ -23,7 +22,7 @@ function trustedOrigins(): string[] {
     .filter(Boolean);
 }
 
-export function middleware(req: NextRequest): NextResponse {
+export function proxy(req: NextRequest): NextResponse {
   const isProduction = process.env.NODE_ENV === "production";
 
   // ---------- 1. Anti-CSRF: verifikasi Origin pada metode mutasi ----------
@@ -48,7 +47,7 @@ export function middleware(req: NextRequest): NextResponse {
           {
             ok: false,
             code: "CSRF_ORIGIN_REJECTED",
-            message: "Permintaan ditolak: Origin tidak dikenali (lapisan anti-CSRF middleware).",
+            message: "Permintaan ditolak: Origin tidak dikenali (lapisan anti-CSRF proxy).",
           },
           { status: 403 }
         );
@@ -79,6 +78,6 @@ export function middleware(req: NextRequest): NextResponse {
 }
 
 export const config = {
-  // Lewati aset statis murni — sisanya (termasuk /api/*) melewati middleware.
+  // Lewati aset statis murni — sisanya (termasuk /api/*) melewati proxy.
   matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|sw.js|logo.svg).*)"],
 };

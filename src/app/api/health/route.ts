@@ -2,6 +2,7 @@
 // Publik (tanpa data sensitif) — dipakai monitoring/uptime check & CI.
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getBaKeySource } from "@/lib/server/ba-signing";
 
 let startedAt = Date.now();
 
@@ -22,6 +23,7 @@ export async function GET() {
       latencyMs: Date.now() - started,
       memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
       timestamp: new Date().toISOString(),
+      crypto: { baKeySource: getBaKeySource() },
       db: { connected: true, activeOperators: operatorCount, voters: voterCount, ballots: ballotCount, activeTokens },
     });
   } catch {

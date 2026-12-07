@@ -6,6 +6,7 @@
 // 3. Crow's Foot Connector rapi dengan port terarah (exit/entry koordinat)
 // 4. Zero-Knowledge Barrier Banner & Panduan Penggunaan
 // ============================================================
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { writeFileSync, mkdirSync } = require("fs");
 const path = require("path");
 

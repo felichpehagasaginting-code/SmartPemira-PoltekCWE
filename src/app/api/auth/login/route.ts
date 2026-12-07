@@ -7,8 +7,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSessionCookiePayload, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, verifyPassword, type Role } from "@/lib/server/auth";
-import { clientIp, loginThrottle, recordLoginFailure, recordLoginSuccess } from "@/lib/server/rate-limit";
+import { clientIp, checkPersistentLoginThrottle, recordLoginFailure, recordLoginSuccess } from "@/lib/server/rate-limit";
 import { publishAuthEvent } from "@/lib/server/bus";
+import { logger } from "@/lib/server/logger";
 import { decryptTotpSecret, verifyTotp, verifyBackupCode, getMasterSecret } from "@/lib/server/totp";
 
 const VALID_ROLES: Role[] = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
@@ -25,9 +26,10 @@ export async function POST(req: NextRequest) {
     const ip = clientIp(req.headers);
     const uname = username.trim().toLowerCase();
 
-    // ---------- Anti-brute force: cek lock sebelum verifikasi ----------
-    const throttle = loginThrottle(uname, ip);
+    // ---------- Anti-brute force: cek lock lintas instance sebelum verifikasi ----------
+    const throttle = await checkPersistentLoginThrottle(uname, ip);
     if (throttle.locked) {
+      logger.warn("operator.login.blocked", { username: uname, ip, retryAfterSec: throttle.retryAfterSec });
       const min = Math.ceil(throttle.retryAfterSec / 60);
       await db.auditLog.create({
         data: {

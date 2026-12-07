@@ -185,8 +185,7 @@ export async function DELETE(
     }
 
     // 1. Hapus BLOB foto terkait di CandidatePhoto
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db as any).candidatePhoto.deleteMany({
+    await db.candidatePhoto.deleteMany({
       where: { candidateId: id },
     });
 

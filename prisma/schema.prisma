@@ -57,6 +57,9 @@ model Voter {
   // sehingga tidak ada jembatan permanen identitas → suara.
   pendingTokenHash String?
   createdAt       DateTime  @default(now())
+
+  @@index([status])
+  @@index([studyProgramId])
 }
 
 // ---------- DOMAIN TOKEN Ephemeral (TTL 10 menit utk vote pertama) ----------
@@ -78,6 +81,9 @@ model VotingToken {
   lockedAt       DateTime? // finalisasi sukarela (Kunci Suaraku) — menutup re-vote
   revoteCount    Int       @default(0) // berapa kali suara diganti (0 = sekali vote)
   ballots        BallotBox[]
+
+  @@index([status, expiresAt])
+  @@index([studyProgramId])
 }
 
 // ---------- DOMAIN SURAT SUARA Anonim (Anonymous Ballots) ----------
@@ -99,6 +105,9 @@ model BallotBox {
   voteVersion  Int       @default(1) // versi suara: 1 = pertama, 2+ = hasil re-vote
   createdAt    DateTime  @default(now()) // nilai diisi app dengan jitter acak
   ballotHash   String // SHA-256 chain: prev + id + category + candidate + ts + salt
+
+  @@index([tpsId, createdAt])
+  @@index([tokenId, voteVersion])
 }
 
 // ---------- DOMAIN KANDIDAT ----------
@@ -144,6 +153,9 @@ model AuditLog {
   detail    String // deskripsi TANPA membocorkan pilihan suara
   tpsId     String?
   createdAt DateTime @default(now())
+
+  @@index([event, createdAt])
+  @@index([createdAt])
 }
 
 // ---------- DOMAIN LAPORAN SENGKETA (FR-08.2) ----------
@@ -158,6 +170,8 @@ model ElectionIncident {
   status        String   @default("SUBMITTED") // SUBMITTED | IN_REVIEW | RESOLVED | REJECTED
   verdict       String?
   createdAt     DateTime @default(now())
+
+  @@index([status, createdAt])
 }
 
 // ---------- DOMAIN PENGATURAN ELEKSI (FR-01) ----------
@@ -227,4 +241,14 @@ model Operator {
   backupCodesJson   String?    // JSON array hash scrypt kode cadangan sekali pakai
   lastLoginAt  DateTime?
   createdAt    DateTime @default(now())
+}
+
+// ---------- DOMAIN RATE LIMIT BUCKET (Persistensi Lintas Instance Serverless) ----------
+model RateLimitBucket {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart BigInt   @default(0)
+  lockedUntil BigInt   @default(0)
+  lockCount   Int      @default(0)
+  updatedAt   DateTime @updatedAt
 }

@@ -102,6 +102,7 @@ export async function createSessionCookiePayload(session: Omit<OperatorSession, 
 export const SESSION_COOKIE_OPTIONS = {
   httpOnly: true as const,
   sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
   path: "/",
   maxAge: SESSION_TTL_MS / 1000,
 };

@@ -106,13 +106,105 @@ export async function recordLoginFailure(username: string, ip: string): Promise<
       // audit gagal tidak boleh memblokir mekanisme keamanan
     }
   }
+  // Persistensi lintas instance serverless (Upstash Redis jika ada, fallback tabel RateLimitBucket)
+  await persistLoginBucket(`u:${username}`, bucket);
+  await persistLoginBucket(`ip:${ip}`, ipBucket);
   return { justLocked, lockedUntil: bucket.lockedUntil, fails: bucket.fails };
+}
+
+async function persistLoginBucket(key: string, bucket: LoginBucket): Promise<void> {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (redisUrl && redisToken) {
+    try {
+      const ttlSec = Math.max(900, Math.ceil((Math.max(bucket.lockedUntil, Date.now() + LOGIN_FAIL_WINDOW_MS) - Date.now()) / 1000));
+      await fetch(`${redisUrl}/set/${encodeURIComponent(`pemira:rl:${key}`)}/${encodeURIComponent(JSON.stringify(bucket))}?EX=${ttlSec}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${redisToken}` },
+      });
+      return;
+    } catch {
+      // fallback ke DB lokal
+    }
+  }
+  try {
+    await db.rateLimitBucket.upsert({
+      where: { key },
+      update: {
+        count: bucket.fails,
+        windowStart: BigInt(bucket.windowStart),
+        lockedUntil: BigInt(bucket.lockedUntil),
+        lockCount: bucket.lockCount,
+      },
+      create: {
+        key,
+        count: bucket.fails,
+        windowStart: BigInt(bucket.windowStart),
+        lockedUntil: BigInt(bucket.lockedUntil),
+        lockCount: bucket.lockCount,
+      },
+    });
+  } catch {
+    // tabel belum di-push pada unit test minimal — tetap aman dengan in-memory
+  }
+}
+
+/** Cek throttle login dengan pembacaan lintas instance (Upstash Redis / DB). */
+export async function checkPersistentLoginThrottle(username: string, ip: string): Promise<ThrottleState> {
+  const local = loginThrottle(username, ip);
+  if (local.locked) return local;
+
+  const now = Date.now();
+  const keys = [`u:${username}`, `ip:${ip}`];
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (redisUrl && redisToken) {
+    for (const key of keys) {
+      try {
+        const res = await fetch(`${redisUrl}/get/${encodeURIComponent(`pemira:rl:${key}`)}`, {
+          headers: { Authorization: `Bearer ${redisToken}` },
+        });
+        const json = (await res.json()) as { result?: string | null };
+        if (json.result) {
+          const parsed = JSON.parse(json.result) as LoginBucket;
+          loginBuckets.set(key, parsed);
+          if (parsed.lockedUntil > now) {
+            return { locked: true, retryAfterSec: Math.ceil((parsed.lockedUntil - now) / 1000), failsRemaining: 0 };
+          }
+        }
+      } catch {
+        /* fallback */
+      }
+    }
+    return loginThrottle(username, ip);
+  }
+
+  try {
+    const rows = await db.rateLimitBucket.findMany({ where: { key: { in: keys } } });
+    for (const r of rows) {
+      const bucket: LoginBucket = {
+        fails: r.count,
+        windowStart: Number(r.windowStart),
+        lockedUntil: Number(r.lockedUntil),
+        lockCount: r.lockCount,
+      };
+      loginBuckets.set(r.key, bucket);
+      if (bucket.lockedUntil > now) {
+        return { locked: true, retryAfterSec: Math.ceil((bucket.lockedUntil - now) / 1000), failsRemaining: 0 };
+      }
+    }
+  } catch {
+    /* fallback in-memory */
+  }
+  return loginThrottle(username, ip);
 }
 
 /** Hapus penalti setelah login sukses. */
 export function recordLoginSuccess(username: string, ip: string): void {
   loginBuckets.delete(`u:${username}`);
   loginBuckets.delete(`ip:${ip}`);
+  void db.rateLimitBucket.deleteMany({ where: { key: { in: [`u:${username}`, `ip:${ip}`] } } }).catch(() => {});
 }
 
 /** Fixed-window limiter umum untuk endpoint sensitif per kunci. */

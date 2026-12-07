@@ -51,13 +51,18 @@ const ROLE_HOME: Record<string, ModuleKey> = {
   SAKSI: "panwaslu",
 };
 
-const DEMO_ACCOUNTS: (DemoAccount & { landing: string })[] = [
-  { username: "itpo", password: "itpo123", role: "ITPO", fullName: "Felich — Koordinator Tim ITPO", landing: "Portal Publik (semua modul)" },
-  { username: "kpum", password: "kpum123", role: "KPUM", fullName: "Sri Wahyuni — Ketua KPUM", landing: "Dashboard KPUM" },
-  { username: "ppur", password: "ppur123", role: "PPUR", fullName: "Bagas Setiawan — Petugas Pos Bantuan PPUR", landing: "Pos Bantuan PPUR" },
-  { username: "panwaslu", password: "panwaslu123", role: "PANWASLU", fullName: "Richo Dwi Putra — Ketua Panwaslu", landing: "Monitor Panwaslu & Pleno" },
-  { username: "saksi01", password: "saksi123", role: "SAKSI", fullName: "Rizky Fadhilah — Saksi Paslon BEM 01", landing: "Monitor Panwaslu (baca)" },
-];
+const SHOW_DEMO_ACCOUNTS =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
+const DEMO_ACCOUNTS: (DemoAccount & { landing: string })[] = SHOW_DEMO_ACCOUNTS
+  ? [
+      { username: "itpo", password: "itpo123", role: "ITPO", fullName: "Felich — Koordinator Tim ITPO", landing: "Portal Publik (semua modul)" },
+      { username: "kpum", password: "kpum123", role: "KPUM", fullName: "Sri Wahyuni — Ketua KPUM", landing: "Dashboard KPUM" },
+      { username: "ppur", password: "ppur123", role: "PPUR", fullName: "Bagas Setiawan — Petugas Pos Bantuan PPUR", landing: "Pos Bantuan PPUR" },
+      { username: "panwaslu", password: "panwaslu123", role: "PANWASLU", fullName: "Richo Dwi Putra — Ketua Panwaslu", landing: "Monitor Panwaslu & Pleno" },
+      { username: "saksi01", password: "saksi123", role: "SAKSI", fullName: "Rizky Fadhilah — Saksi Paslon BEM 01", landing: "Monitor Panwaslu (baca)" },
+    ]
+  : [];
 
 const MODULES: Array<{ key: ModuleKey; label: string; short: string; icon: React.ReactNode }> = [
   { key: "public", label: "Portal Publik", short: "PUBLIK", icon: <Landmark className="h-4 w-4" /> },

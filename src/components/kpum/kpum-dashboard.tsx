@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { AlertCenter } from "@/components/pleno/alert-center";
 import { CandidateFormDialog } from "@/components/kpum/candidate-form-dialog";
+import { MultisigPanel } from "@/components/kpum/multisig-panel";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -802,6 +803,8 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 )}
               </div>
             </div>
+
+            {plenoUnlocked && <MultisigPanel operatorRole={operatorRole} />}
 
             <button
               type="button"

@@ -25,11 +25,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { HelpGuideDialog } from "@/components/shared/help-guide-dialog";
+import { QrScannerDialog } from "@/components/pemilih/qr-scanner-dialog";
 import type { BallotPayload, CandidateView, KioskSession } from "@/lib/types";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Camera,
   Check,
   ChevronLeft,
   CircleSlash,
@@ -420,6 +422,7 @@ export function PemilihPortal() {
   const [practice, setPractice] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [lockConfirmOpen, setLockConfirmOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [ambiguousHint, setAmbiguousHint] = useState<string | null>(null);
@@ -753,12 +756,21 @@ export function PemilihPortal() {
             </p>
           </div>
 
-          <div className="mb-4 flex items-center gap-2 rounded-[10px] border border-[#D8D3C8] bg-white px-4 py-3">
-            <ScanLine className="h-5 w-5 shrink-0 text-[#1B7F4E]" />
-            <p className="text-[12.5px] leading-relaxed text-[#4A5851]">
-              <strong className="text-[#141E19]">Cara masuk:</strong> scan <strong>QR code</strong> pada slip token dari pos
-              bantuan PPUR, atau ketik 6 karakter token di bawah.
-            </p>
+          <div className="mb-4 flex items-center justify-between gap-2 rounded-[10px] border border-[#D8D3C8] bg-white px-4 py-3">
+            <div className="flex items-center gap-2">
+              <ScanLine className="h-5 w-5 shrink-0 text-[#1B7F4E]" />
+              <p className="text-[12.5px] leading-relaxed text-[#4A5851]">
+                <strong className="text-[#141E19]">Cara masuk:</strong> pindai <strong>QR code</strong> slip PPUR, atau ketik 6 karakter token di bawah.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setQrOpen(true)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-[#E6F4EC] px-3 py-2 text-[11.5px] font-extrabold text-[#0F5132] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <Camera className="h-3.5 w-3.5" aria-hidden />
+              Pindai QR
+            </button>
           </div>
 
           {/* 6 Kotak Token */}
@@ -861,6 +873,15 @@ export function PemilihPortal() {
           </p>
         </div>
         <HelpGuideDialog open={helpOpen} onOpenChange={setHelpOpen} role="PEMILIH" />
+        <QrScannerDialog
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          onDetected={(tok) => {
+            fillToken(tok);
+            activeTokenRef.current = tok;
+            void validateToken(tok);
+          }}
+        />
       </div>
     );
   }

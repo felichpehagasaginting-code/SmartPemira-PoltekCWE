@@ -16,6 +16,18 @@ interface VerifyResult {
   valid: boolean;
   locked?: boolean;
   message?: string;
+  multisig?: {
+    valid: boolean;
+    totalSigners: number;
+    quorumMet: boolean;
+    signers: Array<{
+      role: string;
+      signerName: string;
+      signerNim: string;
+      signedAt: string;
+      valid: boolean;
+    }>;
+  };
   summary?: {
     chainValid: boolean;
     chains: Array<{ id: string; name: string; headHash: string; checked: number }>;
@@ -144,6 +156,48 @@ function VerifyContent() {
                         <p className="break-all font-mono text-[10.5px] text-[#141E19]">{c.headHash}</p>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {result.valid && result.multisig && (
+                  <div className="mt-5 rounded-[10px] border-2 border-[#141E19] bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-display text-sm font-extrabold text-[#141E19]">
+                        Pengesahan Multi-Signature Ed25519
+                      </p>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-extrabold ${
+                          result.multisig.quorumMet
+                            ? "bg-[#DCFCE7] text-[#0F5132]"
+                            : "bg-[#FEF5D6] text-[#8A5200]"
+                        }`}
+                      >
+                        {result.multisig.quorumMet
+                          ? `KUORUM SAH (${result.multisig.totalSigners} penandatangan)`
+                          : `MENUNGGU KUORUM (${result.multisig.totalSigners} penandatangan)`}
+                      </span>
+                    </div>
+                    {result.multisig.signers.length === 0 ? (
+                      <p className="mt-2 text-xs text-[#7A8881]">
+                        Belum ada tanda tangan kolektif tambahan (menggunakan tanda tangan sistem Ed25519).
+                      </p>
+                    ) : (
+                      <ul className="mt-2.5 space-y-1.5">
+                        {result.multisig.signers.map((s) => (
+                          <li
+                            key={s.role}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] bg-[#F6F4EE] px-3 py-1.5 text-xs"
+                          >
+                            <span className="font-bold text-[#141E19]">
+                              {s.signerName} <span className="font-mono text-[10.5px] text-[#4A5851]">({s.role})</span>
+                            </span>
+                            <span className={`font-mono text-[10.5px] font-extrabold ${s.valid ? "text-[#0F5132]" : "text-[#842029]"}`}>
+                              {s.valid ? "✓ ED25519 VALID" : "✗ TIDAK SAH"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
 

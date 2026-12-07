@@ -12,10 +12,7 @@ import type { NextConfig } from "next";
 const isProductionBuild = process.env.NODE_ENV === "production";
 
 const framePolicyHeaders = isProductionBuild
-  ? [
-      { key: "X-Frame-Options", value: "DENY" },
-      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-    ]
+  ? [{ key: "X-Frame-Options", value: "DENY" }]
   : [];
 
 const securityHeaders = [
@@ -29,13 +26,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
-  reactStrictMode: false,
+  reactStrictMode: true,
 };
 
 export default nextConfig;

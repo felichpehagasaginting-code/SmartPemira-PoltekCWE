@@ -62,8 +62,7 @@ export async function POST(
     const buffer = Buffer.from(arrayBuffer);
 
     // 1. Simpan ke database Turso sebagai BLOB di tabel CandidatePhoto
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db as any).candidatePhoto.upsert({
+    await db.candidatePhoto.upsert({
       where: {
         candidateId_role: { candidateId: id, role },
       },
@@ -146,8 +145,7 @@ export async function DELETE(
     }
 
     // 1. Hapus record foto dari CandidatePhoto
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db as any).candidatePhoto.deleteMany({
+    await db.candidatePhoto.deleteMany({
       where: { candidateId: id, role },
     });
 

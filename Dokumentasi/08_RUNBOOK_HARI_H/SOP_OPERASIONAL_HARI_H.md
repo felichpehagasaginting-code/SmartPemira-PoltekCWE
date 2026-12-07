@@ -85,7 +85,8 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
    - `emergencyFreeze` = **NONAKTIF**.
    - `plenoUnlocked` = **TERKUNCI**.
    - **Verifikasi Data Paslon & Foto BLOB**: Buka tab **Kandidat**, pastikan seluruh paslon (DPM, PRESMA, HIMA) terdaftar lengkap; unggah/perbarui foto potret resmi via tombol **Kelola & Foto** (otomatis terkompresi WebP 3:4 ke Turso BLOB).
-   - **Hardening Keamanan**: Pastikan seluruh operator (`kpum`, `ppur`, `panwaslu`, `itpo`, `saksi01`) telah mengganti sandi default via tombol **SANDI** dan mengaktifkan **2FA TOTP** sebelum hari pemungutan.
+   - **Hardening Keamanan**: Pastikan seluruh operator (`kpum`, `ppur`, `panwaslu`, `itpo`, `saksi01`) telah mengganti sandi default via tombol **SANDI**, mengaktifkan **2FA TOTP**, menyetel `PEMIRA_BA_PRIVATE_KEY_PEM` di Vercel (verifikasi `crypto.baKeySource: "env"` pada `/api/health`), dan memastikan `NEXT_PUBLIC_DEMO_MODE` tidak aktif di produksi.
+   - **Backup Otomatis**: Pastikan GitHub Actions `.github/workflows/backup-scheduled.yml` aktif untuk pencadangan berkala otomatis selama hari pemungutan suara.
 
 ---
 

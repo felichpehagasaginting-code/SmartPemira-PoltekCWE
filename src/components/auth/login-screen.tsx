@@ -296,7 +296,8 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
             </div>
           </div>
 
-          {/* Matriks akun demo */}
+          {/* Matriks akun demo — hanya tampil di mode dev atau NEXT_PUBLIC_DEMO_MODE=true */}
+          {accounts.length > 0 && (
           <div className="mt-5 rounded-[14px] border border-[#D8D3C8] bg-white/70 p-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-[15px] font-extrabold text-[#141E19]">Matriks Akun Demo</h3>
@@ -341,6 +342,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
               <span className="font-mono font-bold text-[#0F5132]">KPUM</span> — meski ITPO super admin, server menolak dengan 403 demi integritas penyelenggara.
             </p>
           </div>
+          )}
         </div>
       </main>
     </div>

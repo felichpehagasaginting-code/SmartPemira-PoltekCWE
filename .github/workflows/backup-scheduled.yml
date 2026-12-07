@@ -1,0 +1,39 @@
+name: Scheduled Turso Database Backup (Hari-H)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Setiap 6 jam secara default; ubah ke "*/30 * * * *" saat hari pemungutan suara
+    - cron: "0 */6 * * *"
+
+jobs:
+  turso-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Turso Backup Script
+        if: ${{ secrets.TURSO_DATABASE_URL != '' && secrets.TURSO_AUTH_TOKEN != '' }}
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: npm run db:turso:backup
+
+      - name: Upload Backup Artifact
+        if: ${{ secrets.TURSO_DATABASE_URL != '' && secrets.TURSO_AUTH_TOKEN != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: turso-backup-${{ github.run_id }}
+          path: backups/
+          retention-days: 30

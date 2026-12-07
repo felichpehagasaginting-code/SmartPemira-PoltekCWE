@@ -19,7 +19,7 @@ Pemira Poltek CWE dilaksanakan **100% online** menggunakan gawai (*smartphone*/l
 ### 2. Cara Mencoblos di Bilik Suara (`/pemilih`)
 1. Buka peramban (Chrome/Safari) di HP Anda dan kunjungi alamat portal pemilih:
    - `[URL_APLIKASI]/pemilih` (atau langsung pindai **QR Code** dari slip token).
-2. Masukkan **Token 6 Karakter** lalu tekan **Masuk ke Bilik Suara** (atau tekan `Enter`). Huruf mirip seperti `0/O` dan `1/I` tidak digunakan; jika ragu, klik tombol **Panduan Memilih** di kanan atas halaman `/pemilih`.
+2. Masukkan **Token 6 Karakter** secara manual, atau klik tombol **Pindai QR** langsung di dalam halaman `/pemilih` untuk memindai QR code slip PPUR menggunakan kamera HP Anda, lalu tekan **Masuk ke Bilik Suara** (atau tekan `Enter`). Huruf mirip seperti `0/O` dan `1/I` tidak digunakan; jika ragu, klik tombol **Panduan Memilih** di kanan atas halaman `/pemilih`.
 3. Anda akan melewati **3 tahap surat suara** secara berurutan:
    - **Surat Suara 1 — DPM**: Pilih pasangan calon pimpinan DPM atau pilih **Suara Kosong** di kartu terakhir.
    - **Surat Suara 2 — BEM / PRESMA**: Pilih pasangan calon Presma & Wapresma atau **Suara Kosong**.
@@ -53,7 +53,7 @@ Seluruh petugas mengakses sistem melalui **satu gerbang login utama** di halaman
   4. Di tab **Foto Anggota Paslon (BLOB)**, klik **Unggah Foto** / **Ganti Foto** per peran. Sistem otomatis memotong dan mengompresi foto ke rasio **3:4 WebP (~50 KB)** sebelum menyimpannya ke Turso Cloud.
 - **Manajemen DPT**: Buka tab **Manajemen DPT** untuk mengimpor data mahasiswa secara massal menggunakan format CSV (dapat menempel teks langsung atau mengunggah file **`.csv`**, dilengkapi **Template CSV** dan pratinjau validasi format sebelum impor).
 - **Kontrol Tahapan & Pleno**: Buka tab **Tahapan & Pleno** untuk membuka/menutup pemungutan suara, mengaktifkan *Emergency Freeze*, dan menekan **BUKA KOTAK SUARA DIGITAL (PLENO UNLOCK)** setelah pemungutan selesai (memerlukan konfirmasi ketik `BUKA PLENO` untuk mencegah salah klik).
-- **Berita Acara**: Buka tab **Berita Acara** setelah pleno terbuka untuk melihat rekapitulasi Model C-KWE, QR verifikasi, dan mencetak/ekspor PDF.
+- **Berita Acara & Pengesahan Multi-Signature**: Buka tab **Berita Acara** setelah pleno terbuka untuk melihat rekapitulasi Model C-KWE, QR verifikasi, membubuhkan tanda tangan kolektif **Multi-Signature Ed25519** (bersama Ketua Panwaslu, Saksi Paslon, dan Perwakilan DPM hingga kuorum terpenuhi), serta mencetak/ekspor PDF. Status kuorum dan daftar penandatangan juga dapat diverifikasi publik di `/verify`.
 
 ### 3. Panwaslu (`panwaslu`) & Saksi (`saksi01`)
 - **Monitor Real-Time**: Pantau grafik partisipasi, log audit *append-only* (dilengkapi filter kategori cepat: *Semua*, *Suara*, *Token*, *Keamanan*, *Sengketa*), dan keutuhan **5 Rantai Hash SHA-256** prodi (dengan tombol salin hash 1-klik) secara langsung.
