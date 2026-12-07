@@ -16,8 +16,11 @@ import { LoginScreen, type DemoAccount } from "@/components/auth/login-screen";
 import { PanwasluMonitor } from "@/components/pleno/panwaslu-monitor";
 import { PublicPortal } from "@/components/public-portal/public-portal";
 import { PpurDesk } from "@/components/ppur/ppur-desk";
+import { HelpGuideDialog, type HelpRole } from "@/components/shared/help-guide-dialog";
+import { NetworkStatusPill } from "@/components/shared/ux-primitives";
 import { APP_CONSTANTS } from "@/lib/constants/election";
-import { Ban, ExternalLink, KeyRound, Landmark, LogOut, MonitorCheck, ScanBarcode, ShieldHalf, UserCog } from "lucide-react";
+import { useNetworkStatus } from "@/lib/hooks/use-network-status";
+import { Ban, ExternalLink, HelpCircle, KeyRound, Landmark, LogOut, MonitorCheck, ScanBarcode, ShieldHalf, UserCog, X } from "lucide-react";
 
 type ModuleKey = "public" | "ppur" | "kpum" | "panwaslu" | "operators";
 
@@ -69,7 +72,29 @@ export default function Home() {
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const { isOnline } = useNetworkStatus();
   const landedFor = useRef<string | null>(null); // agar auto-landing hanya sekali per login
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("pemira-public-banner-dismissed") === "1") {
+        setBannerDismissed(true);
+      }
+    } catch {
+      /* noop */
+    }
+  }, []);
+
+  const dismissBanner = () => {
+    setBannerDismissed(true);
+    try {
+      window.localStorage.setItem("pemira-public-banner-dismissed", "1");
+    } catch {
+      /* noop */
+    }
+  };
 
   const refreshSession = useCallback(async (directOperator?: SessionInfo) => {
     if (directOperator) {
@@ -205,6 +230,7 @@ export default function Home() {
 
           {/* Session badge */}
           <div className="flex items-center gap-2">
+            <NetworkStatusPill isOnline={isOnline} />
             <div className="flex items-center gap-2 rounded-full border-2 border-[#141E19] bg-white px-3 py-1.5">
               <span className={`flex h-6 w-6 items-center justify-center rounded-full font-display text-[10px] font-extrabold text-white ${roleBadgeColor}`} aria-hidden>
                 {session.fullName.slice(0, 1).toUpperCase()}
@@ -214,6 +240,16 @@ export default function Home() {
                 <p className="font-mono text-[9.5px] font-bold tracking-[0.08em] text-[#1B7F4E]">{session.role}{session.tpsId ? ` • ${session.tpsId}` : ""}</p>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              title="Buka panduan penggunaan sesuai peran Anda"
+              aria-label="Bantuan"
+              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 text-[11px] font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden sm:inline">BANTUAN</span>
+            </button>
             <button
               type="button"
               onClick={() => setPwOpen(true)}
@@ -240,14 +276,24 @@ export default function Home() {
       <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 md:px-6 md:py-8">
         {active === "public" && (
           <>
-            <div className="mb-6 flex items-start gap-2.5 rounded-[10px] border border-[#D8D3C8] bg-white px-4 py-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F2B705] text-[11px] font-extrabold text-[#141E19]">i</span>
-              <p className="text-[13px] leading-relaxed text-[#4A5851]">
-                Anda masuk sebagai <strong className="text-[#141E19]">{session.role}</strong> — navigasi di atas hanya menampilkan terminal sesuai kewenangan Anda.
-                Pemira kini <strong className="text-[#141E19]">100% online</strong>: mahasiswa memilih dari HP sendiri di <strong className="text-[#141E19]">/pemilih</strong> dengan token dari pos bantuan PPUR.
-                Demo end-to-end: login <strong className="text-[#141E19]">PPUR</strong> → terbitkan token → buka <strong className="text-[#141E19]">/pemilih?token=…</strong> (atau scan QR slip) → login <strong className="text-[#141E19]">KPUM</strong> (Pleno Unlock) → login <strong className="text-[#141E19]">PANWASLU</strong> untuk audit live.
-              </p>
-            </div>
+            {!bannerDismissed && (
+              <div className="mb-6 flex items-start gap-2.5 rounded-[10px] border border-[#D8D3C8] bg-white px-4 py-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F2B705] text-[11px] font-extrabold text-[#141E19]">i</span>
+                <p className="flex-1 text-[13px] leading-relaxed text-[#4A5851]">
+                  Anda masuk sebagai <strong className="text-[#141E19]">{session.role}</strong> — navigasi di atas menampilkan terminal sesuai kewenangan Anda.
+                  Pemira dilaksanakan <strong className="text-[#141E19]">100% online</strong>: mahasiswa memilih dari perangkat sendiri di <strong className="text-[#141E19]">/pemilih</strong> menggunakan token dari Pos Bantuan PPUR.
+                </p>
+                <button
+                  type="button"
+                  onClick={dismissBanner}
+                  aria-label="Tutup informasi ini"
+                  title="Tutup banner"
+                  className="shrink-0 rounded-full p-1 text-[#7A8881] transition-colors hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+            )}
             <PublicPortal />
           </>
         )}
@@ -344,6 +390,11 @@ export default function Home() {
         mustChange={!!session.mustChangePassword}
         onPasswordChanged={refreshSession}
       />
+      <HelpGuideDialog
+        open={helpOpen}
+        onOpenChange={setHelpOpen}
+        role={(active === "public" ? "PUBLIC" : session.role) as HelpRole}
+      />
     </div>
   );
 }
@@ -357,7 +408,7 @@ function AccessDenied({ role }: { role: string }) {
       </div>
       <h2 className="mt-4 font-display text-xl font-extrabold text-[#141E19]">Akses Ditolak (403)</h2>
       <p className="mt-2 text-sm leading-relaxed text-[#4A5851]">
-        Peran <span className="font-mono font-bold">{role}</span> tidak memiliki kewenangan pada modul ini sesuai matriks RBAC PRD Bab 3.
+        Peran <span className="font-mono font-bold">{role}</span> tidak memiliki kewenangan pada modul ini sesuai pembagian tugas resmi penyelenggara Pemira.
         Silakan keluar dan login dengan akun petugas yang berwenang.
       </p>
     </div>

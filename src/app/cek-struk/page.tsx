@@ -14,12 +14,20 @@ export default function CekStrukPage() {
     <main className="min-h-screen bg-[#F6F4EE]">
       <div className="mx-auto w-full max-w-2xl px-4 py-8 md:py-12">
         <header className="mb-6">
-          <Link
-            href="/pemilih"
-            className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#4A5851] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#141E19]"
-          >
-            ← Kembali ke Bilik Suara
-          </Link>
+          <div className="mb-4 flex flex-wrap items-center gap-4">
+            <Link
+              href="/pemilih"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#4A5851] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#141E19]"
+            >
+              ← Kembali ke Bilik Suara
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#4A5851] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#141E19]"
+            >
+              Portal Utama
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] shadow-[3px_3px_0px_#141E19]">
               <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

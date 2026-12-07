@@ -11,9 +11,20 @@ import QRCode from "qrcode";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ErrorRetryCard, LiveSyncBadge } from "@/components/shared/ux-primitives";
 import { usePolling } from "@/hooks/use-polling";
 import type { PpurVotersResponse, VoterRow } from "@/lib/types";
-import { AlertTriangle, BadgeCheck, Ban, Clock, IdCard, Printer, RefreshCw, Search, ShieldAlert, Timer, UserRoundCheck } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Ban, Clock, IdCard, Printer, RefreshCw, Search, ShieldAlert, Timer, UserRoundCheck, X } from "lucide-react";
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
   BELUM_MEMILIH: { label: "Belum Memilih", cls: "bg-[#EAE6DF] text-[#4A5851] border-[#D8D3C8]" },
@@ -36,7 +47,7 @@ interface IssuedToken {
 }
 
 export function PpurDesk() {
-  const { data, loading, refresh } = usePolling<PpurVotersResponse>("/api/ppur/voters?filter=ALL", 6000);
+  const { data, error: votersError, loading, refresh } = usePolling<PpurVotersResponse>("/api/ppur/voters?filter=ALL", 6000);
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [filter, setFilter] = useState<"ALL" | "BELUM_MEMILIH" | "DALAM_ANTREAN" | "SUDAH_MEMILIH">("ALL");
@@ -45,11 +56,30 @@ export function PpurDesk() {
   const [issueError, setIssueError] = useState<string | null>(null);
   const [issued, setIssued] = useState<IssuedToken | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   // Penanganan kasus khusus: cabut token lama (slip diserahkan pemilih)
   const [revokeCode, setRevokeCode] = useState("");
   const [revoking, setRevoking] = useState(false);
   const [revokeMsg, setRevokeMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
+  const [reissueConfirmOpen, setReissueConfirmOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // H7: Keyboard shortcut "/" untuk fokus pencarian, "Esc" untuk bersihkan query
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      } else if (e.key === "Escape" && query) {
+        setQuery("");
+        setDebounced("");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [query]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(query), 250);
@@ -71,6 +101,10 @@ export function PpurDesk() {
   }, [filter, debounced]);
 
   const { data: filtered, refresh: refreshFiltered } = usePolling<PpurVotersResponse>(url, 5000);
+
+  useEffect(() => {
+    if (data || filtered) setLastSyncedAt(Date.now());
+  }, [data, filtered]);
   const rows = useMemo(() => {
     if (filtered?.voters) return filtered.voters;
     const base = data?.voters ?? [];
@@ -168,9 +202,20 @@ export function PpurDesk() {
       {/* ================= PANEL KIRI (60%) — Pencarian & Tabel DPT ================= */}
       <section className="lg:col-span-3 space-y-4">
         <div className="bento-card p-5">
-          <h2 className="font-display text-xl font-bold tracking-[-0.02em]">DPT Online — Pencarian Pemilih</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-bold tracking-[-0.02em]">DPT Online — Pencarian Pemilih</h2>
+            <LiveSyncBadge
+              mode="polling"
+              lastUpdated={lastSyncedAt}
+              onRefresh={() => {
+                void refresh();
+                void refreshFiltered();
+              }}
+              refreshing={loading}
+            />
+          </div>
           <p className="mt-1 text-[13px] text-[#4A5851]">
-            Ketik NIM/nama mahasiswa (coba juga scan barcode KTM). Pencarian real-time terhadap Daftar Pemilih Tetap terkunci.
+            Ketik NIM/nama mahasiswa (atau tekan <kbd className="rounded border border-[#D8D3C8] bg-[#F6F4EE] px-1.5 py-0.5 font-mono text-[11px] font-bold">/</kbd> untuk fokus cepat). Pencarian real-time terhadap Daftar Pemilih Tetap terkunci.
           </p>
           <form
             onSubmit={(e) => {
@@ -192,9 +237,24 @@ export function PpurDesk() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="NIM atau nama mahasiswa lalu tekan Enter…"
                 autoFocus
-                className="h-[52px] rounded-[10px] border-[#D8D3C8] bg-white pl-12 text-base shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                className="h-[52px] rounded-[10px] border-[#D8D3C8] bg-white pl-12 pr-10 text-base shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
                 aria-label="Pencarian DPT"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setDebounced("");
+                    searchRef.current?.focus();
+                  }}
+                  aria-label="Bersihkan pencarian"
+                  title="Bersihkan pencarian (Esc)"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#7A8881] hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              )}
             </div>
             <button
               type="submit"
@@ -231,6 +291,19 @@ export function PpurDesk() {
             ))}
           </div>
         </div>
+
+        {/* Error state jika gagal memuat DPT */}
+        {votersError && !data && (
+          <ErrorRetryCard
+            title="Gagal Memuat Daftar Pemilih Tetap"
+            message={`Terjadi kendala saat mengambil data DPT (${votersError}).`}
+            onRetry={() => {
+              void refresh();
+              void refreshFiltered();
+            }}
+            retrying={loading}
+          />
+        )}
 
         {/* Tabel DPT */}
         <div className="bento-card overflow-hidden">
@@ -344,7 +417,7 @@ export function PpurDesk() {
                       <button
                         type="button"
                         disabled={revoking || revokeCode.length !== 6}
-                        onClick={revokeToken}
+                        onClick={() => setRevokeConfirmOpen(true)}
                         className="flex h-11 items-center gap-1.5 rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] px-4 text-[12px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
                       >
                         {revoking ? "MEMPROSES…" : "CABUT & PULIHKAN"}
@@ -374,7 +447,10 @@ export function PpurDesk() {
                   <button
                     type="button"
                     disabled={issuing}
-                    onClick={() => issueToken(selected)}
+                    onClick={() => {
+                      if (selected.status === "DALAM_ANTREAN") setReissueConfirmOpen(true);
+                      else void issueToken(selected);
+                    }}
                     className="flex h-14 w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-sm font-extrabold tracking-wide text-white shadow-[4px_4px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 enabled:hover:bg-[#13613B] enabled:hover:shadow-[6px_6px_0px_#141E19] enabled:active:translate-y-0.5 enabled:active:shadow-[2px_2px_0px_#141E19] disabled:opacity-60"
                   >
                     {issuing ? "MENERBITKAN TOKEN…" : "TERBITKAN TOKEN + QR"}
@@ -469,6 +545,55 @@ export function PpurDesk() {
           </p>
         </div>
       </aside>
+
+      {/* Dialog konfirmasi cabut token (H4 + H5) */}
+      <AlertDialog open={revokeConfirmOpen} onOpenChange={setRevokeConfirmOpen}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">Cabut Token &amp; Pulihkan Hak Pilih?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              Token <strong className="font-mono text-[#141E19]">{revokeCode}</strong> milik{" "}
+              <strong className="text-[#141E19]">{selected?.name}</strong> akan dibatalkan permanen dan seluruh suara dari token tersebut dikeluarkan dari rekapitulasi. Pastikan slip token lama telah diserahkan secara fisik.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setRevokeConfirmOpen(false);
+                void revokeToken();
+              }}
+              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+            >
+              Ya, Cabut Token
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Dialog konfirmasi terbit ulang token saat pemilih DALAM_ANTREAN (H5) */}
+      <AlertDialog open={reissueConfirmOpen} onOpenChange={setReissueConfirmOpen}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">Terbitkan Ulang Token Aktif?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              Pemilih <strong className="text-[#141E19]">{selected?.name}</strong> ({selected?.nim}) saat ini masih memiliki token aktif. Menerbitkan token baru akan langsung menghanguskan token sebelumnya.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setReissueConfirmOpen(false);
+                if (selected) void issueToken(selected);
+              }}
+              className="border-2 border-[#141E19] bg-[#1B7F4E] font-extrabold text-white hover:bg-[#13613B]"
+            >
+              Terbitkan Token Baru
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -7,7 +7,7 @@
 // (matriks RBAC PRD Bab 3). Ditegakkan server-side via requireRole.
 // ============================================================
 import { useState } from "react";
-import { ArrowRight, Fingerprint, KeyRound, Landmark, LogIn, MonitorCheck, ScanBarcode, ShieldCheck, ShieldHalf, Vote } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Fingerprint, KeyRound, Landmark, LogIn, MonitorCheck, ScanBarcode, ShieldCheck, ShieldHalf, Vote } from "lucide-react";
 
 export interface DemoAccount {
   username: string;
@@ -36,6 +36,7 @@ const TERMINALS = [
 export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; onLogin: (operator?: { username: string; role: string; fullName: string; tpsId: string | null; mustChangePassword?: boolean }) => Promise<void> }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [totpCode, setTotpCode] = useState("");
   const [needs2fa, setNeeds2fa] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -112,7 +113,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
             </span>
           </h1>
           <p className="mt-5 max-w-[480px] text-[14px] leading-relaxed text-[#B9C7BF]">
-            Satu pintu, lima terminal. Masuk dengan akun petugas — sistem mengarahkan Anda ke modul sesuai kewenangan peran pada matriks RBAC PRD Bab 3.
+            Satu pintu, lima terminal. Masuk dengan akun petugas — sistem mengarahkan Anda langsung ke modul tugas sesuai peran resmi penyelenggara Pemira.
           </p>
         </div>
 
@@ -205,14 +206,24 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
               </label>
               <label className="block">
                 <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">Password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  className="mt-1 h-12 w-full rounded-[8px] border-2 border-[#141E19] bg-white px-3 font-mono text-[15px] text-[#141E19] focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]"
-                  placeholder="••••••••"
-                />
+                <div className="relative mt-1">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    className="h-12 w-full rounded-[8px] border-2 border-[#141E19] bg-white px-3 pr-11 font-mono text-[15px] text-[#141E19] focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#7A8881] hover:text-[#141E19]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                  </button>
+                </div>
               </label>
               <label className={`block ${needs2fa ? "rounded-[8px] border-2 border-[#F2B705] bg-[#FEF5D6] p-2.5" : ""}`}>
                 <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">
@@ -232,9 +243,12 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
             </div>
 
             {error && (
-              <p role="alert" className="mt-4 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2.5 text-[13px] font-semibold text-[#842029]">
-                {error}
-              </p>
+              <div role="alert" className="mt-4 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2.5 text-[13px] text-[#842029]">
+                <p className="font-semibold">{error}</p>
+                <p className="mt-1 text-[11.5px] text-[#842029]/85">
+                  Lupa kata sandi? Hubungi Koordinator ITPO untuk penerbitan sandi sementara.
+                </p>
+              </div>
             )}
             {successName && !error && (
               <p role="status" className="mt-4 rounded-[8px] border border-[#1B7F4E] bg-[#E6F4EC] px-3 py-2.5 text-[13px] font-semibold text-[#0F5132]">

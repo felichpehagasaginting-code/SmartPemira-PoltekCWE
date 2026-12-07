@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertCenter } from "@/components/pleno/alert-center";
+import { CopyableHash, ErrorRetryCard, InfoTooltip } from "@/components/shared/ux-primitives";
 import { usePolling } from "@/hooks/use-polling";
 import { useSSE } from "@/hooks/use-sse";
 import type { RealtimeSnapshot } from "@/lib/db/monitor-service";
@@ -98,6 +99,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
 
   const [form, setForm] = useState({ reporterName: "", reporterNim: "", incidentType: "KECURANGAN_TPS", location: "", description: "" });
   const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [logFilter, setLogFilter] = useState<"ALL" | "BALLOT" | "TOKEN" | "SECURITY" | "INCIDENT">("ALL");
 
   const submitIncident = async () => {
     if (!form.reporterName || !form.location || !form.description) return;
@@ -129,7 +131,16 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
       </div>
     );
   }
-  if (!monData) return <p className="text-sm text-[#4A5851]">Monitor gagal terhubung.</p>;
+  if (!monData) {
+    return (
+      <ErrorRetryCard
+        title="Monitor Panwaslu Gagal Terhubung"
+        message="Tidak dapat memuat data pengawasan real-time dari server."
+        onRetry={() => void monitor.refresh()}
+        retrying={monitor.loading}
+      />
+    );
+  }
 
   const data = monData;
 
@@ -215,25 +226,37 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
       {/* Strip 5 rantai prodi + statistik re-vote (Pemira 100% online + Estonia) */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="bento-card p-4 lg:col-span-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Rantai Hash per Prodi — Head & Integritas</p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Rantai Hash per Prodi — Head &amp; Integritas</p>
+            <InfoTooltip
+              label="Penjelasan Rantai Hash"
+              text="Setiap suara dirantai dengan SHA-256 ke suara sebelumnya di TPS Virtual prodi. Jika satu suara diubah/dihapus, rantai langsung terputus (BROKEN)."
+            />
+          </div>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
             {data.integrity.chains.map((c) => (
               <div
                 key={c.tpsId}
                 className={`rounded-[8px] border-2 px-3 py-2 ${c.valid ? "border-[#1B7F4E]/50 bg-[#F6F4EE]" : "border-[#E05A47] bg-[#FDE8E5]"}`}
-                title={`${c.name} — head ${c.headHash.slice(0, 16)}…`}
+                title={`${c.name} — head ${c.headHash}`}
               >
                 <p className={`font-mono text-[11px] font-extrabold tracking-wide ${c.valid ? "text-[#13613B]" : "text-[#842029]"}`}>
                   {c.tpsId} {c.valid ? "✓" : "✗"}
                 </p>
                 <p className="font-mono-tabular text-[10px] text-[#4A5851]">{c.checkedCount} blok</p>
-                <p className="font-mono-tabular text-[9px] text-[#7A8881]">{c.headHash.slice(0, 10)}…</p>
+                <CopyableHash hash={c.headHash} prefixLen={6} suffixLen={4} emptyText="genesis" className="mt-1" />
               </div>
             ))}
           </div>
         </div>
         <div className="bento-card p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Re-vote (Model Estonia)</p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Re-vote (Model Estonia)</p>
+            <InfoTooltip
+              label="Penjelasan Re-vote Estonia"
+              text="Pemilih boleh mengganti suaranya selama pemungutan dibuka. Hanya versi terakhir dari token yang dihitung saat pleno."
+            />
+          </div>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <div className="rounded-[8px] border border-[#D8D3C8] bg-[#F6F4EE] px-3 py-2">
               <p className="font-display text-xl font-extrabold tabular-nums text-[#141E19]">{data.revoteStats?.tokensRevoted ?? 0}</p>
@@ -286,11 +309,45 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
 
           {/* Audit log feed */}
           <div className="bento-card p-5">
-            <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#141E19]">
-              <FileWarning className="h-4 w-4 text-[#B45309]" /> Audit Log — Append Only (FR-08.4)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#141E19]">
+                <FileWarning className="h-4 w-4 text-[#B45309]" /> Audit Log — Append Only (FR-08.4)
+              </h3>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori audit log">
+                {(
+                  [
+                    { key: "ALL", label: "Semua" },
+                    { key: "BALLOT", label: "Suara" },
+                    { key: "TOKEN", label: "Token" },
+                    { key: "SECURITY", label: "Keamanan" },
+                    { key: "INCIDENT", label: "Sengketa" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setLogFilter(f.key)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold transition-colors ${
+                      logFilter === f.key
+                        ? "border-[#141E19] bg-[#141E19] text-white"
+                        : "border-[#D8D3C8] bg-white text-[#4A5851] hover:border-[#141E19]"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="nice-scroll mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
-              {data.logs.map((log) => {
+              {data.logs
+                .filter((log) => {
+                  if (logFilter === "ALL") return true;
+                  if (logFilter === "BALLOT") return log.event === "BALLOT_SUBMITTED" || log.event === "PLENO_UNLOCK";
+                  if (logFilter === "TOKEN") return log.event.startsWith("TOKEN_");
+                  if (logFilter === "SECURITY") return log.event.startsWith("OPERATOR_");
+                  return log.event === "INCIDENT_REPORTED";
+                })
+                .map((log) => {
                 const meta = EVENT_META[log.event] ?? { label: log.event, cls: "bg-[#EAE6DF] text-[#4A5851]" };
                 return (
                   <div key={log.id} className="flex items-start gap-3 rounded-[8px] bg-[#F6F4EE] px-3.5 py-2.5">

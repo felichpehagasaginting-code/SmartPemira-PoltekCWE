@@ -14,9 +14,21 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { HelpGuideDialog } from "@/components/shared/help-guide-dialog";
 import type { BallotPayload, CandidateView, KioskSession } from "@/lib/types";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Check,
   ChevronLeft,
@@ -24,8 +36,10 @@ import {
   Copy,
   Delete,
   GraduationCap,
+  HelpCircle,
   History,
   Lock,
+  LogOut,
   RefreshCcw,
   ReceiptText,
   ShieldCheck,
@@ -405,6 +419,10 @@ export function PemilihPortal() {
   const submitLockRef = useRef(false);
   const [practice, setPractice] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [lockConfirmOpen, setLockConfirmOpen] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [ambiguousHint, setAmbiguousHint] = useState<string | null>(null);
   const activeTokenRef = useRef<string>("");
   const autoTriedRef = useRef<string>("");
 
@@ -417,6 +435,7 @@ export function PemilihPortal() {
   const validateToken = useCallback(async (token: string) => {
     setValidating(true);
     setGateError(null);
+    setAmbiguousHint(null);
     try {
       const res = await fetch("/api/pemilih/validate", {
         method: "POST",
@@ -425,7 +444,17 @@ export function PemilihPortal() {
       });
       const json = await res.json();
       if (!json.ok) {
-        setGateError(json.message ?? "Token tidak sah.");
+        const codeHint =
+          json.code === "EXPIRED_TOKEN"
+            ? " Token melewati batas waktu 10 menit — silakan minta token baru ke Pos Bantuan PPUR."
+            : json.code === "REVOKED_TOKEN"
+              ? " Token ini telah dicabut petugas PPUR. Hubungi meja PPUR dengan membawa KTM untuk verifikasi."
+              : json.code === "LOCKED_TOKEN"
+                ? " Suara Anda sudah dikunci final sebelumnya sehingga tidak dapat diubah lagi."
+                : json.code === "FROZEN"
+                  ? " Pemungutan suara sedang dibekukan sementara oleh Panwaslu/KPUM. Tunggu pengumuman resmi."
+                  : "";
+        setGateError((json.message ?? "Token tidak sah.") + codeHint);
         return false;
       }
       setSession(json.session);
@@ -635,18 +664,25 @@ export function PemilihPortal() {
 
   /** Keyboard fisik juga didukung (desktop) */
   const pressKey = useCallback((key: string) => {
+    const upper = key.toUpperCase();
+    if (["0", "O", "1", "I"].includes(upper)) {
+      setAmbiguousHint(`Karakter "${upper}" tidak digunakan dalam token Pemira (menghindari salah baca 0/O dan 1/I).`);
+      return;
+    }
     buzz(6);
+    setAmbiguousHint(null);
     setTokenChars((prev) => {
       const idx = prev.findIndex((c) => c === "");
       if (idx === -1) return prev;
       const next = [...prev];
-      next[idx] = key;
+      next[idx] = upper;
       return next;
     });
     setGateError(null);
   }, []);
 
   const backspace = useCallback(() => {
+    setAmbiguousHint(null);
     setTokenChars((prev) => {
       const next = [...prev];
       const idx = next.findIndex((c) => c === "");
@@ -656,17 +692,22 @@ export function PemilihPortal() {
     });
   }, []);
 
+  const fullToken = tokenChars.join("");
+
   useEffect(() => {
     if (phase !== "gate") return;
     const handler = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^[a-zA-Z0-9]$/.test(e.key)) pressKey(e.key.toUpperCase());
       else if (e.key === "Backspace") backspace();
+      else if (e.key === "Enter" && fullToken.length === 6 && !validating) {
+        activeTokenRef.current = fullToken;
+        void validateToken(fullToken);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [phase, pressKey, backspace]);
-
-  const fullToken = tokenChars.join("");
+  }, [phase, pressKey, backspace, fullToken, validating, validateToken]);
   const minutes = Math.floor(remainingMs / 60000);
   const seconds = Math.floor((remainingMs % 60000) / 1000);
   const timeCritical = remainingMs > 0 && remainingMs < 120_000;
@@ -683,6 +724,23 @@ export function PemilihPortal() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+              Portal Utama
+            </a>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden />
+              Panduan Memilih
+            </button>
+          </div>
           <div className="mb-7 text-center">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[14px] border-2 border-[#141E19] bg-[#1B7F4E] shadow-[4px_4px_0px_#141E19]">
               <Lock className="h-7 w-7 text-white" />
@@ -718,10 +776,30 @@ export function PemilihPortal() {
             ))}
           </div>
 
+          {ambiguousHint && (
+            <div className="mx-auto mb-4 flex items-start gap-2 rounded-[10px] border border-[#D9822B] bg-[#FDF2E4] px-4 py-2.5" role="status">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#8A5200]" aria-hidden />
+              <p className="text-xs font-semibold text-[#8A5200]">{ambiguousHint}</p>
+            </div>
+          )}
+
           {gateError && (
-            <div className="mx-auto mb-4 flex items-start gap-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3" role="alert">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" />
-              <p className="text-sm font-semibold text-[#842029]">{gateError}</p>
+            <div className="mx-auto mb-4 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3" role="alert">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" aria-hidden />
+                <p className="text-sm font-semibold text-[#842029]">{gateError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTokenChars(Array(6).fill(""));
+                  setGateError(null);
+                  setAmbiguousHint(null);
+                }}
+                className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#842029]/40 bg-white px-3 py-1 text-[11px] font-bold text-[#842029] hover:bg-[#FDE8E5]"
+              >
+                Bersihkan &amp; Masukkan Token Ulang
+              </button>
             </div>
           )}
 
@@ -782,6 +860,7 @@ export function PemilihPortal() {
             Bisa ganti suara sampai pemungutan ditutup — suara terakhir yang dihitung.
           </p>
         </div>
+        <HelpGuideDialog open={helpOpen} onOpenChange={setHelpOpen} role="PEMILIH" />
       </div>
     );
   }
@@ -894,7 +973,7 @@ export function PemilihPortal() {
             <div className="mt-6 grid w-full max-w-md gap-3">
               <button
                 type="button"
-                onClick={lockVote}
+                onClick={() => setLockConfirmOpen(true)}
                 disabled={lockBusy}
                 className="tactile-btn flex h-14 items-center justify-center gap-2 text-base font-extrabold disabled:opacity-70"
               >
@@ -918,6 +997,28 @@ export function PemilihPortal() {
             </p>
           </>
         )}
+        <AlertDialog open={lockConfirmOpen} onOpenChange={setLockConfirmOpen}>
+          <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="font-display text-lg font-extrabold">Kunci Suara Secara Permanen?</AlertDialogTitle>
+              <AlertDialogDescription className="text-sm text-[#4A5851]">
+                Setelah dikunci, token Anda tidak dapat lagi dipakai untuk mengganti suara (re-vote) oleh siapa pun. Pastikan pilihan Anda sudah final.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  setLockConfirmOpen(false);
+                  void lockVote();
+                }}
+                className="border-2 border-[#141E19] bg-[#1B7F4E] font-extrabold text-white hover:bg-[#15643d]"
+              >
+                Ya, Kunci Suaraku
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   }
@@ -1114,7 +1215,28 @@ export function PemilihPortal() {
         </div>
       )}
 
-      {/* Stepper */}
+      {/* Stepper + Kontrol Keluar & Bantuan (H3 & H10) */}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (Object.keys(selections).length > 0) setExitConfirmOpen(true);
+            else resetAll();
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden />
+          Keluar Bilik
+        </button>
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
+        >
+          <HelpCircle className="h-3.5 w-3.5" aria-hidden />
+          Panduan
+        </button>
+      </div>
       <nav aria-label="Tahapan surat suara" className="mb-5">
         <ol className="flex flex-wrap items-center justify-center gap-1.5">
           {ballots.map((b, i) => (
@@ -1239,6 +1361,30 @@ export function PemilihPortal() {
           </button>
         )}
       </div>
+
+      <HelpGuideDialog open={helpOpen} onOpenChange={setHelpOpen} role="PEMILIH" />
+      <AlertDialog open={exitConfirmOpen} onOpenChange={setExitConfirmOpen}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">Keluar dari Bilik Suara?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              Suara Anda belum dikirim. Jika keluar sekarang, Anda dapat masuk kembali menggunakan token yang sama selama masa berlaku masih aktif.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Lanjut Memilih</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setExitConfirmOpen(false);
+                resetAll();
+              }}
+              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+            >
+              Ya, Keluar Bilik
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -63,12 +63,20 @@ function VerifyContent() {
             <p className="font-display text-lg font-extrabold leading-none tracking-[-0.02em] text-[#141E19]">SMART PEMIRA — Verifikasi Publik</p>
             <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A8881]">Keaslian Berita Acara Model C-KWE</p>
           </div>
-          <Link
-            href={sig ? `/verifikasi?tab=ba&sig=${encodeURIComponent(sig)}` : "/verifikasi"}
-            className="rounded-[8px] border-2 border-[#141E19] bg-white px-3 py-1.5 text-xs font-black shadow-[2px_2px_0px_#141E19] hover:bg-[#F0FAF4] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
-          >
-            Portal Terpadu →
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-[8px] border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] hover:border-[#141E19] hover:text-[#141E19]"
+            >
+              ← Portal Utama
+            </Link>
+            <Link
+              href={sig ? `/verifikasi?tab=ba&sig=${encodeURIComponent(sig)}` : "/verifikasi"}
+              className="rounded-[8px] border-2 border-[#141E19] bg-white px-3 py-1.5 text-xs font-black shadow-[2px_2px_0px_#141E19] hover:bg-[#F0FAF4] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+            >
+              Portal Terpadu →
+            </Link>
+          </div>
         </div>
       </header>
 

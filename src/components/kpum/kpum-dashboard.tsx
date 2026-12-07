@@ -5,13 +5,24 @@
 // Bento Editorial: DPT import, manajemen kandidat, kontrol tahapan,
 // Pleno Unlocking & Berita Acara Model C-KWE (Swiss Legal Document).
 // ============================================================
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { AlertCenter } from "@/components/pleno/alert-center";
 import { CandidateFormDialog } from "@/components/kpum/candidate-form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ErrorRetryCard, InfoTooltip, LiveSyncBadge } from "@/components/shared/ux-primitives";
 import { usePolling } from "@/hooks/use-polling";
 import type { AdminOverviewResponse } from "@/lib/types";
 import { toast } from "sonner";
@@ -21,8 +32,10 @@ import {
   CheckCircle2,
   Copy,
   Database,
+  Download,
   Edit3,
   FileText,
+  FileUp,
   Loader2,
   Lock,
   LockOpen,
@@ -33,6 +46,7 @@ import {
   ShieldAlert,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 
 type TabKey = "dpt" | "kandidat" | "tahapan" | "berita";
@@ -69,7 +83,7 @@ interface BaDocument {
 }
 
 export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }) {
-  const { data, loading, refresh } = usePolling<AdminOverviewResponse>("/api/admin/overview", 6000);
+  const { data, error: overviewError, loading, refresh } = usePolling<AdminOverviewResponse>("/api/admin/overview", 6000);
   const [tab, setTab] = useState<TabKey>("tahapan");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -82,8 +96,38 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
   const [candidateDialogOpen, setCandidateDialogOpen] = useState(false);
   const [editingCandidate, setEditingCandidate] = useState<AdminOverviewResponse["candidates"][number] | null>(null);
   const [deletingCandidateId, setDeletingCandidateId] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  // H4 + H5: AlertDialog konfirmasi aksi kritis (menggantikan window.confirm)
+  const [plenoConfirmOpen, setPlenoConfirmOpen] = useState(false);
+  const [plenoPhrase, setPlenoPhrase] = useState("");
+  const [freezeConfirmOpen, setFreezeConfirmOpen] = useState(false);
+  const [candidateToDelete, setCandidateToDelete] = useState<AdminOverviewResponse["candidates"][number] | null>(null);
+  const csvFileRef = useRef<HTMLInputElement>(null);
 
   const plenoUnlocked = data?.settings.plenoUnlocked ?? false;
+
+  useEffect(() => {
+    if (data) setLastSyncedAt(Date.now());
+  }, [data]);
+
+  // H5: Pre-flight validasi CSV DPT sebelum dikirim ke server
+  const csvPreview = useMemo(() => {
+    const lines = csv
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.toLowerCase().startsWith("nim,"));
+    let valid = 0;
+    let invalid = 0;
+    for (const line of lines) {
+      const cols = line.split(",").map((c) => c.trim());
+      if (cols.length >= 4 && cols[0] && cols[1] && cols[2] && /^\d{4}$/.test(cols[3])) {
+        valid++;
+      } else {
+        invalid++;
+      }
+    }
+    return { total: lines.length, valid, invalid };
+  }, [csv]);
 
   // Muat dokumen Berita Acara saat tab dibuka / pleno berubah (Rekomendasi #9)
   useEffect(() => {
@@ -108,15 +152,18 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       </div>
     );
   }
-  if (!data) return <p className="text-sm text-[#4A5851]">Dashboard gagal dimuat.</p>;
+  if (!data) {
+    return (
+      <ErrorRetryCard
+        title="Dashboard KPUM Gagal Dimuat"
+        message={overviewError ? `Kendala jaringan atau server (${overviewError}).` : "Data dashboard tidak tersedia saat ini."}
+        onRetry={() => void refresh()}
+        retrying={loading}
+      />
+    );
+  }
 
   const doAction = async (action: "TOGGLE_FREEZE" | "TOGGLE_VOTING" | "UNLOCK_PLENO") => {
-    if (action === "UNLOCK_PLENO") {
-      const sure = window.confirm(
-        "PEMBUKAAN RESMI: Buka kotak suara digital (Pleno Unlocking)?\n\nAksi ini menutup pemungutan suara, mendekripsi distribusi suara, dan tidak dapat dibatalkan. Harus dilakukan Ketua KPUM disaksikan Panwaslu & Saksi."
-      );
-      if (!sure) return;
-    }
     setBusy(true);
     setNotice(null);
     try {
@@ -165,10 +212,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
     ? voters.filter((v) => v.nim.toLowerCase().includes(dptQ) || v.name.toLowerCase().includes(dptQ))
     : voters;
 
-  const handleDeleteCandidate = async (c: AdminOverviewResponse["candidates"][number]) => {
-    if (!confirm(`Hapus paslon #${c.number} ${c.presidentName} (${c.category})? Tindakan ini tidak dapat dibatalkan.`)) {
-      return;
-    }
+  const executeDeleteCandidate = async (c: AdminOverviewResponse["candidates"][number]) => {
     setDeletingCandidateId(c.id);
     try {
       const res = await fetch(`/api/admin/candidates/${c.id}`, { method: "DELETE" });
@@ -183,6 +227,32 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
     }
   };
 
+  const downloadCsvTemplate = () => {
+    const sample = "NIM,Nama,ProdiID,Angkatan\n22111005,Ahmad Saputra,TPTP,2022\n22121033,Dewi Lestari,TPHP,2022\n";
+    const blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "template-dpt-pemira.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCsv(reader.result);
+        setImportResult(null);
+        toast.success(`File "${file.name}" dimuat — periksa pratinjau sebelum impor.`);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
     { key: "tahapan", label: "Tahapan & Pleno", icon: <Lock className="h-4 w-4" /> },
     { key: "dpt", label: "Manajemen DPT", icon: <Database className="h-4 w-4" /> },
@@ -195,6 +265,10 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       {/* Rekomendasi #7 — pusat peringatan operasional KPUM */}
       <AlertCenter />
       {/* ---------- Bento Row: KPI ---------- */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#7A8881]">Ringkasan Operasional</p>
+        <LiveSyncBadge mode="polling" lastUpdated={lastSyncedAt} onRefresh={() => void refresh()} refreshing={loading} />
+      </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           { label: "Total DPT", value: stats.dptTotal, cls: "text-[#141E19]" },
@@ -279,7 +353,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
               <button
                 type="button"
                 disabled={busy || settings.plenoUnlocked}
-                onClick={() => doAction("TOGGLE_FREEZE")}
+                onClick={() => setFreezeConfirmOpen(true)}
                 className="flex w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] py-3.5 text-sm font-extrabold text-[#842029] shadow-[4px_4px_0px_#E05A47] transition-all enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:opacity-40"
               >
                 <ShieldAlert className="h-5 w-5" />
@@ -289,7 +363,13 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
           </div>
 
           <div className="bento-card p-6">
-            <h3 className="font-display text-lg font-bold">Pleno Vault Unlocking (FR-06.3)</h3>
+            <h3 className="flex items-center gap-2 font-display text-lg font-bold">
+              Pleno Vault Unlocking (FR-06.3)
+              <InfoTooltip
+                label="Penjelasan Pleno Unlock"
+                text="Membuka kotak suara secara permanen setelah pemungutan selesai agar hasil perolehan suara dapat dihitung dan dicetak ke Berita Acara."
+              />
+            </h3>
             <p className="mt-1 text-[13px] text-[#4A5851]">
               Hukum 5: endpoint tally mengembalikan <span className="font-mono-tabular">423 Locked</span> selama pemungutan.
               Pembukaan dilakukan serentak oleh Ketua KPUM disaksikan Panwaslu &amp; Saksi.
@@ -310,7 +390,10 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 <button
                   type="button"
                   disabled={busy || operatorRole !== "KPUM"}
-                  onClick={() => doAction("UNLOCK_PLENO")}
+                  onClick={() => {
+                    setPlenoPhrase("");
+                    setPlenoConfirmOpen(true);
+                  }}
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#F2B705] py-4 text-sm font-extrabold tracking-wide text-[#141E19] shadow-[5px_5px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-[6px_6px_0px_#141E19] enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <LockOpen className="h-5 w-5" />
@@ -334,18 +417,52 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       {tab === "dpt" && (
         <div className="space-y-4">
           <div className="bento-card p-5">
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-              <Plus className="h-5 w-5 text-[#1B7F4E]" /> Import DPT dari BAAK (FR-02.1)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold">
+                <Plus className="h-5 w-5 text-[#1B7F4E]" /> Import DPT dari BAAK (FR-02.1)
+              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={csvFileRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleCsvFile}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => csvFileRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#141E19] bg-white px-3 py-1.5 text-xs font-bold text-[#141E19] hover:bg-[#EAE6DF]"
+                >
+                  <FileUp className="h-3.5 w-3.5" aria-hidden /> Upload File .csv
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadCsvTemplate}
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#D8D3C8] bg-[#F6F4EE] px-3 py-1.5 text-xs font-bold text-[#4A5851] hover:border-[#141E19] hover:text-[#141E19]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden /> Template CSV
+                </button>
+              </div>
+            </div>
             <p className="mt-1 text-[13px] text-[#4A5851]">
-              Tempel data CSV — format per baris: <span className="font-mono-tabular">NIM,Nama,ProdiID,Angkatan</span>. Kode prodi: BKS, TPHP, LOGISTIK, TRPL.
+              Tempel data CSV atau unggah file — format per baris: <span className="font-mono-tabular">NIM,Nama,ProdiID,Angkatan</span>. Kode prodi: TPTP, TPHP, MANLOG, BD, TRPL.
             </p>
             <Textarea
               value={csv}
               onChange={(e) => setCsv(e.target.value)}
-              placeholder={"22111005,Ahmad Saputra,BKS,2022\n22121033,Dewi Lestari,TPHP,2022"}
+              placeholder={"22111005,Ahmad Saputra,TPTP,2022\n22121033,Dewi Lestari,TPHP,2022"}
               className="mt-3 min-h-24 rounded-[10px] border-[#D8D3C8] font-mono-tabular text-[13px] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
             />
+            {csvPreview.total > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-3 rounded-[8px] border border-[#D8D3C8] bg-[#F6F4EE] px-3 py-2 text-xs">
+                <span className="font-bold text-[#141E19]">Pratinjau CSV: {csvPreview.total} baris</span>
+                <span className="font-bold text-[#0F5132]">✓ {csvPreview.valid} format valid</span>
+                {csvPreview.invalid > 0 && (
+                  <span className="font-bold text-[#842029]">⚠ {csvPreview.invalid} baris format tidak lengkap</span>
+                )}
+              </div>
+            )}
             <button
               type="button"
               disabled={busy || !csv.trim()}
@@ -367,13 +484,25 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 }}
                 className="flex items-center gap-2"
               >
-                <input
-                  value={dptQuery}
-                  onChange={(e) => setDptQuery(e.target.value)}
-                  placeholder="Cari NIM/nama lalu Enter…"
-                  aria-label="Cari DPT berdasarkan NIM atau nama"
-                  className="h-10 w-64 rounded-[8px] border border-[#D8D3C8] bg-white px-3 text-sm outline-none focus:border-[#1B7F4E]"
-                />
+                <div className="relative">
+                  <input
+                    value={dptQuery}
+                    onChange={(e) => setDptQuery(e.target.value)}
+                    placeholder="Cari NIM/nama lalu Enter…"
+                    aria-label="Cari DPT berdasarkan NIM atau nama"
+                    className="h-10 w-64 rounded-[8px] border border-[#D8D3C8] bg-white px-3 pr-8 text-sm outline-none focus:border-[#1B7F4E]"
+                  />
+                  {dptQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setDptQuery("")}
+                      aria-label="Bersihkan pencarian DPT"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#7A8881] hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="h-10 rounded-[8px] border border-[#141E19] bg-[#141E19] px-3.5 text-xs font-bold text-white hover:bg-[#1B7F4E]"
@@ -530,7 +659,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                           <button
                             type="button"
                             disabled={deletingCandidateId === c.id}
-                            onClick={() => handleDeleteCandidate(c)}
+                            onClick={() => setCandidateToDelete(c)}
                             title="Hapus Paslon"
                             className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D95338] bg-white hover:bg-[#FCECE8] text-[#D95338] shadow-[1px_1px_0px_#D95338] transition-colors"
                           >
@@ -697,6 +826,95 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
           }}
         />
       )}
+
+      {/* H4 + H5: Konfirmasi High-Friction untuk Pleno Unlock */}
+      <AlertDialog open={plenoConfirmOpen} onOpenChange={setPlenoConfirmOpen}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">Buka Kotak Suara Digital (Pleno Unlock)?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              Aksi ini <strong>menutup pemungutan suara secara permanen</strong>, membuka hasil rekapitulasi, dan <strong>tidak dapat dibatalkan</strong>. Pastikan dilaksanakan resmi oleh Ketua KPUM disaksikan Panwaslu &amp; Saksi.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="my-2">
+            <label className="block text-xs font-bold uppercase tracking-wide text-[#4A5851]">
+              Ketik <span className="font-mono text-[#141E19]">BUKA PLENO</span> untuk konfirmasi:
+            </label>
+            <input
+              value={plenoPhrase}
+              onChange={(e) => setPlenoPhrase(e.target.value)}
+              placeholder="BUKA PLENO"
+              className="mt-1.5 h-10 w-full rounded-[8px] border-2 border-[#141E19] bg-white px-3 font-mono text-sm font-bold uppercase"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={plenoPhrase.trim().toUpperCase() !== "BUKA PLENO"}
+              onClick={() => {
+                setPlenoConfirmOpen(false);
+                void doAction("UNLOCK_PLENO");
+              }}
+              className="border-2 border-[#141E19] bg-[#F2B705] font-extrabold text-[#141E19] hover:bg-[#d9a404] disabled:opacity-40"
+            >
+              Konfirmasi Buka Pleno
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* H4 + H5: Konfirmasi Emergency Freeze */}
+      <AlertDialog open={freezeConfirmOpen} onOpenChange={setFreezeConfirmOpen}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">
+              {settings.emergencyFreeze ? "Cabut Emergency Freeze?" : "Aktifkan Emergency Freeze?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              {settings.emergencyFreeze
+                ? "Mencabut Emergency Freeze akan mengizinkan pemilih kembali masuk dan mengirim suara di bilik."
+                : "Mengaktifkan Emergency Freeze akan menghentikan sementara seluruh aktivitas pemungutan suara di bilik pemilih."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setFreezeConfirmOpen(false);
+                void doAction("TOGGLE_FREEZE");
+              }}
+              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+            >
+              {settings.emergencyFreeze ? "Ya, Cabut Freeze" : "Ya, Aktifkan Freeze"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* H4: Konfirmasi Hapus Kandidat */}
+      <AlertDialog open={!!candidateToDelete} onOpenChange={(v) => !v && setCandidateToDelete(null)}>
+        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-extrabold">Hapus Paslon?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-[#4A5851]">
+              Paslon #{candidateToDelete?.number} <strong>{candidateToDelete?.presidentName}</strong> ({candidateToDelete?.category}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const target = candidateToDelete;
+                setCandidateToDelete(null);
+                if (target) void executeDeleteCandidate(target);
+              }}
+              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+            >
+              Ya, Hapus Paslon
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
