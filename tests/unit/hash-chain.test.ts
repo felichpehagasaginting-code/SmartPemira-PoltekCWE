@@ -3,7 +3,7 @@
 // Jika rantai bisa terputus/mundur, seluruh verifikasi publik runtuh.
 // ============================================================
 import { describe, it, expect } from "vitest";
-import { computeBallotHash } from "@/lib/crypto/ballot-hash-chain";
+import { computeBallotHash, verifyChainIncremental, invalidateChainCache } from "@/lib/crypto/ballot-hash-chain";
 
 const SALT = "salt-rantai-uji";
 
@@ -73,5 +73,30 @@ describe("Invariant: hash chain", () => {
     const kosong = makeHash(prev, "id-a", "HIMA", null, ts);
     const isi = makeHash(prev, "id-a", "HIMA", "cand-x", ts);
     expect(kosong).not.toBe(isi);
+  });
+
+  it("verifyChainIncremental memverifikasi blok baru secara inkremental dan mendeteksi reset", () => {
+    invalidateChainCache("TPS-UJI");
+    const t0 = new Date("2026-03-01T08:00:00Z");
+    const t1 = new Date("2026-03-01T08:00:05Z");
+    const h0 = makeHash("", "b0", "PRESMA", "c1", t0);
+    const h1 = makeHash(h0, "b1", "DPM", "c2", t1);
+
+    const b0 = { id: "b0", category: "PRESMA", candidateId: "c1", isEmptyBox: false, createdAt: t0, ballotHash: h0 };
+    const b1 = { id: "b1", category: "DPM", candidateId: "c2", isEmptyBox: false, createdAt: t1, ballotHash: h1 };
+
+    const res1 = verifyChainIncremental("TPS-UJI", [b0], SALT, h0);
+    expect(res1).toEqual({ valid: true, checkedCount: 1, brokenAtIndex: null });
+
+    const res2 = verifyChainIncremental("TPS-UJI", [b0, b1], SALT, h1);
+    expect(res2).toEqual({ valid: true, checkedCount: 2, brokenAtIndex: null });
+
+    // Manipulasi pada blok baru terdeteksi
+    const tampered = { ...b1, candidateId: "c999" };
+    const resBad = verifyChainIncremental("TPS-UJI", [b0, tampered], SALT, h1);
+    expect(resBad.valid).toBe(false);
+    expect(resBad.brokenAtIndex).toBe(1);
+
+    invalidateChainCache("TPS-UJI");
   });
 });

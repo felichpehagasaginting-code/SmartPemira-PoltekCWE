@@ -2,7 +2,7 @@
 // Rekomendasi #6: respons memuat struk suara + versi suara (re-vote Estonia).
 import { NextRequest, NextResponse } from "next/server";
 import { submitBallots } from "@/lib/db/ballot-service";
-import { clientIp, campusNatLimit } from "@/lib/server/rate-limit";
+import { clientIp, checkCampusNatLimit } from "@/lib/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
 
     // Anti-abuse sadar-NAT kampus:
     // Toleran hingga 300 pengiriman/menit per IP publik kampus, namun maksimal 6 pengiriman/menit per token.
-    const limit = campusNatLimit("pemilihsbm", clientIp(req.headers), token, {
+    const limit = await checkCampusNatLimit("pemilihsbm", clientIp(req.headers), token, {
       ipLimit: 300,
       tokenLimit: 6,
     });

@@ -5,6 +5,7 @@
 // serta Vercel Blob CDN jika token cloud tersedia.
 // ============================================================
 import { NextRequest, NextResponse } from "next/server";
+import sharp from "sharp";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
 
@@ -48,18 +49,35 @@ export async function POST(
       );
     }
 
-    // Validasi tipe file
+    // Validasi tipe file (ketat — tolak SVG/HTML untuk mencegah Stored XSS)
     const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-    const mimeType = file.type || "image/webp";
-    if (!allowedMimes.includes(mimeType) && !mimeType.startsWith("image/")) {
+    const rawMime = (file.type || "").toLowerCase();
+    if (rawMime && !allowedMimes.includes(rawMime)) {
       return NextResponse.json(
-        { ok: false, message: "Format berkas tidak didukung. Harap unggah berkas gambar (JPG, PNG, WebP)." },
+        { ok: false, message: "Format berkas tidak didukung. Harap unggah berkas gambar raster (JPG, PNG, WebP, AVIF)." },
         { status: 400 }
       );
     }
 
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const rawBuffer = Buffer.from(arrayBuffer);
+
+    // Re-encode & sanitasi melalui sharp → WebP statis (membuang metadata/script berbahaya)
+    let buffer: Uint8Array<ArrayBuffer>;
+    try {
+      const webp = await sharp(rawBuffer)
+        .rotate()
+        .resize(800, 800, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer();
+      buffer = new Uint8Array(webp);
+    } catch {
+      return NextResponse.json(
+        { ok: false, message: "Berkas gambar tidak valid atau korup. Gunakan file JPG, PNG, atau WebP asli." },
+        { status: 400 }
+      );
+    }
+    const mimeType = "image/webp";
 
     // 1. Simpan ke database Turso sebagai BLOB di tabel CandidatePhoto
     await db.candidatePhoto.upsert({

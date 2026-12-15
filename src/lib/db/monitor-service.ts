@@ -5,19 +5,9 @@
 // ============================================================
 import { db } from "@/lib/db";
 import { expireStaleTokens } from "@/lib/db/ballot-service";
-import { verifyChain } from "@/lib/crypto/ballot-hash-chain";
+import { verifyChainIncremental } from "@/lib/crypto/ballot-hash-chain";
 import { getTallyReport } from "@/lib/db/tally-service";
-
-const AUTH_EVENTS = [
-  "OPERATOR_LOGIN",
-  "OPERATOR_LOGIN_FAILED",
-  "OPERATOR_LOGIN_BLOCKED",
-  "OPERATOR_ACCOUNT_LOCKED",
-  "OPERATOR_LOGOUT",
-  "OPERATOR_PASSWORD_CHANGED",
-  "OPERATOR_PASSWORD_CHANGE_FAILED",
-  "OPERATOR_PASSWORD_RESET",
-];
+import { AUTH_EVENTS } from "@/lib/server/bus";
 
 export async function buildMonitorPayload() {
   await expireStaleTokens();
@@ -55,12 +45,12 @@ export async function buildMonitorPayload() {
     ]);
 
   // Verifikasi integritas tiap rantai prodi (5 rantai virtual 100% online)
-  const { verifyChain } = await import("@/lib/crypto/ballot-hash-chain");
   const chainIntegrity = chains.map((tps) => {
     const chainBallots = ballots
       .filter((b) => b.tpsId === tps.id)
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-    const res = verifyChain(
+    const res = verifyChainIncremental(
+      tps.id,
       chainBallots.map((b) => ({
         id: b.id,
         category: b.category,
@@ -155,23 +145,22 @@ export async function buildMonitorPayload() {
 
 /** Snapshot lengkap untuk stream SSE monitor Panwaslu. */
 export async function buildRealtimeSnapshot() {
-  const [monitor, report, authEvents] = await Promise.all([
+  const [monitor, authEvents] = await Promise.all([
     buildMonitorPayload(),
-    getTallyReport(),
     db.auditLog.findMany({
       where: { event: { in: AUTH_EVENTS } },
       orderBy: { createdAt: "desc" },
       take: 60,
     }),
   ]);
-  // Bentuk sama persis dengan respons REST /api/tally (TallyResponse)
-  const tally = report.unlocked
-    ? { locked: false, ...report }
+  // Hindari full-table scan ganda saat Pleno masih terkunci: gunakan integrity dari monitor.
+  const tally = monitor.plenoUnlocked
+    ? { locked: false, ...(await getTallyReport()) }
     : {
         locked: true,
         message:
           "Kotak suara digital terkunci (Pleno Vault). Hasil hanya dapat didekripsi setelah aksi Pleno Unlocking oleh Ketua KPUM (FR-06.3).",
-        integrity: report.integrity,
+        integrity: monitor.integrity,
       };
   return {
     ts: new Date().toISOString(),

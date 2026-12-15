@@ -26,7 +26,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client"],
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "sharp"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

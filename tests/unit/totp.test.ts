@@ -92,4 +92,10 @@ describe("Enkripsi secret at-rest (AES-256-GCM)", () => {
     tamperedCt[0] ^= 0xff;
     expect(decryptTotpSecret(`${iv}:${tag}:${tamperedCt.toString("base64")}`, "master-abc")).toBeNull();
   });
+
+  it("menolak master secret kosong (fail-closed)", () => {
+    const secret = generateTotpSecret();
+    expect(() => encryptTotpSecret(secret, "")).toThrow();
+    expect(decryptTotpSecret("a:b:c", "")).toBeNull();
+  });
 });

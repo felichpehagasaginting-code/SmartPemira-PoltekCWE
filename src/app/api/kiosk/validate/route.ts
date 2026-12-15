@@ -6,12 +6,18 @@ import { hashToken } from "@/lib/crypto/token-generator";
 import { expireStaleTokens } from "@/lib/db/ballot-service";
 import { BALLOT_CATEGORY_COLORS } from "@/lib/constants/election";
 import { getProdiMeta } from "@/lib/constants/study-programs";
-import { clientIp, generalLimit } from "@/lib/server/rate-limit";
+import { clientIp, campusNatLimit } from "@/lib/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
-    // Anti-brute force: maks 30 validasi token/menit per IP (Rekomendasi #1)
-    const limit = generalLimit(`kioskval:${clientIp(req.headers)}`, 30, 60_000);
+    const body = await req.json();
+    const rawToken = String(body?.token ?? "").trim().toUpperCase();
+
+    // Anti-brute force sadar-NAT kampus (selaras dengan /api/pemilih/validate)
+    const limit = campusNatLimit("kioskval", clientIp(req.headers), rawToken, {
+      ipLimit: 300,
+      tokenLimit: 10,
+    });
     if (!limit.allowed) {
       return NextResponse.json(
         { ok: false, message: `Terlalu banyak percobaan token. Coba lagi dalam ${Math.ceil(limit.retryAfterSec)} detik.` },
@@ -19,8 +25,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const rawToken = String(body?.token ?? "").trim().toUpperCase();
     if (rawToken.length !== 6) {
       return NextResponse.json({ ok: false, message: "Token harus 6 karakter." }, { status: 400 });
     }
@@ -45,6 +49,12 @@ export async function POST(req: NextRequest) {
 
     if (!token) {
       return NextResponse.json({ ok: false, message: "Token tidak dikenali. Periksa kembali atau hubungi petugas PPUR." }, { status: 401 });
+    }
+    if (token.status === "REVOKED") {
+      return NextResponse.json({ ok: false, message: "Token telah dicabut petugas PPUR. Seluruh suara token ini dibatalkan." }, { status: 403 });
+    }
+    if (token.lockedAt) {
+      return NextResponse.json({ ok: false, message: "Suara sudah DIKUNCI (final) — token ini tidak dapat digunakan lagi." }, { status: 403 });
     }
     if (token.status === "USED") {
       return NextResponse.json({ ok: false, message: "Token telah digunakan dan dihanguskan (single-use)." }, { status: 409 });

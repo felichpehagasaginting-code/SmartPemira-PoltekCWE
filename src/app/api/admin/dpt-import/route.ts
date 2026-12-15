@@ -15,17 +15,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, message: "Data CSV kosong." }, { status: 400 });
     }
 
-    const prodis = await db.studyProgram.findMany();
+    const [prodis, tpsRows] = await Promise.all([
+      db.studyProgram.findMany({ select: { id: true } }),
+      db.tps.findMany({ select: { id: true }, orderBy: { id: "asc" } }),
+    ]);
     const validProdiIds = new Set(prodis.map((p) => p.id));
+    const validTpsIds = new Set(tpsRows.map((t) => t.id));
+    const fallbackTpsId = tpsRows[0]?.id;
 
-    const tps = await db.tps.findFirst();
-    if (!tps) {
+    if (!fallbackTpsId) {
       return NextResponse.json({ ok: false, message: "TPS belum tersedia." }, { status: 400 });
     }
 
     const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     let added = 0, duplicates = 0, invalid = 0;
     const errors: string[] = [];
+    const seenInCsv = new Set<string>();
+    const candidates: Array<{
+      lineNo: number;
+      nim: string;
+      name: string;
+      studyProgramId: string;
+      angkatan: number;
+      tpsId: string;
+    }> = [];
 
     for (const [i, line] of lines.entries()) {
       const parts = line.split(",").map((p) => p.trim());
@@ -33,17 +46,62 @@ export async function POST(req: NextRequest) {
       const [nim, name, prodiId, angkatanStr] = parts;
       if (!/^[A-Za-z0-9]{6,20}$/.test(nim)) { invalid++; errors.push(`Baris ${i + 1}: NIM tidak valid`); continue; }
       if (!validProdiIds.has(prodiId)) { invalid++; errors.push(`Baris ${i + 1}: kode prodi '${prodiId}' tidak dikenal`); continue; }
-      const existing = await db.voter.findUnique({ where: { nim } });
-      if (existing) { duplicates++; errors.push(`Baris ${i + 1}: NIM ${nim} sudah terdaftar (anti duplikat FR-02.2)`); continue; }
-      await db.voter.create({
-        data: {
-          nim, name,
-          studyProgramId: prodiId,
-          angkatan: Number(angkatanStr) || 2024,
-          tpsId: tps.id,
-        },
+      if (seenInCsv.has(nim)) {
+        duplicates++;
+        errors.push(`Baris ${i + 1}: NIM ${nim} duplikat dalam berkas CSV (anti duplikat FR-02.2)`);
+        continue;
+      }
+      seenInCsv.add(nim);
+      candidates.push({
+        lineNo: i + 1,
+        nim,
+        name,
+        studyProgramId: prodiId,
+        angkatan: Number(angkatanStr) || 2024,
+        tpsId: validTpsIds.has(prodiId) ? prodiId : fallbackTpsId,
       });
-      added++;
+    }
+
+    // Cek NIM eksisting secara batch (chunk 500 agar aman terhadap batas parameter SQLite)
+    const existingNims = new Set<string>();
+    for (let i = 0; i < candidates.length; i += 500) {
+      const chunkNims = candidates.slice(i, i + 500).map((c) => c.nim);
+      const found = await db.voter.findMany({
+        where: { nim: { in: chunkNims } },
+        select: { nim: true },
+      });
+      for (const row of found) existingNims.add(row.nim);
+    }
+
+    const toInsert: Array<{
+      nim: string;
+      name: string;
+      studyProgramId: string;
+      angkatan: number;
+      tpsId: string;
+    }> = [];
+    for (const row of candidates) {
+      if (existingNims.has(row.nim)) {
+        duplicates++;
+        errors.push(`Baris ${row.lineNo}: NIM ${row.nim} sudah terdaftar (anti duplikat FR-02.2)`);
+      } else {
+        toInsert.push({
+          nim: row.nim,
+          name: row.name,
+          studyProgramId: row.studyProgramId,
+          angkatan: row.angkatan,
+          tpsId: row.tpsId,
+        });
+      }
+    }
+
+    if (toInsert.length > 0) {
+      await db.$transaction(async (tx) => {
+        for (let i = 0; i < toInsert.length; i += 250) {
+          await tx.voter.createMany({ data: toInsert.slice(i, i + 250) });
+        }
+      });
+      added = toInsert.length;
     }
 
     const total = await db.voter.count();

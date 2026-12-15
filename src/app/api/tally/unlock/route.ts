@@ -23,10 +23,11 @@ export async function POST() {
       );
     }
 
+    const unlockedAt = new Date();
     await db.$transaction([
       db.electionSetting.update({
         where: { id: "main" },
-        data: { votingOpen: false, plenoUnlocked: true, plenoUnlockedAt: new Date() },
+        data: { votingOpen: false, plenoUnlocked: true, plenoUnlockedAt: unlockedAt },
       }),
       db.auditLog.create({
         data: {
@@ -40,7 +41,7 @@ export async function POST() {
     // Rekomendasi #2: tanda tangan Ed25519 BA DIFIKSASI di detik Pleno Unlock —
     // attestation tersimpan di ElectionSetting; dokumen berita acara yang
     // diunduh kapan pun memverifikasi ulang tanda tangan ini.
-    const baCanonical = buildBaCanonical({ ...await collectBaTotals(), tally: report, plenoUnlockedAt: setting.plenoUnlockedAt });
+    const baCanonical = buildBaCanonical({ ...await collectBaTotals(), tally: report, plenoUnlockedAt: unlockedAt });
     await db.electionSetting.update({
       where: { id: "main" },
       data: { baSignatureEd25519: signBaCanonical(baCanonical), baSignedAt: new Date() },

@@ -163,6 +163,7 @@ export async function POST(req: NextRequest) {
         fullName: operator.fullName,
         tpsId: operator.tpsId,
         mustChangePassword: operator.mustChangePassword,
+        pwTag: operator.passwordHash.slice(-12),
       }),
       ...postLoginWrites,
     ]);

@@ -3,7 +3,7 @@
 // catat OPERATOR_PASSWORD_CHANGED di AuditLog append-only → akhiri sesi (wajib login ulang).
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { hashPassword, requireRole, SESSION_COOKIE, verifyPassword } from "@/lib/server/auth";
+import { hashPassword, invalidateOperatorSessionCache, requireRole, SESSION_COOKIE, verifyPassword } from "@/lib/server/auth";
 import { generalLimit } from "@/lib/server/rate-limit";
 
 const MIN_LENGTH = 8;
@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
       where: { id: operator.id },
       data: { passwordHash: hashPassword(newPassword), mustChangePassword: false },
     });
+    invalidateOperatorSessionCache(operator.id);
     await db.auditLog.create({
       data: {
         event: "OPERATOR_PASSWORD_CHANGED",

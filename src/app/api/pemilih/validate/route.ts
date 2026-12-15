@@ -9,7 +9,7 @@ import { hashToken } from "@/lib/crypto/token-generator";
 import { expireStaleTokens } from "@/lib/db/ballot-service";
 import { BALLOT_CATEGORY_COLORS } from "@/lib/constants/election";
 import { getProdiMeta } from "@/lib/constants/study-programs";
-import { clientIp, campusNatLimit } from "@/lib/server/rate-limit";
+import { clientIp, checkCampusNatLimit } from "@/lib/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
     // Anti-brute force sadar-NAT kampus:
     // Toleran hingga 300 req/menit per IP kampus bersama, namun maksimal 10 req/menit per token.
-    const limit = campusNatLimit("pemilihval", clientIp(req.headers), rawToken, {
+    const limit = await checkCampusNatLimit("pemilihval", clientIp(req.headers), rawToken, {
       ipLimit: 300,
       tokenLimit: 10,
     });

@@ -83,6 +83,15 @@ export async function submitBallots(
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         await db.$transaction(async (tx) => {
+      // 0. Re-validasi status eleksi DI DALAM transaksi agar freeze/close langsung menghentikan submit paralel
+      const txSetting = await tx.electionSetting.findUnique({
+        where: { id: "main" },
+        select: { emergencyFreeze: true, votingOpen: true },
+      });
+      if (!txSetting) throw new Error("INTERNAL");
+      if (txSetting.emergencyFreeze) throw new Error("FROZEN");
+      if (!txSetting.votingOpen) throw new Error("VOTING_CLOSED");
+
       // 1. Validasi token + kebijakan re-vote
       const token = await tx.votingToken.findUnique({ where: { tokenHash } });
       if (!token) throw new Error("INVALID_TOKEN");
@@ -253,6 +262,10 @@ export async function submitBallots(
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";
+    if (msg === "FROZEN")
+      return { ok: false, code: "FROZEN", message: "EMERGENCY FREEZE aktif. Pemungutan suara dihentikan sementara oleh Panwaslu/KPUM." };
+    if (msg === "VOTING_CLOSED")
+      return { ok: false, code: "VOTING_CLOSED", message: "Pemungutan suara telah ditutup oleh KPUM." };
     if (msg === "INVALID_TOKEN")
       return { ok: false, code: "INVALID_TOKEN", message: "Token tidak ditemukan atau tidak sah." };
     if (msg === "REVOKED_TOKEN")
@@ -377,54 +390,69 @@ export async function issueToken(
   if (voter.hasVoted || voter.status === "SUDAH_MEMILIH")
     return { ok: false, code: "ALREADY_VOTED", message: "Pemilih telah menggunakan hak pilihnya (SUDAH_MEMILIH). Untuk kasus khusus, cabut token lama lalu pulihkan hak pilih." };
 
-  // FR-04.3: token lama yang masih ACTIVE dihanguskan (pembatalan tercatat)
-  if (voter.pendingTokenHash) {
-    const old = await db.votingToken.findUnique({ where: { tokenHash: voter.pendingTokenHash } });
-    if (old && old.status === "ACTIVE") {
-      await db.votingToken.update({
-        where: { id: old.id },
-        data: { status: "EXPIRED" },
-      });
-      await db.auditLog.create({
-        data: {
-          event: "TOKEN_REVOKED",
-          detail: `Token lama dibatalkan & terbit ulang untuk pemilih di ${voter.tps.name}. Alasan: ${operatorNote || "permintaan petugas PPUR"}.`,
-          tpsId: voter.tpsId,
-        },
-      });
-    }
-  }
-
   const plaintext = generateVotingToken();
   const tokenHash = hashToken(plaintext);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + TOKEN_TTL_MINUTES * 60_000);
 
-  await db.$transaction([
-    db.votingToken.create({
+  const txResult = await db.$transaction(async (tx) => {
+    const freshVoter = await tx.voter.findUnique({
+      where: { id: voterId },
+      include: { studyProgram: true, tps: true },
+    });
+    if (!freshVoter) return { ok: false as const, code: "NOT_FOUND", message: "Pemilih tidak ditemukan dalam DPT." };
+    if (freshVoter.hasVoted || freshVoter.status === "SUDAH_MEMILIH") {
+      return {
+        ok: false as const,
+        code: "ALREADY_VOTED",
+        message: "Pemilih telah menggunakan hak pilihnya (SUDAH_MEMILIH). Untuk kasus khusus, cabut token lama lalu pulihkan hak pilih.",
+      };
+    }
+
+    // FR-04.3: token lama yang masih ACTIVE dihanguskan atomik di dalam transaksi yang sama
+    if (freshVoter.pendingTokenHash) {
+      const old = await tx.votingToken.findUnique({ where: { tokenHash: freshVoter.pendingTokenHash } });
+      if (old && old.status === "ACTIVE") {
+        await tx.votingToken.update({
+          where: { id: old.id },
+          data: { status: "EXPIRED" },
+        });
+        await tx.auditLog.create({
+          data: {
+            event: "TOKEN_REVOKED",
+            detail: `Token lama dibatalkan & terbit ulang untuk pemilih di ${freshVoter.tps.name}. Alasan: ${operatorNote || "permintaan petugas PPUR"}.`,
+            tpsId: freshVoter.tpsId,
+          },
+        });
+      }
+    }
+
+    await tx.votingToken.create({
       data: {
         tokenHash,
-        tpsId: voter.tpsId,
-        studyProgramId: voter.studyProgramId,
+        tpsId: freshVoter.tpsId,
+        studyProgramId: freshVoter.studyProgramId,
         status: "ACTIVE",
         issuedAt: now,
         expiresAt,
       },
-    }),
-    db.voter.update({
-      where: { id: voter.id },
+    });
+    await tx.voter.update({
+      where: { id: freshVoter.id },
       data: { status: "DALAM_ANTREAN", pendingTokenHash: tokenHash },
-    }),
-    db.auditLog.create({
+    });
+    await tx.auditLog.create({
       data: {
         event: "TOKEN_ISSUED",
-        detail: `Token bilik suara online diterbitkan (TTL ${TOKEN_TTL_MINUTES} menit utk vote pertama) untuk rantai ${voter.tps.name}.`,
-        tpsId: voter.tpsId,
+        detail: `Token bilik suara online diterbitkan (TTL ${TOKEN_TTL_MINUTES} menit utk vote pertama) untuk rantai ${freshVoter.tps.name}.`,
+        tpsId: freshVoter.tpsId,
       },
-    }),
-  ]);
+    });
+    return { ok: true as const, tpsId: freshVoter.tpsId, studyProgramId: freshVoter.studyProgramId };
+  });
 
-  return { ok: true, token: plaintext, expiresAt, tpsId: voter.tpsId, studyProgramId: voter.studyProgramId };
+  if (!txResult.ok) return txResult;
+  return { ok: true, token: plaintext, expiresAt, tpsId: txResult.tpsId, studyProgramId: txResult.studyProgramId };
 }
 
 let lastExpireCheckAt = 0;

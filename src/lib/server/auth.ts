@@ -22,6 +22,7 @@ export interface OperatorSession {
   fullName: string;
   tpsId: string | null;
   mustChangePassword: boolean; // sandi sementara dari reset ITPO — wajib diganti
+  pwTag?: string; // potongan akhir passwordHash untuk invalidasi sesi saat sandi berubah
   exp: number; // epoch ms
 }
 
@@ -50,22 +51,68 @@ export function invalidateSessionSecretCache(): void {
   secretFetchedAt = 0;
 }
 
-async function getSecret(): Promise<string> {
+export async function getSecret(): Promise<string> {
   const now = Date.now();
   if (cachedSecret && now - secretFetchedAt < SECRET_TTL_MS) {
     return cachedSecret;
   }
   const setting = await db.electionSetting.findUnique({ where: { id: "main" }, select: { sessionSecret: true } });
-  const secret = setting?.sessionSecret ?? "";
-  if (secret) {
-    cachedSecret = secret;
-    secretFetchedAt = now;
+  let secret = setting?.sessionSecret ?? "";
+  if (!secret) {
+    secret = randomBytes(32).toString("hex");
+    await db.electionSetting.upsert({
+      where: { id: "main" },
+      update: { sessionSecret: secret },
+      create: { id: "main", sessionSecret: secret },
+    });
   }
+  cachedSecret = secret;
+  secretFetchedAt = now;
   return secret;
 }
 
 function sign(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+interface OperatorStatusEntry {
+  isActive: boolean;
+  role: string;
+  pwTag: string;
+  fetchedAt: number;
+}
+const OPERATOR_CACHE_TTL_MS = 15_000;
+const gOp = globalThis as unknown as { __pemiraOpStatusCache?: Map<string, OperatorStatusEntry> };
+const operatorStatusCache = (gOp.__pemiraOpStatusCache ??= new Map());
+
+export function invalidateOperatorSessionCache(operatorId?: string): void {
+  if (operatorId) operatorStatusCache.delete(operatorId);
+  else operatorStatusCache.clear();
+}
+
+async function isOperatorSessionValid(session: OperatorSession): Promise<boolean> {
+  const now = Date.now();
+  const cached = operatorStatusCache.get(session.operatorId);
+  let entry: OperatorStatusEntry;
+  if (cached && now - cached.fetchedAt < OPERATOR_CACHE_TTL_MS) {
+    entry = cached;
+  } else {
+    const op = await db.operator.findUnique({
+      where: { id: session.operatorId },
+      select: { isActive: true, role: true, passwordHash: true },
+    });
+    if (!op) return false;
+    entry = {
+      isActive: op.isActive,
+      role: op.role,
+      pwTag: op.passwordHash.slice(-12),
+      fetchedAt: now,
+    };
+    operatorStatusCache.set(session.operatorId, entry);
+  }
+  if (!entry.isActive || entry.role !== session.role) return false;
+  if (session.pwTag && entry.pwTag !== session.pwTag) return false;
+  return true;
 }
 
 // ---------- Session read (dari cookie) ----------
@@ -86,6 +133,7 @@ export async function getSession(): Promise<OperatorSession | null> {
   try {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as OperatorSession;
     if (!session.exp || session.exp < Date.now()) return null;
+    if (!(await isOperatorSessionValid(session))) return null;
     return session;
   } catch {
     return null;
@@ -94,6 +142,7 @@ export async function getSession(): Promise<OperatorSession | null> {
 
 export async function createSessionCookiePayload(session: Omit<OperatorSession, "exp">): Promise<string> {
   const secret = await getSecret();
+  if (!secret) throw new Error("SESSION_SECRET_MISSING");
   const full: OperatorSession = { ...session, exp: Date.now() + SESSION_TTL_MS };
   const payload = Buffer.from(JSON.stringify(full)).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;

@@ -14,26 +14,22 @@ export async function GET(req: NextRequest) {
     const q = (searchParams.get("q") ?? "").trim();
     const filter = searchParams.get("filter") ?? "ALL";
 
+    const qNorm = q.replace(/\s+/g, " ");
     const where: Record<string, unknown> = {};
     if (filter !== "ALL") where.status = filter;
+    if (qNorm) {
+      where.OR = [
+        { nim: { contains: qNorm } },
+        { name: { contains: qNorm } },
+      ];
+    }
 
-    const allVoters = await db.voter.findMany({
+    const voters = await db.voter.findMany({
       where,
       include: { studyProgram: true },
       orderBy: [{ nim: "asc" }],
-      take: q ? 500 : 60,
+      take: 60,
     });
-
-    const qLower = q.replace(/\s+/g, " ").toLowerCase();
-    const voters = qLower
-      ? allVoters
-          .filter(
-            (v) =>
-              v.nim.toLowerCase().includes(qLower) ||
-              v.name.toLowerCase().includes(qLower)
-          )
-          .slice(0, 60)
-      : allVoters;
 
     const counts = {
       all: await db.voter.count(),

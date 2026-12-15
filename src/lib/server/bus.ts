@@ -19,6 +19,19 @@ export type AuthEventType =
   | "OPERATOR_2FA_ENABLED"
   | "OPERATOR_2FA_DISABLED";
 
+export const AUTH_EVENTS: AuthEventType[] = [
+  "OPERATOR_LOGIN",
+  "OPERATOR_LOGIN_FAILED",
+  "OPERATOR_LOGIN_BLOCKED",
+  "OPERATOR_ACCOUNT_LOCKED",
+  "OPERATOR_LOGOUT",
+  "OPERATOR_PASSWORD_CHANGED",
+  "OPERATOR_PASSWORD_CHANGE_FAILED",
+  "OPERATOR_PASSWORD_RESET",
+  "OPERATOR_2FA_ENABLED",
+  "OPERATOR_2FA_DISABLED",
+];
+
 export interface AuthEventPayload {
   type: AuthEventType;
   detail: string;

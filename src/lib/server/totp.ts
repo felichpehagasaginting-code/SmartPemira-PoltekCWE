@@ -7,7 +7,7 @@
 //  - Kode cadangan 8 × "XXXX-XXXX", disimpan sebagai hash scrypt, sekali pakai.
 // ============================================================
 import { createHmac, randomBytes, scryptSync, createCipheriv, createDecipheriv, createHash, timingSafeEqual } from "crypto";
-import { db } from "@/lib/db";
+import { getSecret } from "@/lib/server/auth";
 
 const B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
@@ -80,6 +80,9 @@ export function buildOtpauthUri(secretB32: string, account: string, issuer = "Pe
 
 // ---------- Enkripsi secret at-rest (AES-256-GCM) ----------
 export function encryptTotpSecret(plainB32: string, masterSecret: string): string {
+  if (!masterSecret) {
+    throw new Error("Master secret tidak boleh kosong untuk enkripsi TOTP.");
+  }
   const key = createHash("sha256").update(`pemira-totp-aes:${masterSecret}`).digest();
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -88,6 +91,7 @@ export function encryptTotpSecret(plainB32: string, masterSecret: string): strin
 }
 
 export function decryptTotpSecret(stored: string, masterSecret: string): string | null {
+  if (!masterSecret) return null;
   try {
     const [ivB64, tagB64, ctB64] = stored.split(":");
     const decipher = createDecipheriv("aes-256-gcm", createHash("sha256").update(`pemira-totp-aes:${masterSecret}`).digest(), Buffer.from(ivB64, "base64"));
@@ -123,6 +127,5 @@ export function verifyBackupCode(code: string, stored: string): boolean {
 }
 
 export async function getMasterSecret(): Promise<string> {
-  const setting = await db.electionSetting.findUnique({ where: { id: "main" }, select: { sessionSecret: true } });
-  return setting?.sessionSecret ?? "";
+  return getSecret();
 }

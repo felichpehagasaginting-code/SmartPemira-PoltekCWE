@@ -2,7 +2,7 @@
 // Guard anti-lockout: ITPO tidak boleh menonaktifkan akunnya sendiri.
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireRole, type Role } from "@/lib/server/auth";
+import { invalidateOperatorSessionCache, requireRole, type Role } from "@/lib/server/auth";
 
 const VALID_ROLES: Role[] = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
 
@@ -66,6 +66,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const updated = await db.operator.update({ where: { id }, data });
+    invalidateOperatorSessionCache(id);
     await db.auditLog.create({
       data: {
         event: "OPERATOR_UPDATED",

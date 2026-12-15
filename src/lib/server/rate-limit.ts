@@ -24,9 +24,39 @@ interface FixedBucket {
 const g = globalThis as unknown as {
   __pemiraLoginBuckets?: Map<string, LoginBucket>;
   __pemiraFixedBuckets?: Map<string, FixedBucket>;
+  __pemiraLastSweepAt?: number;
 };
 const loginBuckets: Map<string, LoginBucket> = (g.__pemiraLoginBuckets ??= new Map());
 const fixedBuckets: Map<string, FixedBucket> = (g.__pemiraFixedBuckets ??= new Map());
+
+const SWEEP_INTERVAL_MS = 5 * 60_000;
+const MAX_FIXED_BUCKETS = 5000;
+
+/** Bersihkan bucket yang sudah kedaluwarsa agar Map in-memory tidak membengkak. */
+export function sweepExpiredBuckets(now = Date.now()): void {
+  const lastSweep = g.__pemiraLastSweepAt ?? 0;
+  if (fixedBuckets.size <= 1000 && loginBuckets.size <= 1000 && now - lastSweep < SWEEP_INTERVAL_MS) {
+    return;
+  }
+  g.__pemiraLastSweepAt = now;
+
+  for (const [key, b] of fixedBuckets) {
+    if (now - b.windowStart >= 15 * 60_000) fixedBuckets.delete(key);
+  }
+  for (const [key, b] of loginBuckets) {
+    if (b.lockedUntil <= now && now - b.windowStart >= LOGIN_FAIL_WINDOW_MS) {
+      loginBuckets.delete(key);
+    }
+  }
+  if (fixedBuckets.size > MAX_FIXED_BUCKETS) {
+    const excess = fixedBuckets.size - MAX_FIXED_BUCKETS;
+    let removed = 0;
+    for (const key of fixedBuckets.keys()) {
+      fixedBuckets.delete(key);
+      if (++removed >= excess) break;
+    }
+  }
+}
 
 export const LOGIN_FAIL_WINDOW_MS = 15 * 60_000; // 15 menit
 export const LOGIN_MAX_FAILS = 5;
@@ -210,6 +240,7 @@ export function recordLoginSuccess(username: string, ip: string): void {
 /** Fixed-window limiter umum untuk endpoint sensitif per kunci. */
 export function generalLimit(key: string, limit: number, windowMs: number): { allowed: boolean; retryAfterSec: number; remaining: number } {
   const now = Date.now();
+  sweepExpiredBuckets(now);
   const b = fixedBuckets.get(key);
   if (!b || now - b.windowStart >= windowMs) {
     fixedBuckets.set(key, { count: 1, windowStart: now });
@@ -263,6 +294,61 @@ export function campusNatLimit(
     allowed: true,
     retryAfterSec: 0,
     remaining: Math.min(ipRes.remaining, trimmed ? tokenLimit : ipRes.remaining),
+  };
+}
+
+/**
+ * Varian persisten lintas instance untuk campusNatLimit (menggunakan Upstash Redis
+ * jika UPSTASH_REDIS_REST_URL & UPSTASH_REDIS_REST_TOKEN tersedia; fallback ke in-memory).
+ */
+export async function checkCampusNatLimit(
+  prefix: string,
+  ip: string,
+  tokenOrIdentifier: string,
+  options?: CampusNatLimitOptions
+): Promise<{ allowed: boolean; retryAfterSec: number; remaining: number; reason?: "TOKEN" | "IP" }> {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!redisUrl || !redisToken) {
+    return campusNatLimit(prefix, ip, tokenOrIdentifier, options);
+  }
+
+  const ipLimit = options?.ipLimit ?? 300;
+  const tokenLimit = options?.tokenLimit ?? 6;
+  const windowSec = Math.max(1, Math.ceil((options?.windowMs ?? 60_000) / 1000));
+
+  const incrWithTtl = async (key: string): Promise<number | null> => {
+    try {
+      const res = await fetch(`${redisUrl}/pipeline`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${redisToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify([
+          ["INCR", key],
+          ["EXPIRE", key, String(windowSec), "NX"],
+        ]),
+      });
+      const json = (await res.json()) as Array<{ result?: number }>;
+      return typeof json?.[0]?.result === "number" ? json[0].result : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const trimmed = (tokenOrIdentifier ?? "").trim();
+  if (trimmed.length > 0) {
+    const count = await incrWithTtl(`pemira:rl:${prefix}:tok:${trimmed.toUpperCase()}`);
+    if (count === null) return campusNatLimit(prefix, ip, tokenOrIdentifier, options);
+    if (count > tokenLimit) return { allowed: false, retryAfterSec: windowSec, remaining: 0, reason: "TOKEN" };
+  }
+
+  const ipCount = await incrWithTtl(`pemira:rl:${prefix}:ip:${ip}`);
+  if (ipCount === null) return campusNatLimit(prefix, ip, tokenOrIdentifier, options);
+  if (ipCount > ipLimit) return { allowed: false, retryAfterSec: windowSec, remaining: 0, reason: "IP" };
+
+  return {
+    allowed: true,
+    retryAfterSec: 0,
+    remaining: Math.max(0, ipLimit - ipCount),
   };
 }
 

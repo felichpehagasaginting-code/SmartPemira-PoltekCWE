@@ -4,14 +4,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
-
-const AUTH_EVENTS = [
-  "OPERATOR_LOGIN",
-  "OPERATOR_LOGIN_FAILED",
-  "OPERATOR_LOGOUT",
-  "OPERATOR_PASSWORD_CHANGED",
-  "OPERATOR_PASSWORD_CHANGE_FAILED",
-];
+import { AUTH_EVENTS } from "@/lib/server/bus";
 
 export async function GET() {
   const gate = await requireRole(["PANWASLU", "ITPO", "KPUM"]);

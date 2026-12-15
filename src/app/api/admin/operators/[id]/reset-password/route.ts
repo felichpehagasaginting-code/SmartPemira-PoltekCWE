@@ -3,7 +3,7 @@
 // operator wajib menggantinya saat login berikutnya (mustChangePassword=true).
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { hashPassword, requireRole } from "@/lib/server/auth";
+import { hashPassword, invalidateOperatorSessionCache, requireRole } from "@/lib/server/auth";
 import { generalLimit } from "@/lib/server/rate-limit";
 import { publishAuthEvent } from "@/lib/server/bus";
 
@@ -40,6 +40,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       where: { id },
       data: { passwordHash: hashPassword(tempPassword), mustChangePassword: true },
     });
+    invalidateOperatorSessionCache(id);
     await db.auditLog.create({
       data: {
         event: "OPERATOR_PASSWORD_RESET",

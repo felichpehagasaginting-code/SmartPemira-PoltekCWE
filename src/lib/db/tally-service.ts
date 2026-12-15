@@ -69,14 +69,15 @@ export async function getTallyReport(): Promise<TallyReport> {
     db.ballotBox.findMany({ orderBy: { createdAt: "asc" } }),
   ]);
 
-  const { verifyChain } = await import("@/lib/crypto/ballot-hash-chain");
+  const { verifyChainIncremental } = await import("@/lib/crypto/ballot-hash-chain");
 
   // ---------- Integritas per rantai prodi ----------
   const chainResults: ChainIntegrity[] = chains.map((tps) => {
     const chainBallots = allBallots
       .filter((b) => b.tpsId === tps.id)
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-    const res = verifyChain(
+    const res = verifyChainIncremental(
+      tps.id,
       chainBallots.map((b) => ({
         id: b.id,
         category: b.category,
