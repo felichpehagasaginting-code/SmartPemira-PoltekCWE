@@ -11,12 +11,11 @@ import type { NextConfig } from "next";
 //   frame-ancestors 'none' (standar modern, lebih ketat).
 const isProductionBuild = process.env.NODE_ENV === "production";
 
-const framePolicyHeaders = isProductionBuild
+const apiFrameHeaders = isProductionBuild
   ? [{ key: "X-Frame-Options", value: "DENY" }]
   : [];
 
 const securityHeaders = [
-  ...framePolicyHeaders,
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
@@ -28,7 +27,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "sharp"],
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/api/:path*", headers: [...apiFrameHeaders, ...securityHeaders] },
+      { source: "/((?!api/).*)", headers: securityHeaders },
+    ];
   },
   typescript: {
     ignoreBuildErrors: false,

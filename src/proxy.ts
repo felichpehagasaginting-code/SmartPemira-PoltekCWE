@@ -59,6 +59,10 @@ export function proxy(req: NextRequest): NextResponse {
 
   // ---------- 2. CSP produksi (dev tanpa CSP demi preview sandbox) ----------
   if (isProduction) {
+    const isApi = req.nextUrl.pathname.startsWith("/api/");
+    const frameAncestors = isApi
+      ? "frame-ancestors 'none'"
+      : "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*";
     const csp = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
@@ -69,7 +73,7 @@ export function proxy(req: NextRequest): NextResponse {
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-ancestors 'none'",
+      frameAncestors,
     ].join("; ");
     res.headers.set("Content-Security-Policy", csp);
   }
