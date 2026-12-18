@@ -46,8 +46,8 @@ interface CandidateFormDialogProps {
   onSuccess: () => void;
 }
 
-/** Kompresi gambar sisi klien menggunakan HTML5 Canvas (3:4, maks 600x800, WebP 82%) */
-async function compressImageToBlob(file: File): Promise<{ blob: Blob; previewUrl: string }> {
+/** Kompresi gambar sisi klien (opsional, untuk upload cepat — 3:4 portrait 600x800 WebP) */
+async function compressImageToBlob(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -61,28 +61,25 @@ async function compressImageToBlob(file: File): Promise<{ blob: Blob; previewUrl
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("Canvas context tidak tersedia"));
 
-        // Perhitungan object-fit cover terpusat atas
         const imgRatio = img.width / img.height;
         const targetRatio = targetWidth / targetHeight;
         let sWidth = img.width;
         let sHeight = img.height;
         let sx = 0;
-        let sy = 0;
 
         if (imgRatio > targetRatio) {
           sWidth = img.height * targetRatio;
           sx = (img.width - sWidth) / 2;
         } else {
           sHeight = img.width / targetRatio;
-          sy = 0; // Prioritaskan bagian atas kepala/wajah
         }
 
-        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, sx, 0, sWidth, img.height < sHeight ? img.height : sHeight, 0, 0, targetWidth, targetHeight);
 
         canvas.toBlob(
           (blob) => {
             if (!blob) return reject(new Error("Gagal mengompresi gambar"));
-            resolve({ blob, previewUrl: URL.createObjectURL(blob) });
+            resolve(blob);
           },
           "image/webp",
           0.82
@@ -233,13 +230,19 @@ export function CandidateFormDialog({
 
     setUploadingRole(role);
     try {
-      toast.loading(`Mengompresi foto ${role}...`, { id: `upload-${role}` });
-      const { blob } = await compressImageToBlob(file);
+      toast.loading("Mengunggah foto...", { id: `upload-${role}` });
+      let uploadPayload: Blob = file;
+      let uploadName = file.name || `${role}.webp`;
+      try {
+        uploadPayload = await compressImageToBlob(file);
+        uploadName = `${role}-${Date.now()}.webp`;
+      } catch {
+        // Fallback: kirim file asli langsung ke server (sharp akan crop portrait 3:4)
+      }
 
-      toast.loading(`Mengunggah foto ${role} ke Turso BLOB...`, { id: `upload-${role}` });
       const formData = new FormData();
       formData.append("role", role);
-      formData.append("file", blob, `${role}-${Date.now()}.webp`);
+      formData.append("file", uploadPayload, uploadName);
 
       const res = await fetch(`/api/admin/candidates/${activeCandidateId}/photo`, {
         method: "POST",
@@ -529,10 +532,9 @@ export function CandidateFormDialog({
             <div className="rounded-[8px] border border-[#141E19]/20 bg-[#E8EEF9] p-3 text-xs text-[#2B50AA] flex items-start gap-2">
               <Sparkles className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Penyimpanan Foto Dinamis (BLOB Storage):</p>
+                <p className="font-bold">Foto Portrait Otomatis (3:4):</p>
                 <p className="text-[11px] leading-relaxed text-[#141E19]/80">
-                  Foto otomatis dipotong & dikompresi ke rasio 3:4 format WebP (~50 KB) sebelum diunggah ke Turso.
-                  Foto akan langsung tampil di bilik suara pemilih, kiosk, dan portal publik.
+                  Pilih foto apa saja — sistem otomatis memotong ke format portrait 3:4 dan merapikan ukurannya.
                 </p>
               </div>
             </div>
@@ -661,7 +663,7 @@ function PhotoUploadCard({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/avif"
+          accept="image/*"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

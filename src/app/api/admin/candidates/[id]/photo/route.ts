@@ -40,21 +40,20 @@ export async function POST(
       return NextResponse.json({ ok: false, message: "File gambar tidak ditemukan." }, { status: 400 });
     }
 
-    // Validasi ukuran: maksimal 5 MB
-    const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+    // Batas longgar 20 MB (foto langsung dikompresi ke WebP portrait oleh sharp)
+    const MAX_SIZE_BYTES = 20 * 1024 * 1024;
     if (file.size > MAX_SIZE_BYTES) {
       return NextResponse.json(
-        { ok: false, message: "Ukuran file terlalu besar (maksimal 5 MB)." },
+        { ok: false, message: "Ukuran file terlalu besar (maksimal 20 MB)." },
         { status: 400 }
       );
     }
 
-    // Validasi tipe file (ketat — tolak SVG/HTML untuk mencegah Stored XSS)
-    const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    // Tolak SVG/non-gambar untuk mencegah Stored XSS; format raster lain diproses sharp
     const rawMime = (file.type || "").toLowerCase();
-    if (rawMime && !allowedMimes.includes(rawMime)) {
+    if (rawMime === "image/svg+xml" || (rawMime && !rawMime.startsWith("image/"))) {
       return NextResponse.json(
-        { ok: false, message: "Format berkas tidak didukung. Harap unggah berkas gambar raster (JPG, PNG, WebP, AVIF)." },
+        { ok: false, message: "Harap unggah berkas foto/gambar." },
         { status: 400 }
       );
     }
@@ -62,18 +61,18 @@ export async function POST(
     const arrayBuffer = await file.arrayBuffer();
     const rawBuffer = Buffer.from(arrayBuffer);
 
-    // Re-encode & sanitasi melalui sharp → WebP statis (membuang metadata/script berbahaya)
+    // Auto-orientasi + crop portrait 3:4 (600x800, fokus atas/wajah) → WebP
     let buffer: Uint8Array<ArrayBuffer>;
     try {
       const webp = await sharp(rawBuffer)
         .rotate()
-        .resize(800, 800, { fit: "inside", withoutEnlargement: true })
+        .resize(600, 800, { fit: "cover", position: "top" })
         .webp({ quality: 82 })
         .toBuffer();
       buffer = new Uint8Array(webp);
     } catch {
       return NextResponse.json(
-        { ok: false, message: "Berkas gambar tidak valid atau korup. Gunakan file JPG, PNG, atau WebP asli." },
+        { ok: false, message: "Berkas gambar tidak dapat dibaca. Coba pilih foto lain (JPG/PNG/WebP)." },
         { status: 400 }
       );
     }

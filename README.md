@@ -56,7 +56,7 @@ Sistem ini dibangun di atas lima aturan arsitektur yang tidak dapat dilanggar (*
   - Autentikasi operator berbasis sesi HMAC-SHA256 cookie `httpOnly` + `Secure` di produksi dengan *auto-generated* 256-bit `sessionSecret` (*fail-closed*) serta validasi status aktif/peran/sandi operator; panel akun demo otomatis tersembunyi di produksi kecuali `NEXT_PUBLIC_DEMO_MODE=true`.
   - Dukungan **2FA TOTP (Google Authenticator / RFC 6238)** dilengkapi kode pemulihan cadangan sekali pakai.
   - Tanda tangan digital kriptografis **Ed25519 (RFC 8032)** sinkron dengan timestamp `plenoUnlockedAt`, mendukung injeksi *environment variables* (`PEMIRA_BA_PRIVATE_KEY_PEM`) untuk lingkungan serverless, disertai panel **Multi-Signature Kuorum** dan verifikasi publik di `/verify`.
-  - Rate-limiter persisten lintas instance (Upstash Redis / tabel `RateLimitBucket`) dengan *TTL sweep*, verifikasi rantai hash inkremental (*checkpoint cache*) pada SSE monitor (*auto-reconnect* tanpa batas + kesadaran visibilitas tab), sanitasi foto paslon WebP via `sharp`, dan *batch import* DPT per prodi.
+  - Rate-limiter persisten lintas instance (Upstash Redis / tabel `RateLimitBucket`) dengan *TTL sweep*, verifikasi rantai hash inkremental (*checkpoint cache*) pada SSE monitor (*auto-reconnect* tanpa batas + kesadaran visibilitas tab), upload foto paslon bebas ukuran (maks 20 MB) dengan *auto-crop portrait* 3:4 WebP via `sharp`, dan *batch import* DPT per prodi.
   - **In-App QR Scanner** di `/pemilih` (kamera browser via `BarcodeDetector`) serta penerapan penuh **10 Prinsip Heuristik Usability Jakob Nielsen**.
 
 ---
