@@ -10,6 +10,8 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ChroniclesBrandMark } from "@/components/botanical/ChroniclesBrandMark";
+import { APP_CONSTANTS } from "@/lib/constants/election";
 import {
   AlertCircle,
   ArrowRight,
@@ -207,55 +209,54 @@ function PortalContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F4EE] text-[#141E19]">
+    <div className="flex min-h-screen flex-col bg-[#F1EBE0] text-[#1E1B18]">
       {/* Top Banner Navigation */}
-      <header className="border-b-2 border-[#141E19] bg-[#EFECE4]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-white shadow-[3px_3px_0px_#141E19]">
-              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-display text-lg font-black tracking-[-0.02em] text-[#141E19]">
-                SMART PEMIRA POLTEK CWE
-              </p>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#556960]">
-                Portal Verifikasi Publik Terbuka & Kriptografis
-              </p>
-            </div>
-          </div>
+      <header className="border-b border-[#D7CEC0] bg-[#F1EBE0]">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <ChroniclesBrandMark
+            title="Smart Pemira"
+            subtitle="Portal verifikasi publik Poltek CWE"
+          />
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={APP_CONSTANTS.chroniclesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center rounded-[6px] border border-[#D7CEC0] bg-[#FBF7F0] px-3 text-[0.85rem] font-medium text-[#554E45] transition-colors hover:border-[#1E1B18] hover:text-[#1E1B18]"
+            >
+              Parlemen Chronicles
+            </a>
             <Link
               href="/pemilih"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-white px-3 text-xs font-black shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[#1E1B18] bg-[#22301F] px-3.5 text-[0.85rem] font-semibold text-[#F6F1E6] transition-colors hover:bg-[#1E1B18] focus-visible:ring-2 focus-visible:ring-[#D9472B]"
             >
-              Bilik Suara <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Bilik suara <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero Explainer Section */}
-      <section className="border-b border-[#D8D3C8] bg-white py-8 px-4 sm:px-6">
+      <section className="border-b border-[#D7CEC0] bg-[#FBF7F0] py-8 px-4 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <div className="inline-block rounded-full border border-[#1B7F4E]/30 bg-[#DCFCE7] px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#0F5132]">
-            Transparansi Pemilu Tanpa Rahasia
-          </div>
-          <h1 className="mt-3 font-display text-2xl font-black tracking-[-0.03em] sm:text-3xl text-[#141E19]">
-            Verifikasi Mandiri Suara & Berita Acara Pleno
+          <p className="text-[0.875rem] font-medium text-[#2D6A4F]">
+            Transparansi pemilihan yang bisa dicek siapa saja
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] sm:text-3xl text-[#1E1B18]">
+            Verifikasi struk suara dan Berita Acara pleno
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A5851]">
-            Setiap suara di Pemira Poltek CWE dilindungi rantai blok kriptografis SHA-256 per program studi dan
-            ditandatangani secara asimetris dengan Ed25519 multi-signature. Periksa struk voting Anda atau audit Berita
-            Acara resmi di bawah ini.
+          <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-[#554E45]">
+            Setiap suara dilindungi rantai hash SHA-256 per program studi dan Berita Acara
+            ditandatangani dengan Ed25519 multi-signature. Cek kode strukmu atau periksa keaslian
+            dokumen resmi di bawah ini.
           </p>
 
           {/* Tab Controls (Accessible Tablist) */}
           <div
             role="tablist"
             aria-label="Pilihan Verifikasi"
-            className="mt-6 flex flex-wrap gap-2 border-b border-[#D8D3C8] pb-px"
+            className="mt-6 flex flex-wrap gap-2 border-b border-[#D7CEC0] pb-px"
           >
             <button
               role="tab"
@@ -265,14 +266,14 @@ function PortalContent() {
               tabIndex={activeTab === "receipt" ? 0 : -1}
               onClick={() => setActiveTab("receipt")}
               onKeyDown={handleTabKeyDown}
-              className={`flex items-center gap-2 rounded-t-[10px] border-2 border-b-0 px-5 py-3 text-sm font-black transition-all focus-visible:ring-2 focus-visible:ring-[#1B7F4E] ${
+              className={`flex items-center gap-2 rounded-t-[8px] border border-b-0 px-4 py-3 text-[0.9rem] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#D9472B] ${
                 activeTab === "receipt"
-                  ? "border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[2px_-2px_0px_#141E19]"
-                  : "border-transparent bg-transparent text-[#5A665F] hover:text-[#141E19]"
+                  ? "border-[#1E1B18] bg-[#F1EBE0] text-[#1E1B18]"
+                  : "border-transparent bg-transparent text-[#554E45] hover:text-[#1E1B18]"
               }`}
             >
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-              <span>Verifikasi Struk Suara (Receipt)</span>
+              <span>Verifikasi struk suara</span>
             </button>
 
             <button
@@ -283,14 +284,14 @@ function PortalContent() {
               tabIndex={activeTab === "pleno" ? 0 : -1}
               onClick={() => setActiveTab("pleno")}
               onKeyDown={handleTabKeyDown}
-              className={`flex items-center gap-2 rounded-t-[10px] border-2 border-b-0 px-5 py-3 text-sm font-black transition-all focus-visible:ring-2 focus-visible:ring-[#1B7F4E] ${
+              className={`flex items-center gap-2 rounded-t-[8px] border border-b-0 px-4 py-3 text-[0.9rem] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#D9472B] ${
                 activeTab === "pleno"
-                  ? "border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[2px_-2px_0px_#141E19]"
-                  : "border-transparent bg-transparent text-[#5A665F] hover:text-[#141E19]"
+                  ? "border-[#1E1B18] bg-[#F1EBE0] text-[#1E1B18]"
+                  : "border-transparent bg-transparent text-[#554E45] hover:text-[#1E1B18]"
               }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Verifikasi Berita Acara & Multisig</span>
+              <span>Berita Acara &amp; multisig</span>
             </button>
           </div>
         </div>
@@ -301,15 +302,15 @@ function PortalContent() {
         {/* ==================== TAB 1: STRUK SUARA ==================== */}
         {activeTab === "receipt" && (
           <div role="tabpanel" id="panel-receipt" aria-labelledby="tab-receipt" className="space-y-6">
-            <div className="rounded-[14px] border-2 border-[#141E19] bg-white p-6 shadow-[5px_5px_0px_#141E19]">
+            <div className="rounded-[14px] border border-[#1E1B18] bg-[#FBF7F0] p-6">
               <div className="max-w-xl">
                 <label
                   htmlFor={receiptInputId}
-                  className="block text-xs font-black uppercase tracking-wider text-[#141E19]"
+                  className="block text-xs font-black uppercase tracking-wider text-[#1E1B18]"
                 >
                   Masukkan Kode Struk Suara Anda
                 </label>
-                <p className="mt-1 text-xs text-[#556960]">
+                <p className="mt-1 text-xs text-[#554E45]">
                   Format 12 karakter alfanumerik (contoh: <span className="font-mono font-bold">7A3F-9C2B-01DE</span>)
                   yang didapatkan setelah mencoblos di bilik suara.
                 </p>
@@ -332,13 +333,13 @@ function PortalContent() {
                       value={receiptInput}
                       onChange={(e) => setReceiptInput(formatReceiptInput(e.target.value))}
                       placeholder="XXXX-XXXX-XXXX"
-                      className="h-12 w-full rounded-[10px] border-2 border-[#141E19] bg-[#FDFCF7] px-4 font-mono text-base font-bold tracking-widest text-[#141E19] uppercase transition-all placeholder:text-[#9AA6A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                      className="h-12 w-full rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] px-4 font-mono text-base font-bold tracking-widest text-[#1E1B18] uppercase transition-all placeholder:text-[#6F685E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={receiptLoading || receiptInput.replace(/-/g, "").length !== 12}
-                    className="flex h-12 items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] px-6 text-sm font-black text-white shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 hover:bg-[#16663E] active:translate-y-0 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                    className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#22301F] px-6 text-sm font-black text-white transition-all hover:bg-[#172115] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#22301F]"
                   >
                     {receiptLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -354,16 +355,16 @@ function PortalContent() {
             {/* Hasil Verifikasi Struk */}
             {receiptResult && (
               <div
-                className={`rounded-[14px] border-2 p-6 shadow-[5px_5px_0px_#141E19] transition-all ${
+                className={`rounded-[14px] border-2 p-6 transition-all ${
                   !receiptResult.ok
-                    ? "border-[#D97706] bg-[#FEF9EE]"
+                    ? "border-[#8C5A1B] bg-[#F8F0DF]"
                     : receiptResult.found
                     ? receiptResult.voteStatus === "AKTIF"
-                      ? "border-[#1B7F4E] bg-[#F0FAF4]"
+                      ? "border-[#22301F] bg-[#EDF3EE]"
                       : receiptResult.voteStatus === "DIGANTI"
-                      ? "border-[#D97706] bg-[#FEF9EE]"
-                      : "border-[#DC2626] bg-[#FEF2F2]"
-                    : "border-[#DC2626] bg-[#FEF2F2]"
+                      ? "border-[#8C5A1B] bg-[#F8F0DF]"
+                      : "border-[#9B2C2C] bg-[#F9EAE7]"
+                    : "border-[#9B2C2C] bg-[#F9EAE7]"
                 }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -371,14 +372,14 @@ function PortalContent() {
                     <div
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 ${
                         !receiptResult.ok
-                          ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                          ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
                           : receiptResult.found
                           ? receiptResult.voteStatus === "AKTIF"
-                            ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
+                            ? "border-[#22301F] bg-[#E1ECE4] text-[#2D6A4F]"
                             : receiptResult.voteStatus === "DIGANTI"
-                            ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
-                            : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
-                          : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
+                            ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
+                            : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
+                          : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
                       }`}
                     >
                       {!receiptResult.ok ? (
@@ -397,20 +398,20 @@ function PortalContent() {
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-black text-[#141E19]">
+                        <span className="font-mono text-sm font-black text-[#1E1B18]">
                           {receiptInput || "KODE STRUK"}
                         </span>
                         <span
                           className={`rounded-[6px] border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
                             !receiptResult.ok
-                              ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                              ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
                               : receiptResult.found
                               ? receiptResult.voteStatus === "AKTIF"
-                                ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
+                                ? "border-[#22301F] bg-[#E1ECE4] text-[#2D6A4F]"
                                 : receiptResult.voteStatus === "DIGANTI"
-                                ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
-                                : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
-                              : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
+                                ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
+                                : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
+                              : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
                           }`}
                         >
                           {!receiptResult.ok
@@ -420,7 +421,7 @@ function PortalContent() {
                             : "STATUS: TIDAK DITEMUKAN"}
                         </span>
                       </div>
-                      <h2 className="mt-1 font-display text-xl font-black text-[#141E19]">
+                      <h2 className="mt-1 font-display text-xl font-black text-[#1E1B18]">
                         {!receiptResult.ok
                           ? "Pengecekan Struk Terkendala"
                           : receiptResult.found
@@ -431,7 +432,7 @@ function PortalContent() {
                             : "Struk Dibatalkan — Token Dicabut Petugas"
                           : "Kode Struk Tidak Ditemukan"}
                       </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-[#4A5851]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#554E45]">
                         {receiptResult.statusDetail ?? receiptResult.message}
                       </p>
                     </div>
@@ -441,11 +442,11 @@ function PortalContent() {
                     <button
                       type="button"
                       onClick={() => copyToClipboard(receiptInput, "receipt")}
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-white px-3 text-xs font-black shadow-[2px_2px_0px_#141E19] hover:bg-[#F6F4EE] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-3 text-xs font-black hover:bg-[#F1EBE0] focus-visible:ring-2 focus-visible:ring-[#22301F]"
                     >
                       {copiedReceipt ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#1B7F4E]" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-[#22301F]" aria-hidden="true" />
                           <span>Tersalin!</span>
                         </>
                       ) : (
@@ -461,31 +462,31 @@ function PortalContent() {
                 {/* Metadata Cards */}
                 {receiptResult.found && (
                   <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">TPS Virtual / Prodi</p>
-                      <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
+                    <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">TPS Virtual / Prodi</p>
+                      <p className="mt-0.5 font-mono text-sm font-black text-[#1E1B18]">
                         {receiptResult.tpsName ?? "-"}
                       </p>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Urutan Blok Hash</p>
-                      <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
+                    <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Urutan Blok Hash</p>
+                      <p className="mt-0.5 font-mono text-sm font-black text-[#1E1B18]">
                         Blok #{receiptResult.blockSeq ?? "-"}
                       </p>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Versi Coblosan</p>
-                      <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
+                    <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Versi Coblosan</p>
+                      <p className="mt-0.5 font-mono text-sm font-black text-[#1E1B18]">
                         Versi {receiptResult.voteVersion ?? 1}{" "}
                         {receiptResult.voteVersion && receiptResult.voteVersion > 1 ? "(Re-vote)" : "(Pertama)"}
                       </p>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Waktu Tercatat (Jittered)</p>
-                      <p className="mt-0.5 font-mono text-xs font-bold text-[#141E19]">
+                    <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Waktu Tercatat (Jittered)</p>
+                      <p className="mt-0.5 font-mono text-xs font-bold text-[#1E1B18]">
                         {receiptResult.recordedAt
                           ? new Date(receiptResult.recordedAt).toLocaleString("id-ID", {
                               day: "2-digit",
@@ -501,8 +502,8 @@ function PortalContent() {
                 )}
 
                 {/* Zero-Knowledge Privacy Guarantee */}
-                <div className="mt-5 rounded-[10px] border border-[#D8D3C8] bg-white/70 p-3.5 text-xs text-[#556960]">
-                  <p className="font-black text-[#141E19]">Jaminan Privasi Penuh (Zero-Knowledge):</p>
+                <div className="mt-5 rounded-[10px] border border-[#D7CEC0] bg-[#FBF7F0]/70 p-3.5 text-xs text-[#554E45]">
+                  <p className="font-black text-[#1E1B18]">Jaminan Privasi Penuh (Zero-Knowledge):</p>
                   <p className="mt-0.5 leading-relaxed">
                     Kode struk ini membuktikan suara Anda telah masuk dan tersegel dalam rantai hash blok prodi tanpa
                     pernah membocorkan pilihan kandidat maupun menghubungkan kembali ke NIM/identitas Anda.
@@ -517,13 +518,13 @@ function PortalContent() {
         {activeTab === "pleno" && (
           <div role="tabpanel" id="panel-pleno" aria-labelledby="tab-pleno" className="space-y-6">
             {/* Input Verifikasi Manual Opsional */}
-            <div className="rounded-[14px] border-2 border-[#141E19] bg-white p-6 shadow-[5px_5px_0px_#141E19]">
+            <div className="rounded-[14px] border border-[#1E1B18] bg-[#FBF7F0] p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex-1">
-                  <label htmlFor={baInputId} className="block text-xs font-black uppercase tracking-wider text-[#141E19]">
+                  <label htmlFor={baInputId} className="block text-xs font-black uppercase tracking-wider text-[#1E1B18]">
                     Verifikasi Tanda Tangan Berita Acara (Model C-KWE)
                   </label>
-                  <p className="mt-1 text-xs text-[#556960]">
+                  <p className="mt-1 text-xs text-[#554E45]">
                     Pemeriksaan otomatis memverifikasi dokumen resmi terhadap kondisi kotak suara digital saat ini.
                     Atau tempel tanda tangan SHA-256 64-karakter untuk audit manual.
                   </p>
@@ -532,7 +533,7 @@ function PortalContent() {
                   type="button"
                   onClick={() => void handleVerifyBa(baSigInput || undefined)}
                   disabled={baLoading}
-                  className="flex h-11 items-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#141E19] px-5 text-xs font-black text-white shadow-[3px_3px_0px_#1B7F4E] transition-all hover:-translate-y-0.5 hover:bg-[#25332B] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                  className="flex h-11 items-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#1E1B18] px-5 text-xs font-black text-white transition-all hover:bg-[#172115] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 >
                   {baLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -551,13 +552,13 @@ function PortalContent() {
                   value={baSigInput}
                   onChange={(e) => setBaSigInput(e.target.value.trim())}
                   placeholder="Opsional: Tempel tanda tangan SHA-256 (64 hex) dari lembar cetak..."
-                  className="h-11 flex-1 rounded-[8px] border-2 border-[#141E19] bg-[#FDFCF7] px-3.5 font-mono text-xs text-[#141E19] placeholder:text-[#9AA6A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                  className="h-11 flex-1 rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-3.5 font-mono text-xs text-[#1E1B18] placeholder:text-[#6F685E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 />
                 <button
                   type="button"
                   onClick={() => baSigInput.length === 64 && void handleVerifyBa(baSigInput)}
                   disabled={baLoading || baSigInput.length !== 64}
-                  className="h-11 rounded-[8px] border-2 border-[#141E19] bg-white px-5 text-xs font-black shadow-[2px_2px_0px_#141E19] hover:bg-[#F6F4EE] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                  className="h-11 rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-5 text-xs font-black hover:bg-[#F1EBE0] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 >
                   AUDIT TANDA TANGAN
                 </button>
@@ -566,23 +567,23 @@ function PortalContent() {
 
             {/* Status Pleno Loading */}
             {baLoading && (
-              <div className="flex flex-col items-center justify-center gap-3 rounded-[14px] border-2 border-[#141E19] bg-white p-12 text-center shadow-[5px_5px_0px_#141E19]">
-                <Loader2 className="h-8 w-8 animate-spin text-[#1B7F4E]" aria-hidden="true" />
-                <p className="text-sm font-black text-[#141E19]">Menghitung ulang kanonikal & memverifikasi tanda tangan Ed25519...</p>
+              <div className="flex flex-col items-center justify-center gap-3 rounded-[14px] border border-[#1E1B18] bg-[#FBF7F0] p-12 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-[#22301F]" aria-hidden="true" />
+                <p className="text-sm font-black text-[#1E1B18]">Menghitung ulang kanonikal & memverifikasi tanda tangan Ed25519...</p>
               </div>
             )}
 
             {/* Hasil Audit Berita Acara */}
             {!baLoading && baResult && (
               <div
-                className={`rounded-[14px] border-2 p-6 shadow-[5px_5px_0px_#141E19] ${
+                className={`rounded-[14px] border-2 p-6 ${
                   !baResult.ok
-                    ? "border-[#D97706] bg-[#FEF9EE]"
+                    ? "border-[#8C5A1B] bg-[#F8F0DF]"
                     : baResult.valid
-                    ? "border-[#1B7F4E] bg-[#F0FAF4]"
+                    ? "border-[#22301F] bg-[#EDF3EE]"
                     : baResult.locked
-                    ? "border-[#5A665F] bg-[#F5F2EA]"
-                    : "border-[#DC2626] bg-[#FEF2F2]"
+                    ? "border-[#554E45] bg-[#EAE3D5]"
+                    : "border-[#9B2C2C] bg-[#F9EAE7]"
                 }`}
               >
                 {/* Header Status */}
@@ -590,12 +591,12 @@ function PortalContent() {
                   <div
                     className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 ${
                       !baResult.ok
-                        ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                        ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
                         : baResult.valid
-                        ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
+                        ? "border-[#22301F] bg-[#E1ECE4] text-[#2D6A4F]"
                         : baResult.locked
-                        ? "border-[#5A665F] bg-[#E5E0D4] text-[#4A5851]"
-                        : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
+                        ? "border-[#554E45] bg-[#DDD5C7] text-[#554E45]"
+                        : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
                     }`}
                   >
                     {!baResult.ok ? (
@@ -613,12 +614,12 @@ function PortalContent() {
                       <span
                         className={`rounded-[6px] border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
                           !baResult.ok
-                            ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                            ? "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
                             : baResult.valid
-                            ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
+                            ? "border-[#22301F] bg-[#E1ECE4] text-[#2D6A4F]"
                             : baResult.locked
-                            ? "border-[#5A665F] bg-[#EAE6DF] text-[#4A5851]"
-                            : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
+                            ? "border-[#554E45] bg-[#EAE3D5] text-[#554E45]"
+                            : "border-[#9B2C2C] bg-[#F6DDD8] text-[#7C2420]"
                         }`}
                       >
                         {!baResult.ok
@@ -633,15 +634,15 @@ function PortalContent() {
                         <span
                           className={`rounded-[6px] border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
                             baResult.multisig.quorumMet
-                              ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
-                              : "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                              ? "border-[#22301F] bg-[#E1ECE4] text-[#2D6A4F]"
+                              : "border-[#8C5A1B] bg-[#F3E4C6] text-[#6F440D]"
                           }`}
                         >
                           KUORUM MULTISIG: {baResult.multisig.totalSigners}/5 PENANDATANGAN
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-1 font-display text-2xl font-black text-[#141E19]">
+                    <h2 className="mt-1 font-display text-2xl font-black text-[#1E1B18]">
                       {!baResult.ok
                         ? "GAGAL MENGHUBUNGI SERVER PLENO"
                         : baResult.valid
@@ -650,7 +651,7 @@ function PortalContent() {
                         ? "KOTAK SUARA DIGITAL MASIH TERKUNCI (PLENO VAULT)"
                         : "DOKUMEN TIDAK COCOK ATAU TIDAK SAH"}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[#4A5851]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#554E45]">
                       {baResult.message}
                     </p>
                   </div>
@@ -658,24 +659,24 @@ function PortalContent() {
 
                 {/* Section Multisig Signatories */}
                 {baResult.multisig && (
-                  <div className="mt-8 rounded-[12px] border-2 border-[#141E19] bg-white p-5 shadow-[3px_3px_0px_#141E19]">
-                    <div className="flex items-center justify-between border-b border-[#D8D3C8] pb-3">
+                  <div className="mt-8 rounded-[12px] border border-[#1E1B18] bg-[#FBF7F0] p-5">
+                    <div className="flex items-center justify-between border-b border-[#D7CEC0] pb-3">
                       <div className="flex items-center gap-2">
-                        <Users className="h-5 w-5 text-[#1B7F4E]" aria-hidden="true" />
-                        <h3 className="font-display text-base font-black text-[#141E19]">
+                        <Users className="h-5 w-5 text-[#22301F]" aria-hidden="true" />
+                        <h3 className="font-display text-base font-black text-[#1E1B18]">
                           Konsensus Tanda Tangan Ed25519 (Multi-Signature)
                         </h3>
                       </div>
-                      <span className="text-[11px] font-bold text-[#556960]">
+                      <span className="text-[11px] font-bold text-[#554E45]">
                         Standar Kriptografi RFC 8032
                       </span>
                     </div>
 
                     {/* Banner Peringatan jika ada tanda tangan tidak valid / dipalsukan */}
                     {(baResult.multisig.invalidSignatures?.length ?? 0) > 0 && (
-                      <div className="mt-4 rounded-[10px] border-2 border-[#DC2626] bg-[#FEF2F2] p-4 text-xs text-[#991B1B]">
+                      <div className="mt-4 rounded-[10px] border-2 border-[#9B2C2C] bg-[#F9EAE7] p-4 text-xs text-[#7C2420]">
                         <div className="flex items-center gap-2 font-black">
-                          <ShieldAlert className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
+                          <ShieldAlert className="h-4 w-4 shrink-0 text-[#9B2C2C]" aria-hidden="true" />
                           <span>
                             PERINGATAN KRIPTOGRAFIS: Ditemukan {baResult.multisig.invalidSignatures?.length} tanda tangan tidak sah / cacat pada dokumen ini!
                           </span>
@@ -692,11 +693,11 @@ function PortalContent() {
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {[
-                        "KPUM_CHAIR",
-                        "PANWASLU_CHAIR",
-                        "WITNESS_PASLON_01",
-                        "WITNESS_PASLON_02",
-                        "DPM_REPRESENTATIVE",
+                       "KPUM_CHAIR",
+                       "PANWASLU_CHAIR",
+                       "WITNESS_PASLON_01",
+                       "WITNESS_PASLON_02",
+                       "DPM_REPRESENTATIVE",
                       ].map((role) => {
                         const meta = ROLE_LABELS[role];
                         const signedEntry = baResult.multisig?.signers.find((s) => s.role === role);
@@ -709,46 +710,46 @@ function PortalContent() {
                             className={`rounded-[10px] border-2 p-3.5 transition-all ${
                               hasSigned
                                 ? isVerified
-                                  ? "border-[#1B7F4E] bg-[#F0FAF4]"
-                                  : "border-[#DC2626] bg-[#FEF2F2]"
-                                : "border-[#D8D3C8] bg-[#FDFCF7] opacity-80"
+                                  ? "border-[#22301F] bg-[#EDF3EE]"
+                                  : "border-[#9B2C2C] bg-[#F9EAE7]"
+                                : "border-[#D7CEC0] bg-[#FBF7F0] opacity-80"
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">
+                              <span className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">
                                 {meta.org}
                               </span>
                               {hasSigned ? (
                                 isVerified ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[9.5px] font-black text-[#0F5132]">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E1ECE4] px-2 py-0.5 text-[9.5px] font-black text-[#2D6A4F]">
                                     <Check className="h-3 w-3" aria-hidden="true" /> SAH
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[9.5px] font-black text-[#991B1B]">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F6DDD8] px-2 py-0.5 text-[9.5px] font-black text-[#7C2420]">
                                     <XCircle className="h-3 w-3" aria-hidden="true" /> CACAT
                                   </span>
                                 )
                               ) : (
-                                <span className="rounded-full bg-[#EAE6DF] px-2 py-0.5 text-[9.5px] font-bold text-[#5A665F]">
+                                <span className="rounded-full bg-[#EAE3D5] px-2 py-0.5 text-[9.5px] font-bold text-[#554E45]">
                                   BELUM
                                 </span>
                               )}
                             </div>
 
-                            <p className="mt-1 font-display text-sm font-black text-[#141E19]">
+                            <p className="mt-1 font-display text-sm font-black text-[#1E1B18]">
                               {meta.label}
                             </p>
 
                             {signedEntry ? (
-                              <div className="mt-2 space-y-1 text-[11px] text-[#4A5851]">
-                                <p className="font-semibold text-[#141E19]">
+                              <div className="mt-2 space-y-1 text-[11px] text-[#554E45]">
+                                <p className="font-semibold text-[#1E1B18]">
                                   {signedEntry.signerName}{" "}
-                                  <span className="font-mono text-[10px] text-[#5A665F]">({signedEntry.signerNim})</span>
+                                  <span className="font-mono text-[10px] text-[#554E45]">({signedEntry.signerNim})</span>
                                 </p>
-                                <p className="font-mono text-[10px] text-[#556960]">
+                                <p className="font-mono text-[10px] text-[#554E45]">
                                   Key ID: <span className="font-bold">{signedEntry.publicKeyFingerprint}</span>
                                 </p>
-                                <p className="text-[10px] text-[#5A665F]">
+                                <p className="text-[10px] text-[#554E45]">
                                   {new Date(signedEntry.signedAt).toLocaleString("id-ID", {
                                     day: "2-digit",
                                     month: "short",
@@ -757,13 +758,13 @@ function PortalContent() {
                                   })}
                                 </p>
                                 {!isVerified && (
-                                  <p className="mt-1 text-[10px] font-black text-[#DC2626]">
+                                  <p className="mt-1 text-[10px] font-black text-[#9B2C2C]">
                                     Tanda tangan tidak cocok dengan kanonikal dokumen!
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="mt-2 text-[11px] text-[#9AA6A0] italic">
+                              <p className="mt-2 text-[11px] text-[#6F685E] italic">
                                 Menunggu tanda tangan digital di sidang pleno
                               </p>
                             )}
@@ -778,18 +779,18 @@ function PortalContent() {
                 {baResult.summary && (
                   <>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Total Pemilih (DPT)</p>
-                        <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
+                      <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Total Pemilih (DPT)</p>
+                        <p className="mt-0.5 font-mono text-base font-black text-[#1E1B18]">
                           {baResult.summary.totals.dptTotal.toLocaleString("id-ID")}
                         </p>
                       </div>
 
-                      <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Suara Digunakan</p>
-                        <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
+                      <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Suara Digunakan</p>
+                        <p className="mt-0.5 font-mono text-base font-black text-[#1E1B18]">
                           {baResult.summary.totals.voted.toLocaleString("id-ID")}{" "}
-                          <span className="text-xs font-bold text-[#1B7F4E]">
+                          <span className="text-xs font-bold text-[#22301F]">
                             (
                             {baResult.summary.totals.dptTotal > 0
                               ? ((baResult.summary.totals.voted / baResult.summary.totals.dptTotal) * 100).toFixed(1)
@@ -799,31 +800,31 @@ function PortalContent() {
                         </p>
                       </div>
 
-                      <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Balok Tersegel</p>
-                        <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
+                      <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Balok Tersegel</p>
+                        <p className="mt-0.5 font-mono text-base font-black text-[#1E1B18]">
                           {baResult.summary.totals.ballots.toLocaleString("id-ID")} Blok
                         </p>
                       </div>
 
-                      <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Integritas Rantai</p>
-                        <p className="mt-0.5 font-mono text-base font-black text-[#0F5132]">
+                      <div className="rounded-[10px] border border-[#1E1B18]/20 bg-[#FBF7F0] p-3.5 shadow-sm">
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#554E45]">Integritas Rantai</p>
+                        <p className="mt-0.5 font-mono text-base font-black text-[#2D6A4F]">
                           {baResult.summary.chainValid ? "100% UTUH" : "RUSAK"}
                         </p>
                       </div>
                     </div>
 
                     {/* 5-Prodi Hash Chain Heads */}
-                    <div className="mt-6 rounded-[12px] border-2 border-[#141E19] bg-white p-5 shadow-[3px_3px_0px_#141E19]">
-                      <div className="flex items-center justify-between border-b border-[#D8D3C8] pb-3">
+                    <div className="mt-6 rounded-[12px] border border-[#1E1B18] bg-[#FBF7F0] p-5">
+                      <div className="flex items-center justify-between border-b border-[#D7CEC0] pb-3">
                         <div className="flex items-center gap-2">
-                          <Layers className="h-5 w-5 text-[#1B7F4E]" aria-hidden="true" />
-                          <h3 className="font-display text-base font-black text-[#141E19]">
+                          <Layers className="h-5 w-5 text-[#22301F]" aria-hidden="true" />
+                          <h3 className="font-display text-base font-black text-[#1E1B18]">
                             Status 5 Head Rantai Hash Program Studi
                           </h3>
                         </div>
-                        <span className="text-[11px] font-bold text-[#556960]">
+                        <span className="text-[11px] font-bold text-[#554E45]">
                           SHA-256 Chained Merkle Head
                         </span>
                       </div>
@@ -832,31 +833,31 @@ function PortalContent() {
                         {baResult.summary.chains.map((chain) => (
                           <div
                             key={chain.id}
-                            className="flex flex-col gap-2 rounded-[8px] border border-[#D8D3C8] bg-[#FDFCF7] p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 rounded-[8px] border border-[#D7CEC0] bg-[#FBF7F0] p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="rounded-[6px] border border-[#141E19] bg-[#141E19] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                              <span className="rounded-[6px] border border-[#1E1B18] bg-[#1E1B18] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
                                 {chain.id}
                               </span>
                               <div>
-                                <p className="font-bold text-[#141E19]">{chain.name}</p>
-                                <p className="text-[11px] text-[#5A665F]">{chain.checked} blok terverifikasi</p>
+                                <p className="font-bold text-[#1E1B18]">{chain.name}</p>
+                                <p className="text-[11px] text-[#554E45]">{chain.checked} blok terverifikasi</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[11px] text-[#4A5851] break-all sm:max-w-md">
+                              <span className="font-mono text-[11px] text-[#554E45] break-all sm:max-w-md">
                                 {chain.headHash}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => copyToClipboard(chain.headHash, chain.id)}
                                 aria-label={`Salin head hash rantai ${chain.id}`}
-                                className="rounded-[6px] border border-[#141E19] bg-white p-1 hover:bg-[#F6F4EE] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                                className="rounded-[6px] border border-[#1E1B18] bg-[#FBF7F0] p-1 hover:bg-[#F1EBE0] focus-visible:ring-2 focus-visible:ring-[#22301F]"
                               >
                                 {copiedHash === chain.id ? (
-                                  <Check className="h-3.5 w-3.5 text-[#1B7F4E]" />
+                                  <Check className="h-3.5 w-3.5 text-[#22301F]" />
                                 ) : (
-                                  <Copy className="h-3.5 w-3.5 text-[#4A5851]" />
+                                  <Copy className="h-3.5 w-3.5 text-[#554E45]" />
                                 )}
                               </button>
                             </div>
@@ -873,17 +874,17 @@ function PortalContent() {
       </main>
 
       {/* Footer Info */}
-      <footer className="mt-auto border-t-2 border-[#141E19] bg-[#EFECE4] py-6 px-4 sm:px-6">
+      <footer className="mt-auto border-t-2 border-[#1E1B18] bg-[#ECE4D6] py-6 px-4 sm:px-6">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-[#556960]">
+          <p className="text-xs text-[#554E45]">
             © 2026 Smart Pemira Poltek CWE • Berlandaskan UUD IKM & Peraturan KPUM No. 01/2026.
           </p>
-          <div className="flex items-center gap-4 text-xs font-bold text-[#141E19]">
-            <Link href="/verify" className="underline hover:text-[#1B7F4E]">
+          <div className="flex items-center gap-4 text-xs font-bold text-[#1E1B18]">
+            <Link href="/verify" className="underline hover:text-[#22301F]">
               Verifikasi Legasi
             </Link>
             <span>•</span>
-            <Link href="/pemilih" className="underline hover:text-[#1B7F4E]">
+            <Link href="/pemilih" className="underline hover:text-[#22301F]">
               Masuk Bilik Suara
             </Link>
           </div>
@@ -897,8 +898,8 @@ export default function VerifikasiPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F6F4EE]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#1B7F4E]" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F1EBE0]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#22301F]" />
         </div>
       }
     >

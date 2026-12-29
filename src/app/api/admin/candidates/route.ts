@@ -71,13 +71,13 @@ export async function POST(req: NextRequest) {
 
     // Default accent colors if not specified
     const defaultAccents: Record<string, string> = {
-      PRESMA: "#1B7F4E",
-      DPM: "#0F766E",
-      HIMA: "#2B50AA",
+      PRESMA: "#3A5236",
+      DPM: "#22301F",
+      HIMA: "#2E4A6B",
     };
     const accent = (photoAccent && typeof photoAccent === "string" && photoAccent.startsWith("#"))
       ? photoAccent
-      : defaultAccents[category] || "#1B7F4E";
+      : defaultAccents[category] || "#22301F";
 
     // Format missions as array
     const missionArray = Array.isArray(missions)

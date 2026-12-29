@@ -7,7 +7,7 @@
 // ============================================================
 
 const WHITE = "#FFFFFF";
-const INK = "#141E19";
+const INK = "#1E1B18";
 const MIN_RATIO = 4.5;
 
 export interface TextOnColor {

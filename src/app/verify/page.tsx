@@ -9,6 +9,8 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ChroniclesBrandMark } from "@/components/botanical/ChroniclesBrandMark";
+import { APP_CONSTANTS } from "@/lib/constants/election";
 import { CheckCircle2, Loader2, Lock, ShieldCheck, XCircle } from "lucide-react";
 
 interface VerifyResult {
@@ -62,31 +64,24 @@ function VerifyContent() {
   }, [sig, verify]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F4EE]">
-      <header className="border-b border-[#D8D3C8] bg-[#F6F4EE]">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] shadow-[3px_3px_0px_#141E19]">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 21c4.97 0 9-4.03 9-9V4.5c0-.83-.67-1.5-1.5-1.5H12c-4.97 0-9 4.03-9 9s4.03 9 9 9Z" />
-              <path d="m9 11.5 2 2 4-4" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <p className="font-display text-lg font-extrabold leading-none tracking-[-0.02em] text-[#141E19]">SMART PEMIRA — Verifikasi Publik</p>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5A665F]">Keaslian Berita Acara Model C-KWE</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="rounded-[8px] border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] hover:border-[#141E19] hover:text-[#141E19]"
+    <div className="flex min-h-screen flex-col bg-[#F1EBE0]">
+      <header className="border-b border-[#D7CEC0] bg-[#F1EBE0]">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <ChroniclesBrandMark title="Verifikasi publik" subtitle="Keaslian Berita Acara C-KWE" />
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={APP_CONSTANTS.chroniclesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center rounded-[6px] border border-[#D7CEC0] bg-[#FBF7F0] px-3 text-[0.82rem] font-medium text-[#554E45] hover:border-[#1E1B18] hover:text-[#1E1B18]"
             >
-              ← Portal Utama
-            </Link>
+              Parlemen Chronicles
+            </a>
             <Link
               href={sig ? `/verifikasi?tab=ba&sig=${encodeURIComponent(sig)}` : "/verifikasi"}
-              className="rounded-[8px] border-2 border-[#141E19] bg-white px-3 py-1.5 text-xs font-black shadow-[2px_2px_0px_#141E19] hover:bg-[#F0FAF4] focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+              className="inline-flex min-h-10 items-center rounded-[6px] border border-[#1E1B18] bg-[#22301F] px-3 text-[0.82rem] font-semibold text-[#F6F1E6] hover:bg-[#1E1B18]"
             >
-              Portal Terpadu →
+              Portal verifikasi
             </Link>
           </div>
         </div>
@@ -95,14 +90,14 @@ function VerifyContent() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
         {busy ? (
           <div className="flex flex-col items-center gap-3 py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-[#1B7F4E]" />
-            <p className="text-sm font-semibold text-[#4A5851]">Memverifikasi tanda tangan dokumen…</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#22301F]" />
+            <p className="text-sm font-semibold text-[#554E45]">Memverifikasi tanda tangan dokumen…</p>
           </div>
         ) : !sig ? (
           <div className="tactile-card p-8 text-center">
-            <ShieldCheck className="mx-auto h-12 w-12 text-[#1B7F4E]" />
+            <ShieldCheck className="mx-auto h-12 w-12 text-[#22301F]" />
             <h1 className="mt-3 font-display text-2xl font-extrabold">Verifikasi Berita Acara</h1>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4A5851]">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#554E45]">
               Halaman ini memeriksa keaslian dokumen Berita Acara Rekapitulasi Hasil Pemira melalui tanda tangan kriptografisnya.
               Pindai QR pada dokumen, atau tempel tanda tangan 64 karakter di bawah.
             </p>
@@ -111,28 +106,28 @@ function VerifyContent() {
         ) : result ? (
           <div
             className={`tactile-card border-2 p-8 ${
-              result.valid ? "border-[#1B7F4E] bg-[#F0FAF4]" : result.locked ? "border-[#D8D3C8]" : "border-[#C94A2F] bg-[#FDF3F2]"
+              result.valid ? "border-[#22301F] bg-[#EDF3EE]" : result.locked ? "border-[#D7CEC0]" : "border-[#A8341F] bg-[#F9EAE7]"
             }`}
           >
             <div className="flex items-start gap-4">
               {result.valid ? (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#1B7F4E] bg-[#DCFCE7]">
-                  <CheckCircle2 className="h-8 w-8 text-[#1B7F4E]" />
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#22301F] bg-[#E1ECE4]">
+                  <CheckCircle2 className="h-8 w-8 text-[#22301F]" />
                 </div>
               ) : result.locked ? (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#5A665F] bg-[#EAE6DF]">
-                  <Lock className="h-8 w-8 text-[#4A5851]" />
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#554E45] bg-[#EAE3D5]">
+                  <Lock className="h-8 w-8 text-[#554E45]" />
                 </div>
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#C94A2F] bg-[#FDE8E5]">
-                  <XCircle className="h-8 w-8 text-[#C94A2F]" />
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#A8341F] bg-[#F6E4E0]">
+                  <XCircle className="h-8 w-8 text-[#A8341F]" />
                 </div>
               )}
               <div className="flex-1">
-                <h1 className={`font-display text-2xl font-extrabold tracking-[-0.02em] ${result.valid ? "text-[#0F5132]" : result.locked ? "text-[#4A5851]" : "text-[#842029]"}`}>
+                <h1 className={`font-display text-2xl font-extrabold tracking-[-0.02em] ${result.valid ? "text-[#2D6A4F]" : result.locked ? "text-[#554E45]" : "text-[#7C2420]"}`}>
                   {result.valid ? "DOKUMEN SAH — TANDA TANGAN COCOK" : result.locked ? "KOTAK SUARA MASIH TERKUNCI" : "DOKUMEN TIDAK SAH"}
                 </h1>
-                <p className="mt-2 text-sm leading-relaxed text-[#4A5851]">{result.message}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#554E45]">{result.message}</p>
 
                 {result.valid && result.summary && (
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -145,31 +140,31 @@ function VerifyContent() {
                       ["Integritas rantai", `${result.summary.chainValid ? "VALID" : "BROKEN"} (${result.summary.checkedBlocks} blok, ${result.summary.chains.filter((c) => true).length} rantai)`],
                       ["Re-vote (Estonia)", `${result.summary.revoteStats.tokensRevoted} token mengganti suara • ${result.summary.revoteStats.supersededBallots} blok usang tak dihitung`],
                     ].map(([k, v]) => (
-                      <div key={k} className="rounded-[8px] border border-[#D8D3C8] bg-white px-4 py-2.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A665F]">{k}</p>
-                        <p className="font-mono-tabular text-[13px] font-extrabold text-[#141E19]">{v}</p>
+                      <div key={k} className="rounded-[8px] border border-[#D7CEC0] bg-[#FBF7F0] px-4 py-2.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#554E45]">{k}</p>
+                        <p className="font-mono-tabular text-[13px] font-extrabold text-[#1E1B18]">{v}</p>
                       </div>
                     ))}
                     {result.summary.chains.map((c) => (
-                      <div key={c.id} className="rounded-[8px] border border-[#D8D3C8] bg-white px-4 py-2.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A665F]">Rantai {c.id} — head SHA-256</p>
-                        <p className="break-all font-mono text-[10.5px] text-[#141E19]">{c.headHash}</p>
+                      <div key={c.id} className="rounded-[8px] border border-[#D7CEC0] bg-[#FBF7F0] px-4 py-2.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#554E45]">Rantai {c.id} — head SHA-256</p>
+                        <p className="break-all font-mono text-[10.5px] text-[#1E1B18]">{c.headHash}</p>
                       </div>
                     ))}
                   </div>
                 )}
 
                 {result.valid && result.multisig && (
-                  <div className="mt-5 rounded-[10px] border-2 border-[#141E19] bg-white p-4">
+                  <div className="mt-5 rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-display text-sm font-extrabold text-[#141E19]">
+                      <p className="font-display text-sm font-extrabold text-[#1E1B18]">
                         Pengesahan Multi-Signature Ed25519
                       </p>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-extrabold ${
                           result.multisig.quorumMet
-                            ? "bg-[#DCFCE7] text-[#0F5132]"
-                            : "bg-[#FEF5D6] text-[#8A5200]"
+                            ? "bg-[#E1ECE4] text-[#2D6A4F]"
+                            : "bg-[#F5E9D3] text-[#6F440D]"
                         }`}
                       >
                         {result.multisig.quorumMet
@@ -178,7 +173,7 @@ function VerifyContent() {
                       </span>
                     </div>
                     {result.multisig.signers.length === 0 ? (
-                      <p className="mt-2 text-xs text-[#5A665F]">
+                      <p className="mt-2 text-xs text-[#554E45]">
                         Belum ada tanda tangan kolektif tambahan (menggunakan tanda tangan sistem Ed25519).
                       </p>
                     ) : (
@@ -186,12 +181,12 @@ function VerifyContent() {
                         {result.multisig.signers.map((s) => (
                           <li
                             key={s.role}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] bg-[#F6F4EE] px-3 py-1.5 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] bg-[#F1EBE0] px-3 py-1.5 text-xs"
                           >
-                            <span className="font-bold text-[#141E19]">
-                              {s.signerName} <span className="font-mono text-[10.5px] text-[#4A5851]">({s.role})</span>
+                            <span className="font-bold text-[#1E1B18]">
+                              {s.signerName} <span className="font-mono text-[10.5px] text-[#554E45]">({s.role})</span>
                             </span>
-                            <span className={`font-mono text-[10.5px] font-extrabold ${s.valid ? "text-[#0F5132]" : "text-[#842029]"}`}>
+                            <span className={`font-mono text-[10.5px] font-extrabold ${s.valid ? "text-[#2D6A4F]" : "text-[#7C2420]"}`}>
                               {s.valid ? "✓ ED25519 VALID" : "✗ TIDAK SAH"}
                             </span>
                           </li>
@@ -204,7 +199,7 @@ function VerifyContent() {
                 <button
                   type="button"
                   onClick={() => void verify(sig)}
-                  className="no-print mt-5 flex h-11 items-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-white px-5 text-[12.5px] font-extrabold shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5"
+                  className="no-print mt-5 flex h-11 items-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] px-5 text-[12.5px] font-extrabold transition-all"
                 >
                   <ShieldCheck className="h-4 w-4" /> VERIFIKASI ULANG
                 </button>
@@ -214,9 +209,9 @@ function VerifyContent() {
         ) : null}
       </main>
 
-      <footer className="mt-auto border-t border-[#D8D3C8] bg-[#F6F4EE]">
+      <footer className="mt-auto border-t border-[#D7CEC0] bg-[#F1EBE0]">
         <div className="mx-auto max-w-3xl px-4 py-4">
-          <p className="text-[11.5px] leading-relaxed text-[#5A665F]">
+          <p className="text-[11.5px] leading-relaxed text-[#554E45]">
             Verifikasi bekerja dengan menghitung ulang tanda tangan SHA-256 dari kondisi kotak suara digital saat ini dan membandingkannya
             dengan tanda tangan pada dokumen. Tanda tangan identik = dokumen sah & hasil belum berubah.
           </p>
@@ -234,13 +229,13 @@ function ManualInput({ onSubmit }: { onSubmit: (sig: string) => void }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Tempel tanda tangan SHA-256…"
-        className="h-12 flex-1 rounded-[8px] border-2 border-[#141E19] bg-white px-4 font-mono text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]"
+        className="h-12 flex-1 rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-4 font-mono text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22301F]"
       />
       <button
         type="button"
         onClick={() => value.trim().length === 64 && onSubmit(value.trim())}
         disabled={value.trim().length !== 64}
-        className="h-12 rounded-[8px] border-2 border-[#141E19] bg-[#141E19] px-6 text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#1B7F4E] disabled:opacity-40"
+        className="h-12 rounded-[8px] border border-[#1E1B18] bg-[#1E1B18] px-6 text-[13px] font-extrabold text-white disabled:opacity-40"
       >
         VERIFIKASI
       </button>
@@ -252,8 +247,8 @@ export default function VerifyPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F6F4EE]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#1B7F4E]" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F1EBE0]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#22301F]" />
         </div>
       }
     >

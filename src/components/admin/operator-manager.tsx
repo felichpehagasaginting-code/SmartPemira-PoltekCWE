@@ -26,11 +26,11 @@ import {
 } from "lucide-react";
 
 const ROLE_BADGE: Record<string, string> = {
-  ITPO: "bg-[#C94A2F]",
-  KPUM: "bg-[#0F766E]",
-  PPUR: "bg-[#1B7F4E]",
-  PANWASLU: "bg-[#3F4743]",
-  SAKSI: "bg-[#2B50AA]",
+  ITPO: "bg-[#A8341F]",
+  KPUM: "bg-[#245550]",
+  PPUR: "bg-[#22301F]",
+  PANWASLU: "bg-[#4A433C]",
+  SAKSI: "bg-[#2E4A6B]",
 };
 
 const ROLES = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
@@ -57,7 +57,7 @@ function generatePassword(): string {
 
 export function OperatorManager({ currentUsername }: { currentUsername: string }) {
   const { data, loading, refresh } = usePolling<{ ok: boolean; operators: OperatorRow[]; tpsOptions: Array<{ id: string; name: string }> }>(
-    "/api/admin/operators",
+   "/api/admin/operators",
     15000
   );
   const [busy, setBusy] = useState<string | null>(null);
@@ -143,12 +143,12 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
       {/* Header aksi */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] shadow-[3px_3px_0px_#141E19]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#1E1B18] bg-[#A8341F]">
             <Users className="h-5 w-5 text-white" aria-hidden />
           </div>
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">Manajemen Akun Operator</h2>
-            <p className="text-[12.5px] text-[#4A5851]">
+            <p className="text-[12.5px] text-[#554E45]">
               Provisioning RBAC — buat, nonaktifkan, dan reset sandi petugas. Semua aksi tercatat di audit log.
             </p>
           </div>
@@ -158,23 +158,23 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
             setCreateError(null);
             setCreateOpen(true);
           }}
-          className="h-11 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] px-5 text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] hover:bg-[#176D42]"
+          className="h-11 rounded-[10px] border border-[#1E1B18] bg-[#22301F] px-5 text-[13px] font-extrabold text-white hover:bg-[#172115]"
         >
           <ShieldPlus className="h-4 w-4" aria-hidden /> BUAT AKUN BARU
         </Button>
       </div>
 
       {notice && (
-        <p className={`rounded-[10px] border px-4 py-2.5 text-[13px] font-semibold ${notice.ok ? "border-[#1B7F4E] bg-[#E6F4EC] text-[#0F5132]" : "border-[#C94A2F] bg-[#FDE8E5] text-[#842029]"}`}>
+        <p className={`rounded-[10px] border px-4 py-2.5 text-[13px] font-semibold ${notice.ok ? "border-[#22301F] bg-[#E4ECE6] text-[#2D6A4F]" : "border-[#A8341F] bg-[#F6E4E0] text-[#7C2420]"}`}>
           {notice.text}
         </p>
       )}
 
       {/* Tabel operator */}
-      <div className="overflow-hidden rounded-[12px] border-2 border-[#141E19] bg-white shadow-[4px_4px_0px_#141E19]">
+      <div className="overflow-hidden rounded-[12px] border border-[#1E1B18] bg-[#FBF7F0]">
         <div className="nice-scroll max-h-[560px] overflow-auto">
           <table className="w-full text-left text-[13px]">
-            <thead className="sticky top-0 bg-[#EAE6DF] text-[11px] uppercase tracking-wider text-[#4A5851]">
+            <thead className="sticky top-0 bg-[#EAE3D5] text-[11px] uppercase tracking-wider text-[#554E45]">
               <tr>
                 <th className="px-4 py-3 font-bold">Peran</th>
                 <th className="px-4 py-3 font-bold">Akun</th>
@@ -188,40 +188,40 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
               {loading && !data ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-6">
-                    <div className="flex items-center gap-2 text-[#5A665F]">
+                    <div className="flex items-center gap-2 text-[#554E45]">
                       <Loader2 className="h-4 w-4 animate-spin" /> Memuat akun…
                     </div>
                   </td>
                 </tr>
               ) : (
                 operators.map((op) => (
-                  <tr key={op.id} className="border-t border-[#D8D3C8] transition-colors hover:bg-[#F6F4EE]">
+                  <tr key={op.id} className="border-t border-[#D7CEC0] transition-colors hover:bg-[#F1EBE0]">
                     <td className="px-4 py-3">
-                      <span className={`inline-block rounded-full border border-[#141E19] px-2.5 py-0.5 font-mono text-[10.5px] font-extrabold text-white ${ROLE_BADGE[op.role] ?? "bg-[#3F4743]"}`}>
+                      <span className={`inline-block rounded-full border border-[#1E1B18] px-2.5 py-0.5 font-mono text-[10.5px] font-extrabold text-white ${ROLE_BADGE[op.role] ?? "bg-[#4A433C]"}`}>
                         {op.role}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[#141E19]">
+                    <td className="px-4 py-3 font-mono font-bold text-[#1E1B18]">
                       {op.username}
-                      {op.username === currentUsername && <span className="ml-2 rounded-full bg-[#F2B705] px-2 py-0.5 text-[9px] font-extrabold text-[#141E19]">ANDA</span>}
+                      {op.username === currentUsername && <span className="ml-2 rounded-full bg-[#C9922A] px-2 py-0.5 text-[9px] font-extrabold text-[#1E1B18]">ANDA</span>}
                     </td>
                     <td className="max-w-[220px] truncate px-4 py-3">{op.fullName}</td>
-                    <td className="hidden px-4 py-3 font-mono-tabular text-[12px] text-[#5A665F] md:table-cell">
+                    <td className="hidden px-4 py-3 font-mono-tabular text-[12px] text-[#554E45] md:table-cell">
                       {op.lastLoginAt ? new Date(op.lastLoginAt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         {op.isActive ? (
-                          <Badge className="gap-1 rounded-full border border-[#1B7F4E] bg-[#E6F4EC] text-[10px] font-extrabold text-[#0F5132]">
+                          <Badge className="gap-1 rounded-full border border-[#22301F] bg-[#E4ECE6] text-[10px] font-extrabold text-[#2D6A4F]">
                             <UserCheck className="h-3 w-3" /> AKTIF
                           </Badge>
                         ) : (
-                          <Badge className="gap-1 rounded-full border border-[#C94A2F] bg-[#FDE8E5] text-[10px] font-extrabold text-[#842029]">
+                          <Badge className="gap-1 rounded-full border border-[#A8341F] bg-[#F6E4E0] text-[10px] font-extrabold text-[#7C2420]">
                             <UserX className="h-3 w-3" /> NONAKTIF
                           </Badge>
                         )}
                         {op.mustChangePassword && (
-                          <Badge className="rounded-full border border-[#F2B705] bg-[#FEF5D6] text-[9.5px] font-extrabold text-[#8A5200]">
+                          <Badge className="rounded-full border border-[#C9922A] bg-[#F5E9D3] text-[9.5px] font-extrabold text-[#6F440D]">
                             SANDI SEMENTARA
                           </Badge>
                         )}
@@ -234,7 +234,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                           title="Reset sandi — terbitkan sandi sementara"
                           disabled={busy === op.id}
                           onClick={() => resetPassword(op)}
-                          className="flex h-8 items-center gap-1 rounded-full border-2 border-[#141E19] bg-[#F2B705] px-3 text-[10.5px] font-extrabold text-[#141E19] transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                          className="flex h-8 items-center gap-1 rounded-full border border-[#1E1B18] bg-[#C9922A] px-3 text-[10.5px] font-extrabold text-[#1E1B18] transition-all disabled:opacity-50"
                         >
                           <KeyRound className="h-3 w-3" /> RESET SANDI
                         </button>
@@ -243,8 +243,8 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                           title={op.isActive ? "Nonaktifkan akun" : "Aktifkan akun"}
                           disabled={busy === op.id || op.username === currentUsername}
                           onClick={() => toggleActive(op)}
-                          className={`flex h-8 items-center gap-1 rounded-full border-2 border-[#141E19] px-3 text-[10.5px] font-extrabold transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-30 ${
-                            op.isActive ? "bg-white text-[#C94A2F]" : "bg-[#1B7F4E] text-white"
+                          className={`flex h-8 items-center gap-1 rounded-full border border-[#1E1B18] px-3 text-[10.5px] font-extrabold transition-all disabled:cursor-not-allowed disabled:opacity-30 ${
+                            op.isActive ? "bg-[#FBF7F0] text-[#A8341F]" : "bg-[#22301F] text-white"
                           }`}
                         >
                           {op.isActive ? <PowerOff className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
@@ -260,23 +260,23 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
         </div>
       </div>
 
-      <p className="rounded-[10px] border border-dashed border-[#D8D3C8] px-4 py-3 text-[12.5px] leading-relaxed text-[#4A5851]">
-        <strong className="text-[#141E19]">Catatan RBAC:</strong> akun nonaktif langsung ditolak 401 saat login. Reset sandi menghasilkan sandi sementara yang
+      <p className="rounded-[10px] border border-dashed border-[#D7CEC0] px-4 py-3 text-[12.5px] leading-relaxed text-[#554E45]">
+        <strong className="text-[#1E1B18]">Catatan RBAC:</strong> akun nonaktif langsung ditolak 401 saat login. Reset sandi menghasilkan sandi sementara yang
         wajib diganti petugas saat login berikutnya (dialog ganti sandi terbuka otomatis). ITPO tidak dapat menonaktifkan akunnya sendiri (anti-lockout).
       </p>
 
       {/* ============ Dialog: buat akun ============ */}
       <Dialog open={createOpen} onOpenChange={(o) => !busy && setCreateOpen(o)}>
-        <DialogContent className="rounded-[14px] border-2 border-[#141E19] bg-white p-0 shadow-[8px_8px_0px_#141E19] sm:max-w-[480px]">
+        <DialogContent className="rounded-[14px] border border-[#1E1B18] bg-[#FBF7F0] p-0 sm:max-w-[480px]">
           <div className="p-6">
             <DialogHeader>
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] shadow-[3px_3px_0px_#141E19]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#1E1B18] bg-[#22301F]">
                   <ShieldPlus className="h-5 w-5 text-white" aria-hidden />
                 </div>
                 <div className="text-left">
-                  <DialogTitle className="font-display text-xl font-extrabold text-[#141E19]">Buat Akun Operator</DialogTitle>
-                  <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5A665F]">
+                  <DialogTitle className="font-display text-xl font-extrabold text-[#1E1B18]">Buat Akun Operator</DialogTitle>
+                  <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#554E45]">
                     Provisioning RBAC — PRD Bab 3
                   </DialogDescription>
                 </div>
@@ -285,18 +285,18 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
             <div className="mt-5 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">Username</span>
+                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#554E45]">Username</span>
                   <Input
                     value={form.username}
                     onChange={(e) => setForm((f) => ({ ...f, username: e.target.value.toLowerCase() }))}
                     placeholder="mis. ppur02"
-                    className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                    className="mt-1 h-11 rounded-[8px] border border-[#1E1B18] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">Peran (RBAC)</span>
+                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#554E45]">Peran (RBAC)</span>
                   <Select value={form.role} onValueChange={(v) => setForm((f) => ({ ...f, role: v }))}>
-                    <SelectTrigger className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono text-[13px] font-bold shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]">
+                    <SelectTrigger className="mt-1 h-11 rounded-[8px] border border-[#1E1B18] font-mono text-[13px] font-bold shadow-none focus-visible:ring-2 focus-visible:ring-[#22301F]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -310,19 +310,19 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 </label>
               </div>
               <label className="block">
-                <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">Nama Lengkap</span>
+                <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#554E45]">Nama Lengkap</span>
                 <Input
                   value={form.fullName}
                   onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
                   placeholder="mis. Eka Putri — Petugas PPUR TPS 01"
-                  className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                  className="mt-1 h-11 rounded-[8px] border border-[#1E1B18] shadow-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 />
               </label>
               {form.role === "PPUR" && (
                 <label className="block">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">TPS (opsional, spesifik PPUR)</span>
+                  <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#554E45]">TPS (opsional, spesifik PPUR)</span>
                   <Select value={form.tpsId || "none"} onValueChange={(v) => setForm((f) => ({ ...f, tpsId: v === "none" ? "" : v }))}>
-                    <SelectTrigger className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono text-[13px] font-bold shadow-none">
+                    <SelectTrigger className="mt-1 h-11 rounded-[8px] border border-[#1E1B18] font-mono text-[13px] font-bold shadow-none">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -337,12 +337,12 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 </label>
               )}
               <label className="block">
-                <span className="flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">
+                <span className="flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.08em] text-[#554E45]">
                   Password Awal
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, password: generatePassword() }))}
-                    className="rounded-full border border-[#141E19] bg-[#F2B705] px-2.5 py-0.5 text-[10px] font-extrabold normal-case tracking-normal text-[#141E19] hover:brightness-105"
+                    className="rounded-full border border-[#1E1B18] bg-[#C9922A] px-2.5 py-0.5 text-[10px] font-extrabold normal-case tracking-normal text-[#1E1B18] hover:brightness-105"
                   >
                     ACAK ULANG
                   </button>
@@ -350,11 +350,11 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 <Input
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                  className="mt-1 h-11 rounded-[8px] border border-[#1E1B18] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 />
               </label>
               {createError && (
-                <p role="alert" className="rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+                <p role="alert" className="rounded-[8px] border border-[#A8341F] bg-[#F6E4E0] px-3 py-2 text-[13px] font-semibold text-[#7C2420]">
                   {createError}
                 </p>
               )}
@@ -363,14 +363,14 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                   variant="outline"
                   disabled={busy === "create"}
                   onClick={() => setCreateOpen(false)}
-                  className="h-12 flex-1 rounded-[10px] border-2 border-[#141E19] bg-white text-[13px] font-extrabold text-[#141E19] shadow-[3px_3px_0px_#141E19] hover:bg-[#F6F4EE]"
+                  className="h-12 flex-1 rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] text-[13px] font-extrabold text-[#1E1B18] hover:bg-[#F1EBE0]"
                 >
                   BATAL
                 </Button>
                 <Button
                   disabled={busy === "create" || !form.username || !form.fullName || form.password.length < 8}
                   onClick={createOperator}
-                  className="h-12 flex-1 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] hover:bg-[#176D42] disabled:opacity-50"
+                  className="h-12 flex-1 rounded-[10px] border border-[#1E1B18] bg-[#22301F] text-[13px] font-extrabold text-white hover:bg-[#172115] disabled:opacity-50"
                 >
                   {busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldPlus className="h-4 w-4" />}
                   {busy === "create" ? "MEMBUAT..." : "BUAT AKUN"}
@@ -383,30 +383,30 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
 
       {/* ============ Dialog: sandi sementara hasil reset ============ */}
       <Dialog open={!!resetTarget && !!tempPassword} onOpenChange={(o) => !o && setResetTarget(null)}>
-        <DialogContent className="rounded-[14px] border-2 border-[#141E19] bg-white p-0 shadow-[8px_8px_0px_#141E19] sm:max-w-[460px]">
+        <DialogContent className="rounded-[14px] border border-[#1E1B18] bg-[#FBF7F0] p-0 sm:max-w-[460px]">
           <div className="p-6">
             <DialogHeader>
-              <DialogTitle className="font-display text-xl font-extrabold text-[#141E19]">Sandi Sementara Diterbitkan</DialogTitle>
-              <DialogDescription className="text-[12.5px] text-[#4A5851]">
+              <DialogTitle className="font-display text-xl font-extrabold text-[#1E1B18]">Sandi Sementara Diterbitkan</DialogTitle>
+              <DialogDescription className="text-[12.5px] text-[#554E45]">
                 Akun <span className="font-mono font-bold">{resetTarget?.username}</span> ({resetTarget?.role}). Sandi ini{" "}
-                <strong className="text-[#842029]">hanya tampil sekali</strong> — salin dan sampaikan ke petugas melalui kanal aman.
+                <strong className="text-[#7C2420]">hanya tampil sekali</strong> — salin dan sampaikan ke petugas melalui kanal aman.
               </DialogDescription>
             </DialogHeader>
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3.5">
-              <span className="font-mono text-[16px] font-extrabold tracking-wide text-[#141E19]">{tempPassword}</span>
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[10px] border border-[#1E1B18] bg-[#F1EBE0] px-4 py-3.5">
+              <span className="font-mono text-[16px] font-extrabold tracking-wide text-[#1E1B18]">{tempPassword}</span>
               <button
                 type="button"
                 onClick={async () => {
                   await navigator.clipboard.writeText(tempPassword ?? "");
                   setCopied(true);
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-white px-3 text-[11px] font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] hover:-translate-y-0.5"
+                className="flex h-9 items-center gap-1.5 rounded-full border border-[#1E1B18] bg-[#FBF7F0] px-3 text-[11px] font-extrabold text-[#1E1B18]"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-[#1B7F4E]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-[#22301F]" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "TERSALIN" : "SALIN"}
               </button>
             </div>
-            <p className="mt-3 rounded-[10px] border border-dashed border-[#D8D3C8] px-3 py-2.5 text-[12px] leading-relaxed text-[#4A5851]">
+            <p className="mt-3 rounded-[10px] border border-dashed border-[#D7CEC0] px-3 py-2.5 text-[12px] leading-relaxed text-[#554E45]">
               Saat petugas login dengan sandi ini, dialog <strong>ganti sandi</strong> terbuka otomatis dan wajib diisi sebelum sistem dapat dipakai.
               Aksi reset ini tercatat di audit log Panwaslu.
             </p>
@@ -415,7 +415,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 setResetTarget(null);
                 setTempPassword(null);
               }}
-              className="mt-4 h-12 w-full rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] hover:bg-[#176D42]"
+              className="mt-4 h-12 w-full rounded-[10px] border border-[#1E1B18] bg-[#22301F] text-[13px] font-extrabold text-white hover:bg-[#172115]"
             >
               SAYA SUDAH MENYIMPAN SANDI
             </Button>

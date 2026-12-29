@@ -20,16 +20,16 @@ export const CATEGORY_SHORT: Record<ElectionCategory, string> = {
 /** Identitas warna surat suara tingkat institusi (DESIGN.md 4.1) */
 export const BALLOT_CATEGORY_COLORS = {
   PRESMA: {
-    name: "Tropic Green",
-    primary: "#1B7F4E",
-    tint: "#E6F4EC",
-    textOnBadge: "#FFFFFF",
+    name: "Palm Leaf",
+    primary: "#3A5236",
+    tint: "#E6ECE3",
+    textOnBadge: "#FBF7F0",
   },
   DPM: {
-    name: "Tropic Jade",
-    primary: "#0F766E",
-    tint: "#E2F3F1",
-    textOnBadge: "#FFFFFF",
+    name: "Field Olive",
+    primary: "#22301F",
+    tint: "#E4E8DF",
+    textOnBadge: "#F6F1E6",
   },
 } as const;
 
@@ -37,9 +37,9 @@ export const BALLOT_CATEGORY_COLORS = {
  *  Pemilih yang tidak mendukung paslon manapun memilih ini; terhitung sebagai
  *  suara sah (masuk total suara sah) namun tidak mungkin menjadi pemenang. */
 export const EMPTY_BOX_COLOR = {
-  name: "Neutral Slate Ink",
-  primary: "#3F4743",
-  tint: "#ECEAE4",
+  name: "Warm Charcoal",
+  primary: "#4A433C",
+  tint: "#ECE7DD",
 } as const;
 
 export const SUARA_KOSONG_LABEL = "Suara Kosong";
@@ -58,5 +58,8 @@ export const TOKEN_LENGTH = 6;
 export const APP_CONSTANTS = {
   institute: "Ikatan Keluarga Mahasiswa Poltek CWE",
   appName: "Smart Pemira",
+  brandEcosystem: "Parlemen Chronicles",
   legalBasis: "Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024",
+  chroniclesUrl:
+    process.env.NEXT_PUBLIC_CHRONICLES_URL || "https://chronicles.dpmcwe.workers.dev",
 };

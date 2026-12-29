@@ -1,13 +1,13 @@
 {
   "name": "Smart Pemira — Poltek CWE",
   "short_name": "Bilik Suara",
-  "description": "Bilik suara online Pemira Poltek CWE — pilih dari perangkatmu sendiri dengan token anonim. Zero-Knowledge Ballot.",
+  "description": "Bilik suara online Pemira Poltek CWE — bagian dari ekosistem Parlemen Chronicles. Pilih dari perangkat sendiri dengan token anonim.",
   "start_url": "/pemilih",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F4EE",
-  "theme_color": "#1B7F4E",
+  "background_color": "#F1EBE0",
+  "theme_color": "#22301F",
   "lang": "id",
   "categories": ["education", "productivity"],
   "icons": [

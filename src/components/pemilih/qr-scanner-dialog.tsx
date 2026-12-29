@@ -128,38 +128,38 @@ export function QrScannerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+      <DialogContent className="max-w-md border-[1.5px] border-[#1E1B18] bg-[#F1EBE0] text-[#1E1B18] shadow-[2px_2px_0px_#1E1B18]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-lg font-extrabold">
-            <Camera className="h-5 w-5 text-[#1B7F4E]" aria-hidden />
+            <Camera className="h-5 w-5 text-[#22301F]" aria-hidden />
             Pindai QR Slip Token PPUR
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#4A5851]">
+          <DialogDescription className="text-xs text-[#554E45]">
             Arahkan kamera belakang ke kode QR pada slip token dari petugas PPUR.
           </DialogDescription>
         </DialogHeader>
 
         {status === "unsupported" || status === "error" ? (
-          <div className="rounded-[10px] border-2 border-[#D9822B] bg-[#FDF2E4] p-4 text-sm text-[#8A5200]" role="alert">
+          <div className="rounded-[10px] border-[1.5px] border-[#8C5A1B] bg-[#F6ECDD] p-4 text-sm text-[#6F440D]" role="alert">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
               <p className="leading-relaxed">{errorMsg}</p>
             </div>
           </div>
         ) : (
-          <div className="relative overflow-hidden rounded-[12px] border-2 border-[#141E19] bg-[#141E19]">
+          <div className="relative overflow-hidden rounded-[12px] border-[1.5px] border-[#1E1B18] bg-[#1E1B18]">
             <video ref={videoRef} playsInline muted className="aspect-square w-full object-cover" />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="h-48 w-48 rounded-[16px] border-2 border-dashed border-[#28A769] shadow-[0_0_0_9999px_rgba(20,30,25,0.45)]" />
+              <div className="h-48 w-48 rounded-[16px] border-[1.5px] border-dashed border-[#B4C99E] shadow-[0_0_0_9999px_rgba(30,27,24,0.45)]" />
             </div>
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#141E19]/85 px-3.5 py-1.5 text-xs font-bold text-white">
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#1E1B18]/85 px-3.5 py-1.5 text-xs font-bold text-white">
               {status === "starting" ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Menyalakan kamera…
                 </>
               ) : (
                 <>
-                  <ScanLine className="h-3.5 w-3.5 text-[#28A769]" aria-hidden /> Memindai kode QR…
+                  <ScanLine className="h-3.5 w-3.5 text-[#B4C99E]" aria-hidden /> Memindai kode QR…
                 </>
               )}
             </div>

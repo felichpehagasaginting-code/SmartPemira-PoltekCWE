@@ -33,9 +33,9 @@ export function LoginGate({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const surface = dark ? "bg-[#15221D] border-[#263B33]" : "bg-white border-[#D8D3C8]";
-  const text = dark ? "text-[#F4F1EA]" : "text-[#141E19]";
-  const sub = dark ? "text-[#9EB0A7]" : "text-[#4A5851]";
+  const surface = dark ? "bg-[#1B2618] border-[#344730]" : "bg-[#FBF7F0] border-[#D7CEC0]";
+  const text = dark ? "text-[#F6F1E6]" : "text-[#1E1B18]";
+  const sub = dark ? "text-[#D5CFC2]" : "text-[#554E45]";
 
   async function submit(e?: React.FormEvent) {
     e?.preventDefault();
@@ -69,12 +69,12 @@ export function LoginGate({
       {/* ===== Kartu Login ===== */}
       <form
         onSubmit={submit}
-        className={`w-full max-w-md rounded-[14px] border-2 border-[#141E19] ${dark ? "bg-[#15221D]" : "bg-white"} p-6 shadow-[6px_6px_0px_#141E19]`}
+        className={`w-full max-w-md rounded-[14px] border border-[#1E1B18] ${dark ? "bg-[#1B2618]" : "bg-[#FBF7F0]"} p-6`}
         aria-label={`Otentikasi ${moduleTitle}`}
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#F2B705] shadow-[3px_3px_0px_#141E19]">
-            <KeyRound className="h-5 w-5 text-[#141E19]" aria-hidden />
+          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#1E1B18] bg-[#C9922A]">
+            <KeyRound className="h-5 w-5 text-[#1E1B18]" aria-hidden />
           </div>
           <div>
             <h2 className={`font-display text-xl font-extrabold tracking-[-0.02em] ${text}`}>Otentikasi Petugas</h2>
@@ -82,11 +82,11 @@ export function LoginGate({
           </div>
         </div>
 
-        <div className={`mt-4 flex flex-wrap items-center gap-2 rounded-[10px] border px-3 py-2 ${dark ? "border-[#263B33] bg-[#0D1512]" : "border-[#D8D3C8] bg-[#F6F4EE]"}`}>
-          <ShieldCheck className="h-4 w-4 text-[#1B7F4E]" aria-hidden />
+        <div className={`mt-4 flex flex-wrap items-center gap-2 rounded-[10px] border px-3 py-2 ${dark ? "border-[#344730] bg-[#172115]" : "border-[#D7CEC0] bg-[#F1EBE0]"}`}>
+          <ShieldCheck className="h-4 w-4 text-[#22301F]" aria-hidden />
           <span className={`text-[12px] font-semibold ${sub}`}>Peran yang diizinkan:</span>
           {requiredRoles.map((r) => (
-            <span key={r} className="rounded-full border border-[#141E19] bg-[#E6F4EC] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F5132]">
+            <span key={r} className="rounded-full border border-[#1E1B18] bg-[#E4ECE6] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#2D6A4F]">
               {r}
             </span>
           ))}
@@ -99,7 +99,7 @@ export function LoginGate({
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
-              className={`mt-1 h-12 w-full rounded-[8px] border-2 border-[#141E19] px-3 font-mono text-[15px] ${dark ? "bg-[#0D1512] text-[#F4F1EA]" : "bg-white text-[#141E19]"} focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]`}
+              className={`mt-1 h-12 w-full rounded-[8px] border border-[#1E1B18] px-3 font-mono text-[15px] ${dark ? "bg-[#172115] text-[#F6F1E6]" : "bg-[#FBF7F0] text-[#1E1B18]"} focus:outline-none focus:ring-2 focus:ring-[#22301F]`}
               placeholder="mis. kpum"
             />
           </label>
@@ -110,14 +110,14 @@ export function LoginGate({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className={`mt-1 h-12 w-full rounded-[8px] border-2 border-[#141E19] px-3 font-mono text-[15px] ${dark ? "bg-[#0D1512] text-[#F4F1EA]" : "bg-white text-[#141E19]"} focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]`}
+              className={`mt-1 h-12 w-full rounded-[8px] border border-[#1E1B18] px-3 font-mono text-[15px] ${dark ? "bg-[#172115] text-[#F6F1E6]" : "bg-[#FBF7F0] text-[#1E1B18]"} focus:outline-none focus:ring-2 focus:ring-[#22301F]`}
               placeholder="••••••••"
             />
           </label>
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+          <p role="alert" className="mt-3 rounded-[8px] border border-[#A8341F] bg-[#F6E4E0] px-3 py-2 text-[13px] font-semibold text-[#7C2420]">
             {error}
           </p>
         )}
@@ -125,27 +125,27 @@ export function LoginGate({
         <button
           type="submit"
           disabled={busy}
-          className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-[15px] font-extrabold tracking-wide text-white shadow-[4px_4px_0px_#141E19] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#141E19] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#141E19] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#22301F] text-[15px] font-extrabold tracking-wide text-white transition-all hover:-translate-x-0.5 active:translate-x-0.5 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <LogIn className="h-5 w-5" aria-hidden />
           {busy ? "MEMVERIFIKASI..." : "MASUK SEBAGAI PETUGAS"}
         </button>
 
-        <p className={`mt-3 text-center text-[11px] leading-relaxed ${dark ? "text-[#64786F]" : "text-[#5A665F]"}`}>
+        <p className={`mt-3 text-center text-[11px] leading-relaxed ${dark ? "text-[#C3C0B4]" : "text-[#554E45]"}`}>
           Sesi operator berlaku 8 jam • cookie httpOnly bertanda tangan HMAC-SHA256 • password di-hash scrypt.
         </p>
       </form>
 
       {/* ===== Matriks Akun Demo ===== */}
-      <div className={`w-full max-w-md rounded-[14px] border border-[#D8D3C8] ${surface} p-6 ${dark ? "" : "shadow-[0_1px_3px_rgba(20,30,25,0.04)]"}`}>
+      <div className={`w-full max-w-md rounded-[14px] border border-[#D7CEC0] ${surface} p-6 ${dark ? "" : "shadow-[0_1px_3px_rgba(30,27,24,0.04)]"}`}>
         <h3 className={`font-display text-base font-extrabold ${text}`}>Matriks Akun (Mode Demo)</h3>
         <p className={`mt-1 text-[12px] leading-relaxed ${sub}`}>
           Akun di bawah diprovisioning oleh ITPO sesuai RBAC PRD Bab 3. Klik baris untuk mengisi otomatis.
         </p>
-        <div className={`mt-3 overflow-hidden rounded-[10px] border ${dark ? "border-[#263B33]" : "border-[#D8D3C8]"}`}>
+        <div className={`mt-3 overflow-hidden rounded-[10px] border ${dark ? "border-[#344730]" : "border-[#D7CEC0]"}`}>
           <table className="w-full text-left text-[12.5px]">
             <thead>
-              <tr className={dark ? "bg-[#1D2E27] text-[#9EB0A7]" : "bg-[#EAE6DF] text-[#4A5851]"}>
+              <tr className={dark ? "bg-[#1D2E27] text-[#D5CFC2]" : "bg-[#EAE3D5] text-[#554E45]"}>
                 <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]">Peran</th>
                 <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]">Akun</th>
                 <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]">Nama</th>
@@ -160,10 +160,10 @@ export function LoginGate({
                     setPassword(a.password);
                     setError(null);
                   }}
-                  className={`cursor-pointer border-t ${dark ? "border-[#263B33] hover:bg-[#1D2E27]" : "border-[#D8D3C8] hover:bg-[#F6F4EE]"} transition-colors`}
+                  className={`cursor-pointer border-t ${dark ? "border-[#344730] hover:bg-[#1D2E27]" : "border-[#D7CEC0] hover:bg-[#F1EBE0]"} transition-colors`}
                 >
                   <td className="px-3 py-2">
-                    <span className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-bold ${dark ? "border-[#39564A] text-[#28A769]" : "border-[#141E19] bg-[#E6F4EC] text-[#0F5132]"}`}>
+                    <span className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-bold ${dark ? "border-[#4A5D3B] text-[#B4C99E]" : "border-[#1E1B18] bg-[#E4ECE6] text-[#2D6A4F]"}`}>
                       {a.role}
                     </span>
                   </td>
@@ -176,9 +176,9 @@ export function LoginGate({
             </tbody>
           </table>
         </div>
-        <div className={`mt-3 rounded-[10px] border border-dashed px-3 py-2.5 text-[12px] leading-relaxed ${dark ? "border-[#39564A] text-[#9EB0A7]" : "border-[#D8D3C8] text-[#4A5851]"}`}>
+        <div className={`mt-3 rounded-[10px] border border-dashed px-3 py-2.5 text-[12px] leading-relaxed ${dark ? "border-[#4A5D3B] text-[#D5CFC2]" : "border-[#D7CEC0] text-[#554E45]"}`}>
           <strong className={text}>Catatan pemisahan kewenangan:</strong> Pleno Unlock (FR-06.3) hanya dapat dieksekusi{" "}
-          <span className="font-mono font-bold text-[#0F5132]">KPUM</span> — Super Admin ITPO pun ditolak 403 demi integritas penyelenggara.
+          <span className="font-mono font-bold text-[#2D6A4F]">KPUM</span> — Super Admin ITPO pun ditolak 403 demi integritas penyelenggara.
         </div>
       </div>
     </div>

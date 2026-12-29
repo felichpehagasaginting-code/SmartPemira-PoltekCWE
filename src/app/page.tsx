@@ -13,6 +13,7 @@ import { ElectionResetPanel } from "@/components/admin/election-reset-panel";
 import { OperatorManager } from "@/components/admin/operator-manager";
 import { KpumDashboard } from "@/components/kpum/kpum-dashboard";
 import { LoginScreen, type DemoAccount } from "@/components/auth/login-screen";
+import { ChroniclesBrandMark } from "@/components/botanical/ChroniclesBrandMark";
 import { PanwasluMonitor } from "@/components/pleno/panwaslu-monitor";
 import { PublicPortal } from "@/components/public-portal/public-portal";
 import { PpurDesk } from "@/components/ppur/ppur-desk";
@@ -65,11 +66,11 @@ const DEMO_ACCOUNTS: (DemoAccount & { landing: string })[] = SHOW_DEMO_ACCOUNTS
   : [];
 
 const MODULES: Array<{ key: ModuleKey; label: string; short: string; icon: React.ReactNode }> = [
-  { key: "public", label: "Portal Publik", short: "PUBLIK", icon: <Landmark className="h-4 w-4" /> },
+  { key: "public", label: "Portal Publik", short: "Publik", icon: <Landmark className="h-4 w-4" /> },
   { key: "ppur", label: "Pos Bantuan PPUR", short: "PPUR", icon: <ScanBarcode className="h-4 w-4" /> },
   { key: "kpum", label: "Dashboard KPUM", short: "KPUM", icon: <MonitorCheck className="h-4 w-4" /> },
-  { key: "panwaslu", label: "Monitor Panwaslu & Pleno", short: "PANWASLU", icon: <ShieldHalf className="h-4 w-4" /> },
-  { key: "operators", label: "Manajemen Operator", short: "OPERATOR", icon: <UserCog className="h-4 w-4" /> },
+  { key: "panwaslu", label: "Monitor Panwaslu & Pleno", short: "Panwaslu", icon: <ShieldHalf className="h-4 w-4" /> },
+  { key: "operators", label: "Manajemen Operator", short: "Operator", icon: <UserCog className="h-4 w-4" /> },
 ];
 
 export default function Home() {
@@ -149,16 +150,9 @@ export default function Home() {
   // ============ BELUM LOGIN → LOGIN PAGE (GERBANG UTAMA) ============
   if (!sessionLoaded) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#141E19]">
+      <div className="flex min-h-screen items-center justify-center bg-[#22301F]">
         <div className="flex flex-col items-center gap-4">
-          <div className="flex h-14 w-14 animate-pulse items-center justify-center rounded-[14px] border-2 border-[#F4F1EA] bg-[#1B7F4E]">
-            <svg viewBox="0 0 24 24" className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 21c4.97 0 9-4.03 9-9V4.5c0-.83-.67-1.5-1.5-1.5H12c-4.97 0-9 4.03-9 9s4.03 9 9 9Z" />
-              <path d="m9 11.5 2 2 4-4" />
-            </svg>
-          </div>
-          <p className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#F4F1EA]">SMART PEMIRA</p>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9EB0A7]">Memuat sesi…</p>
+          <ChroniclesBrandMark tone="field" size="lg" subtitle="Memuat sesi..." />
         </div>
       </div>
     );
@@ -177,37 +171,22 @@ export default function Home() {
 
   const roleBadgeColor =
     session.role === "KPUM"
-      ? "bg-[#0F766E]"
+      ? "bg-[#245550]"
       : session.role === "PPUR"
-        ? "bg-[#1B7F4E]"
+        ? "bg-[#22301F]"
         : session.role === "PANWASLU"
-          ? "bg-[#3F4743]"
+          ? "bg-[#4A433C]"
           : session.role === "SAKSI"
-            ? "bg-[#2B50AA]"
-            : "bg-[#C94A2F]";
+            ? "bg-[#2E4A6B]"
+            : "bg-[#A8341F]";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F4EE]">
+    <div className="flex min-h-screen flex-col bg-[#F1EBE0]">
       {/* ================= NAVBAR ================= */}
-      <header className="sticky top-0 z-40 border-b border-[#D8D3C8] bg-[#F6F4EE]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[#D7CEC0] bg-[#F1EBE0]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 md:px-6">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] shadow-[3px_3px_0px_#141E19]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 21c4.97 0 9-4.03 9-9V4.5c0-.83-.67-1.5-1.5-1.5H12c-4.97 0-9 4.03-9 9s4.03 9 9 9Z" />
-                <path d="m9 11.5 2 2 4-4" />
-              </svg>
-            </div>
-            <div>
-              <p className="font-display text-lg font-extrabold leading-none tracking-[-0.02em] text-[#141E19]">
-                SMART PEMIRA
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A665F]">
-                Poltek CWE • IKM
-              </p>
-            </div>
-          </div>
+          <ChroniclesBrandMark size="sm" subtitle="Poltek CWE · IKM" />
 
           {/* Module tabs — hanya modul yang diizinkan peran */}
           <nav className="nice-scroll flex flex-1 items-center gap-2 overflow-x-auto" aria-label="Terminal modul sesuai kewenangan peran">
@@ -219,10 +198,10 @@ export default function Home() {
                   type="button"
                   onClick={() => setActive(m.key)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 text-[12px] font-extrabold tracking-wide transition-all ${
+                  className={`relative flex min-h-10 shrink-0 items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[13px] font-semibold transition-colors ${
                     isActive
-                      ? "border-[#141E19] bg-[#141E19] text-white shadow-[3px_3px_0px_#1B7F4E]"
-                      : "border-[#D8D3C8] bg-white text-[#4A5851] hover:border-[#141E19] hover:text-[#141E19]"
+                      ? "border-[#22301F] bg-[#22301F] text-[#F6F1E6]"
+                      : "border-[#D7CEC0] bg-[#FBF7F0] text-[#554E45] hover:border-[#1E1B18] hover:text-[#1E1B18]"
                   }`}
                 >
                   {m.icon}
@@ -236,13 +215,13 @@ export default function Home() {
           {/* Session badge */}
           <div className="flex items-center gap-2">
             <NetworkStatusPill isOnline={isOnline} />
-            <div className="flex items-center gap-2 rounded-full border-2 border-[#141E19] bg-white px-3 py-1.5">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full font-display text-[10px] font-extrabold text-white ${roleBadgeColor}`} aria-hidden>
+            <div className="flex items-center gap-2 rounded-[6px] border border-[#D7CEC0] bg-[#FBF7F0] px-3 py-1.5">
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full font-display text-[10px] font-bold text-white ${roleBadgeColor}`} aria-hidden>
                 {session.fullName.slice(0, 1).toUpperCase()}
               </span>
               <div className="leading-tight">
-                <p className="text-[11px] font-extrabold text-[#141E19]">{session.fullName.split(" — ")[0]}</p>
-                <p className="font-mono text-[9.5px] font-bold tracking-[0.08em] text-[#1B7F4E]">{session.role}{session.tpsId ? ` • ${session.tpsId}` : ""}</p>
+                <p className="text-[11.5px] font-semibold text-[#1E1B18]">{session.fullName.split(" — ")[0]}</p>
+                <p className="font-mono text-[10px] font-semibold text-[#22301F]">{session.role}{session.tpsId ? ` · ${session.tpsId}` : ""}</p>
               </div>
             </div>
             <button
@@ -250,28 +229,28 @@ export default function Home() {
               onClick={() => setHelpOpen(true)}
               title="Buka panduan penggunaan sesuai peran Anda"
               aria-label="Bantuan"
-              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 text-[11px] font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="flex min-h-10 items-center gap-1.5 rounded-[6px] border border-[#D7CEC0] bg-[#F5E9D3] px-3 text-[12px] font-semibold text-[#1E1B18] transition-colors hover:border-[#1E1B18]"
             >
               <HelpCircle className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden sm:inline">BANTUAN</span>
+              <span className="hidden sm:inline">Bantuan</span>
             </button>
             <button
               type="button"
               onClick={() => setPwOpen(true)}
               title="Ganti password akun ini"
               aria-label="Ganti password"
-              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-white px-3 text-[11px] font-extrabold shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="flex min-h-10 items-center gap-1.5 rounded-[6px] border border-[#D7CEC0] bg-[#FBF7F0] px-3 text-[12px] font-semibold transition-colors hover:border-[#1E1B18]"
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden sm:inline">SANDI</span>
+              <span className="hidden sm:inline">Sandi</span>
             </button>
             <button
               type="button"
               onClick={logout}
-              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-white px-3 text-[11px] font-extrabold shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="flex min-h-10 items-center gap-1.5 rounded-[6px] border border-[#1E1B18] bg-[#FBF7F0] px-3 text-[12px] font-semibold transition-colors hover:bg-[#1E1B18] hover:text-[#F1EBE0]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden />
-              KELUAR
+              Keluar
             </button>
           </div>
         </div>
@@ -282,18 +261,18 @@ export default function Home() {
         {active === "public" && (
           <>
             {!bannerDismissed && (
-              <div className="mb-6 flex items-start gap-2.5 rounded-[10px] border border-[#D8D3C8] bg-white px-4 py-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F2B705] text-[11px] font-extrabold text-[#141E19]">i</span>
-                <p className="flex-1 text-[13px] leading-relaxed text-[#4A5851]">
-                  Anda masuk sebagai <strong className="text-[#141E19]">{session.role}</strong> — navigasi di atas menampilkan terminal sesuai kewenangan Anda.
-                  Pemira dilaksanakan <strong className="text-[#141E19]">100% online</strong>: mahasiswa memilih dari perangkat sendiri di <strong className="text-[#141E19]">/pemilih</strong> menggunakan token dari Pos Bantuan PPUR.
+              <div className="mb-6 flex items-start gap-2.5 rounded-[10px] border border-[#D7CEC0] bg-[#FBF7F0] px-4 py-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C9922A] text-[11px] font-extrabold text-[#1E1B18]">i</span>
+                <p className="flex-1 text-[13px] leading-relaxed text-[#554E45]">
+                  Anda masuk sebagai <strong className="text-[#1E1B18]">{session.role}</strong> — navigasi di atas menampilkan terminal sesuai kewenangan Anda.
+                  Pemira dilaksanakan <strong className="text-[#1E1B18]">100% online</strong>: mahasiswa memilih dari perangkat sendiri di <strong className="text-[#1E1B18]">/pemilih</strong> menggunakan token dari Pos Bantuan PPUR.
                 </p>
                 <button
                   type="button"
                   onClick={dismissBanner}
                   aria-label="Tutup informasi ini"
                   title="Tutup banner"
-                  className="shrink-0 rounded-full p-1 text-[#5A665F] transition-colors hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                  className="shrink-0 rounded-full p-1 text-[#554E45] transition-colors hover:bg-[#EAE3D5] hover:text-[#1E1B18]"
                 >
                   <X className="h-4 w-4" aria-hidden />
                 </button>
@@ -309,11 +288,11 @@ export default function Home() {
               <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Pos Bantuan PPUR</h1>
-                  <p className="mt-1 text-sm text-[#4A5851]">
+                  <p className="mt-1 text-sm text-[#554E45]">
                     Verifikasi identitas mahasiswa (KTM/KRS) via NIM, terbitkan token + QR, dan tangani kasus khusus (cabut token / pulihkan hak pilih).
                   </p>
                 </div>
-                <span className="rounded-full border border-[#141E19] bg-[#E6F4EC] px-3 py-1 font-mono text-[11px] font-bold text-[#0F5132]">
+                <span className="rounded-full border border-[#1E1B18] bg-[#E4ECE6] px-3 py-1 font-mono text-[11px] font-bold text-[#2D6A4F]">
                   SESI AKTIF: {session.fullName.split(" — ")[0]} ({session.role})
                 </span>
               </div>
@@ -329,11 +308,11 @@ export default function Home() {
               <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Dashboard Komisioner KPUM</h1>
-                  <p className="mt-1 text-sm text-[#4A5851]">
+                  <p className="mt-1 text-sm text-[#554E45]">
                     Manajemen DPT &amp; kandidat, kontrol tahapan, Pleno Unlocking, dan Berita Acara Model C-KWE.
                   </p>
                 </div>
-                <span className="rounded-full border border-[#141E19] bg-[#E6F4EC] px-3 py-1 font-mono text-[11px] font-bold text-[#0F5132]">
+                <span className="rounded-full border border-[#1E1B18] bg-[#E4ECE6] px-3 py-1 font-mono text-[11px] font-bold text-[#2D6A4F]">
                   SESI AKTIF: {session.fullName.split(" — ")[0]} ({session.role})
                   {session.role !== "KPUM" && " • Pleno Unlock: khusus KPUM"}
                 </span>
@@ -363,24 +342,33 @@ export default function Home() {
       </main>
 
       {/* ================= FOOTER (sticky) ================= */}
-      <footer className="mt-auto border-t border-[#D8D3C8] bg-[#F6F4EE]">
+      <footer className="mt-auto border-t border-[#D7CEC0] bg-[#F1EBE0]">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6">
-          <p className="text-[12px] font-semibold text-[#5A665F]">
+          <p className="text-[12px] font-semibold text-[#554E45]">
             {APP_CONSTANTS.appName} — {APP_CONSTANTS.institute} • {APP_CONSTANTS.legalBasis}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={APP_CONSTANTS.chroniclesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 text-[12px] font-semibold text-[#554E45] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#1E1B18]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              Portal Parlemen Chronicles
+            </a>
             <a
               href="/pemilih"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 text-[12px] font-bold text-[#4A5851] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#141E19]"
+              className="flex items-center gap-1.5 text-[12px] font-semibold text-[#554E45] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#1E1B18]"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-              Portal Pemilih (mahasiswa)
+              Bilik suara mahasiswa
             </a>
-            <p className="flex items-center gap-2 text-[12px] text-[#C9C3B6]">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#1B7F4E]" />
-              Zero-Knowledge • 100% Online • Re-vote Estonia
+            <p className="flex items-center gap-2 text-[12px] text-[#554E45]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#22301F]" />
+              Zero-Knowledge · 100% online · Re-vote Estonia
             </p>
           </div>
         </div>
@@ -408,11 +396,11 @@ export default function Home() {
 function AccessDenied({ role }: { role: string }) {
   return (
     <div className="mx-auto max-w-lg py-16 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#141E19] bg-[#FDE8E5] text-[#C94A2F]">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#1E1B18] bg-[#F6E4E0] text-[#A8341F]">
         <Ban className="h-7 w-7" aria-hidden />
       </div>
-      <h2 className="mt-4 font-display text-xl font-extrabold text-[#141E19]">Akses Ditolak (403)</h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#4A5851]">
+      <h2 className="mt-4 font-display text-xl font-extrabold text-[#1E1B18]">Akses Ditolak (403)</h2>
+      <p className="mt-2 text-sm leading-relaxed text-[#554E45]">
         Peran <span className="font-mono font-bold">{role}</span> tidak memiliki kewenangan pada modul ini sesuai pembagian tugas resmi penyelenggara Pemira.
         Silakan keluar dan login dengan akun petugas yang berwenang.
       </p>

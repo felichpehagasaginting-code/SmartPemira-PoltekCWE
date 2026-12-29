@@ -28,9 +28,9 @@ import { textOn } from "@/lib/utils/contrast";
 import { AlertTriangle, BadgeCheck, Ban, Clock, IdCard, Printer, RefreshCw, Search, ShieldAlert, Timer, UserRoundCheck, X } from "lucide-react";
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
-  BELUM_MEMILIH: { label: "Belum Memilih", cls: "bg-[#EAE6DF] text-[#4A5851] border-[#D8D3C8]" },
-  DALAM_ANTREAN: { label: "Dalam Antrean", cls: "bg-[#FEF5D6] text-[#8A5200] border-[#F2B705]" },
-  SUDAH_MEMILIH: { label: "Sudah Memilih", cls: "bg-[#DCFCE7] text-[#0F5132] border-[#1B7F4E]" },
+  BELUM_MEMILIH: { label: "Belum Memilih", cls: "bg-[#EAE3D5] text-[#554E45] border-[#D7CEC0]" },
+  DALAM_ANTREAN: { label: "Dalam Antrean", cls: "bg-[#F5E9D3] text-[#6F440D] border-[#C9922A]" },
+  SUDAH_MEMILIH: { label: "Sudah Memilih", cls: "bg-[#E1ECE4] text-[#2D6A4F] border-[#22301F]" },
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -138,7 +138,7 @@ export function PpurDesk() {
         const qrDataUrl = await QRCode.toDataURL(qrTarget, {
           width: 320,
           margin: 1,
-          color: { dark: "#141E19", light: "#FFFFFF" },
+          color: { dark: "#1E1B18", light: "#FFFFFF" },
         });
         setIssued({
           token: json.token,
@@ -215,8 +215,8 @@ export function PpurDesk() {
               refreshing={loading}
             />
           </div>
-          <p className="mt-1 text-[13px] text-[#4A5851]">
-            Ketik NIM/nama mahasiswa (atau tekan <kbd className="rounded border border-[#D8D3C8] bg-[#F6F4EE] px-1.5 py-0.5 font-mono text-[11px] font-bold">/</kbd> untuk fokus cepat). Pencarian real-time terhadap Daftar Pemilih Tetap terkunci.
+          <p className="mt-1 text-[13px] text-[#554E45]">
+            Ketik NIM/nama mahasiswa (atau tekan <kbd className="rounded border border-[#D7CEC0] bg-[#F1EBE0] px-1.5 py-0.5 font-mono text-[11px] font-bold">/</kbd> untuk fokus cepat). Pencarian real-time terhadap Daftar Pemilih Tetap terkunci.
           </p>
           <form
             onSubmit={(e) => {
@@ -231,14 +231,14 @@ export function PpurDesk() {
             className="mt-4 flex gap-2"
           >
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5A665F]" aria-hidden />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#554E45]" aria-hidden />
               <Input
                 ref={searchRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="NIM atau nama mahasiswa lalu tekan Enter…"
                 autoFocus
-                className="h-[52px] rounded-[10px] border-[#D8D3C8] bg-white pl-12 pr-10 text-base shadow-none focus-visible:ring-2 focus-visible:ring-[#1B7F4E]"
+                className="h-[52px] rounded-[10px] border-[#D7CEC0] bg-[#FBF7F0] pl-12 pr-10 text-base shadow-none focus-visible:ring-2 focus-visible:ring-[#22301F]"
                 aria-label="Pencarian DPT"
               />
               {query && (
@@ -251,7 +251,7 @@ export function PpurDesk() {
                   }}
                   aria-label="Bersihkan pencarian"
                   title="Bersihkan pencarian (Esc)"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#5A665F] hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#554E45] hover:bg-[#EAE3D5] hover:text-[#1E1B18]"
                 >
                   <X className="h-4 w-4" aria-hidden />
                 </button>
@@ -259,7 +259,7 @@ export function PpurDesk() {
             </div>
             <button
               type="submit"
-              className="flex h-[52px] shrink-0 items-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#141E19] px-5 text-sm font-extrabold text-white shadow-[3px_3px_0px_#1B7F4E] transition-all hover:bg-[#1B7F4E] active:translate-y-0.5 active:shadow-none"
+              className="flex h-[52px] shrink-0 items-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#1E1B18] px-5 text-sm font-extrabold text-white transition-all hover:bg-[#22301F]"
             >
               <Search className="h-4 w-4" aria-hidden />
               Cari
@@ -283,8 +283,8 @@ export function PpurDesk() {
                 onClick={() => setFilter(t.key)}
                 className={`rounded-full border px-4 py-1.5 text-[12px] font-bold transition-colors ${
                   filter === t.key
-                    ? "border-[#141E19] bg-[#141E19] text-white"
-                    : "border-[#D8D3C8] bg-white text-[#4A5851] hover:border-[#141E19]"
+                    ? "border-[#1E1B18] bg-[#1E1B18] text-white"
+                    : "border-[#D7CEC0] bg-[#FBF7F0] text-[#554E45] hover:border-[#1E1B18]"
                 }`}
               >
                 {t.label}
@@ -310,7 +310,7 @@ export function PpurDesk() {
         <div className="bento-card overflow-hidden">
           <div className="nice-scroll max-h-[420px] overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 bg-[#EAE6DF] text-[11px] uppercase tracking-wider text-[#4A5851]">
+              <thead className="sticky top-0 z-10 bg-[#EAE3D5] text-[11px] uppercase tracking-wider text-[#554E45]">
                 <tr>
                   <th className="px-4 py-3 text-left font-bold">NIM</th>
                   <th className="px-4 py-3 text-left font-bold">Nama</th>
@@ -319,20 +319,20 @@ export function PpurDesk() {
                   <th className="px-4 py-3 text-right font-bold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D8D3C8]">
+              <tbody className="divide-y divide-[#D7CEC0]">
                 {loading && !data && (
                   <tr><td colSpan={5} className="p-4"><Skeleton className="h-8 w-full" /></td></tr>
                 )}
                 {rows.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#5A665F]">Tidak ada pemilih yang cocok.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#554E45]">Tidak ada pemilih yang cocok.</td></tr>
                 )}
                 {rows.map((v) => (
                   <tr
                     key={v.id}
-                    className={`transition-colors ${selected?.id === v.id ? "bg-[#E6F4EC]" : "hover:bg-[#F6F4EE]"}`}
+                    className={`transition-colors ${selected?.id === v.id ? "bg-[#E4ECE6]" : "hover:bg-[#F1EBE0]"}`}
                   >
                     <td className="px-4 py-2.5 font-mono-tabular text-[13px] font-semibold">{v.nim}</td>
-                    <td className="px-4 py-2.5 font-semibold text-[#141E19]">{v.name}</td>
+                    <td className="px-4 py-2.5 font-semibold text-[#1E1B18]">{v.name}</td>
                     <td className="px-4 py-2.5">
                       <span
                         className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -340,14 +340,14 @@ export function PpurDesk() {
                       >
                         {v.studyProgramId}
                       </span>
-                      <span className="ml-1.5 text-[12px] text-[#4A5851]">{v.studyProgramName.replace(/^(D3|D4) /, "")}</span>
+                      <span className="ml-1.5 text-[12px] text-[#554E45]">{v.studyProgramName.replace(/^(D3|D4) /, "")}</span>
                     </td>
                     <td className="px-4 py-2.5 text-center"><StatusBadge status={v.status} /></td>
                     <td className="px-4 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => { setSelected(v); setIssueError(null); }}
-                        className="rounded-[8px] border border-[#D8D3C8] bg-white px-3 py-1.5 text-[12px] font-bold text-[#141E19] transition-colors hover:border-[#141E19]"
+                        className="rounded-[8px] border border-[#D7CEC0] bg-[#FBF7F0] px-3 py-1.5 text-[12px] font-bold text-[#1E1B18] transition-colors hover:border-[#1E1B18]"
                       >
                         Pilih
                       </button>
@@ -366,18 +366,18 @@ export function PpurDesk() {
           <h2 className="font-display text-xl font-bold tracking-[-0.02em]">Kartu Verifikasi &amp; Token</h2>
 
           {!selected ? (
-            <div className="mt-6 flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D8D3C8] bg-[#F6F4EE] px-6 py-12 text-center">
-              <IdCard className="mb-3 h-10 w-10 text-[#C9C3B6]" />
-              <p className="text-sm font-semibold text-[#4A5851]">Pilih seorang pemilih dari tabel</p>
-              <p className="mt-1 text-xs text-[#5A665F]">Verifikasi identitas fisik KTM/KRS sebelum menerbitkan token.</p>
+            <div className="mt-6 flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D7CEC0] bg-[#F1EBE0] px-6 py-12 text-center">
+              <IdCard className="mb-3 h-10 w-10 text-[#C7BDB0]" />
+              <p className="text-sm font-semibold text-[#554E45]">Pilih seorang pemilih dari tabel</p>
+              <p className="mt-1 text-xs text-[#554E45]">Verifikasi identitas fisik KTM/KRS sebelum menerbitkan token.</p>
             </div>
           ) : (
             <div className="mt-4 space-y-4">
-              <div className="rounded-[10px] border border-[#D8D3C8] bg-[#F6F4EE] p-4">
+              <div className="rounded-[10px] border border-[#D7CEC0] bg-[#F1EBE0] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-display text-lg font-bold leading-snug">{selected.name}</p>
-                    <p className="font-mono-tabular text-sm text-[#4A5851]">{selected.nim}</p>
+                    <p className="font-mono-tabular text-sm text-[#554E45]">{selected.nim}</p>
                   </div>
                   <StatusBadge status={selected.status} />
                 </div>
@@ -385,25 +385,25 @@ export function PpurDesk() {
                   <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold" style={{ background: textOn(selected.studyProgramColor).surface, color: textOn(selected.studyProgramColor).text }}>
                     {selected.studyProgramId}
                   </span>
-                  <span className="text-xs text-[#4A5851]">{selected.studyProgramName}</span>
-                  <span className="text-xs text-[#5A665F]">• Angkatan {selected.angkatan}</span>
+                  <span className="text-xs text-[#554E45]">{selected.studyProgramName}</span>
+                  <span className="text-xs text-[#554E45]">• Angkatan {selected.angkatan}</span>
                 </div>
               </div>
 
               {selected.status === "SUDAH_MEMILIH" ? (
                 <>
-                  <div className="flex items-start gap-2 rounded-[10px] border border-[#D8D3C8] bg-[#EAE6DF] px-4 py-3">
-                    <UserRoundCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0F5132]" />
-                    <p className="text-[13px] font-semibold text-[#4A5851]">
+                  <div className="flex items-start gap-2 rounded-[10px] border border-[#D7CEC0] bg-[#EAE3D5] px-4 py-3">
+                    <UserRoundCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2D6A4F]" />
+                    <p className="text-[13px] font-semibold text-[#554E45]">
                       Pemilih telah menggunakan hak pilihnya. Untuk kasus khusus (HP hilang / dipaksa), minta slip token lamanya lalu cabut di bawah.
                     </p>
                   </div>
                   {/* Kasus khusus: cabut token + pulihkan hak pilih (anti-paksaan lapis 3) */}
-                  <div className="rounded-[10px] border-2 border-dashed border-[#D9822B] bg-[#FDF2E4] p-4">
-                    <p className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-[#8A5200]">
+                  <div className="rounded-[10px] border-2 border-dashed border-[#8C5A1B] bg-[#F6ECDD] p-4">
+                    <p className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-[#6F440D]">
                       <ShieldAlert className="h-4 w-4" /> Kasus Khusus — Cabut Token Lama
                     </p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#8A5200]">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#6F440D]">
                       Pemilih menyerahkan slip token lama → token dicabut (semua suaranya dikeluarkan dari rekap) → hak pilih dipulihkan → terbitkan token baru.
                     </p>
                     <div className="mt-3 flex gap-2">
@@ -412,20 +412,20 @@ export function PpurDesk() {
                         onChange={(e) => setRevokeCode(e.target.value.toUpperCase())}
                         maxLength={6}
                         placeholder="KODE TOKEN LAMA"
-                        className="h-11 flex-1 border-[#D9822B] bg-white font-mono text-sm font-bold uppercase tracking-[0.2em]"
+                        className="h-11 flex-1 border-[#8C5A1B] bg-[#FBF7F0] font-mono text-sm font-bold uppercase tracking-[0.2em]"
                         aria-label="Kode token lama yang dicabut"
                       />
                       <button
                         type="button"
                         disabled={revoking || revokeCode.length !== 6}
                         onClick={() => setRevokeConfirmOpen(true)}
-                        className="flex h-11 items-center gap-1.5 rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] px-4 text-[12px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                        className="flex h-11 items-center gap-1.5 rounded-[10px] border border-[#1E1B18] bg-[#A8341F] px-4 text-[12px] font-extrabold text-white transition-all enabled: disabled:opacity-50"
                       >
                         {revoking ? "MEMPROSES…" : "CABUT & PULIHKAN"}
                       </button>
                     </div>
                     {revokeMsg && (
-                      <p className={`mt-2 text-[12px] font-semibold ${revokeMsg.ok ? "text-[#0F5132]" : "text-[#842029]"}`} role="status">
+                      <p className={`mt-2 text-[12px] font-semibold ${revokeMsg.ok ? "text-[#2D6A4F]" : "text-[#7C2420]"}`} role="status">
                         {revokeMsg.ok ? "✓ " : "✗ "}{revokeMsg.text}
                       </p>
                     )}
@@ -434,13 +434,13 @@ export function PpurDesk() {
               ) : (
                 <>
                   {issueError && (
-                    <div className="flex items-start gap-2 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] px-4 py-3" role="alert">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" />
-                      <p className="text-[13px] font-semibold text-[#842029]">{issueError}</p>
+                    <div className="flex items-start gap-2 rounded-[10px] border-2 border-[#A8341F] bg-[#F6E4E0] px-4 py-3" role="alert">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#7C2420]" />
+                      <p className="text-[13px] font-semibold text-[#7C2420]">{issueError}</p>
                     </div>
                   )}
                   {selected.status === "DALAM_ANTREAN" && (
-                    <p className="flex items-start gap-2 text-[12px] font-semibold text-[#8A5200]">
+                    <p className="flex items-start gap-2 text-[12px] font-semibold text-[#6F440D]">
                       <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       Pemilih sudah memiliki token aktif. Menerbitkan token baru akan MENGHANGUSKAN token lama (tercatat di audit log).
                     </p>
@@ -452,7 +452,7 @@ export function PpurDesk() {
                       if (selected.status === "DALAM_ANTREAN") setReissueConfirmOpen(true);
                       else void issueToken(selected);
                     }}
-                    className="flex h-14 w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#1B7F4E] text-sm font-extrabold tracking-wide text-white shadow-[4px_4px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 enabled:hover:bg-[#13613B] enabled:hover:shadow-[6px_6px_0px_#141E19] enabled:active:translate-y-0.5 enabled:active:shadow-[2px_2px_0px_#141E19] disabled:opacity-60"
+                    className="flex h-14 w-full items-center justify-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#22301F] text-sm font-extrabold tracking-wide text-white transition-all enabled: enabled:hover:bg-[#172115] enabled:hover: enabled: enabled:active: disabled:opacity-60"
                   >
                     {issuing ? "MENERBITKAN TOKEN…" : "TERBITKAN TOKEN + QR"}
                   </button>
@@ -463,23 +463,23 @@ export function PpurDesk() {
 
           {/* ---------- Kartu Token Terbit (slip + QR Portal Pemilih) ---------- */}
           {issued && (
-            <div className={`print-area mt-5 rounded-[12px] border-2 p-5 ${expired ? "border-[#C94A2F] bg-[#FDE8E5]" : "border-[#141E19] bg-[#FEF5D6]"}`}>
+            <div className={`print-area mt-5 rounded-[12px] border-2 p-5 ${expired ? "border-[#A8341F] bg-[#F6E4E0]" : "border-[#1E1B18] bg-[#F5E9D3]"}`}>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#8A5200]">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#6F440D]">
                   Slip Token — Rantai {issued.studyProgramId}
                 </span>
                 {expired ? (
-                  <Badge className="border border-[#842029] bg-transparent text-[#842029]">KEDALUWARSA</Badge>
+                  <Badge className="border border-[#7C2420] bg-transparent text-[#7C2420]">KEDALUWARSA</Badge>
                 ) : (
-                  <span className={`flex items-center gap-1 font-mono-tabular text-sm font-extrabold ${remainingMs < 120_000 ? "text-[#842029]" : "text-[#8A5200]"}`}>
+                  <span className={`flex items-center gap-1 font-mono-tabular text-sm font-extrabold ${remainingMs < 120_000 ? "text-[#7C2420]" : "text-[#6F440D]"}`}>
                     <Timer className="h-4 w-4" /> {mm}:{ss}
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-center font-mono text-[48px] font-bold leading-none tracking-[0.18em] text-[#141E19]" aria-label="Token bilik suara">
+              <p className="mt-3 text-center font-mono text-[48px] font-bold leading-none tracking-[0.18em] text-[#1E1B18]" aria-label="Token bilik suara">
                 {issued.token}
               </p>
-              <p className="mt-2 text-center text-[12px] font-semibold text-[#8A5200]">
+              <p className="mt-2 text-center text-[12px] font-semibold text-[#6F440D]">
                 {issued.voterName} • <span className="font-mono-tabular">{issued.voterNim}</span>
               </p>
               {/* QR → /pemilih?token=… — mahasiswa scan langsung dari HP sendiri */}
@@ -487,34 +487,34 @@ export function PpurDesk() {
                 <img
                   src={issued.qrDataUrl}
                   alt={`QR Portal Pemilih untuk token ${issued.token}`}
-                  className="h-[132px] w-[132px] rounded-[8px] border-2 border-[#141E19] bg-white p-1"
+                  className="h-[132px] w-[132px] rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] p-1"
                 />
-                <p className="text-center text-[11px] font-bold text-[#8A5200]">
+                <p className="text-center text-[11px] font-bold text-[#6F440D]">
                   Scan QR ini → langsung masuk bilik suara online
                 </p>
               </div>
               <div className="no-print mt-4">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE6DF]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE3D5]">
                   <div
-                    className={`h-full transition-all duration-500 ${remainingMs < 120_000 ? "bg-[#C94A2F]" : "bg-[#F2B705]"}`}
+                    className={`h-full transition-all duration-500 ${remainingMs < 120_000 ? "bg-[#A8341F]" : "bg-[#C9922A]"}`}
                     style={{ width: `${expired ? 0 : pctLeft}%` }}
                   />
                 </div>
-                <p className="mt-2 text-center text-[11px] text-[#8A5200]">
+                <p className="mt-2 text-center text-[11px] text-[#6F440D]">
                   Berikan slip ini kepada mahasiswa. TTL 10 menit hanya untuk vote PERTAMA; setelah itu token tetap bisa dipakai ganti suara sampai pemungutan ditutup.
                 </p>
                 <div className="mt-4 flex gap-2">
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-white text-[13px] font-bold shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] text-[13px] font-bold transition-all"
                   >
                     <Printer className="h-4 w-4" /> Cetak Slip Token
                   </button>
                   <button
                     type="button"
                     onClick={() => setIssued(null)}
-                    className="flex h-11 items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#141E19] px-4 text-[13px] font-bold text-white shadow-[3px_3px_0px_#4A5851] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+                    className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#1E1B18] bg-[#1E1B18] px-4 text-[13px] font-bold text-white transition-all"
                   >
                     <Ban className="h-4 w-4" /> Selesai
                   </button>
@@ -524,24 +524,24 @@ export function PpurDesk() {
           )}
 
           {/* Info antrean */}
-          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#D8D3C8] pt-4">
-            <div className="rounded-[8px] bg-[#EAE6DF] px-3 py-2.5 text-center">
+          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#D7CEC0] pt-4">
+            <div className="rounded-[8px] bg-[#EAE3D5] px-3 py-2.5 text-center">
               <p className="font-display text-xl font-extrabold tabular-nums">{counts.belum}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#4A5851]">Belum</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#554E45]">Belum</p>
             </div>
-            <div className="rounded-[8px] bg-[#FEF5D6] px-3 py-2.5 text-center">
-              <p className="font-display text-xl font-extrabold tabular-nums text-[#8A5200]">{counts.antrean}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#8A5200]">Antrean</p>
+            <div className="rounded-[8px] bg-[#F5E9D3] px-3 py-2.5 text-center">
+              <p className="font-display text-xl font-extrabold tabular-nums text-[#6F440D]">{counts.antrean}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#6F440D]">Antrean</p>
             </div>
-            <div className="rounded-[8px] bg-[#DCFCE7] px-3 py-2.5 text-center">
-              <p className="font-display text-xl font-extrabold tabular-nums text-[#0F5132]">{counts.sudah}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#0F5132]">Selesai</p>
+            <div className="rounded-[8px] bg-[#E1ECE4] px-3 py-2.5 text-center">
+              <p className="font-display text-xl font-extrabold tabular-nums text-[#2D6A4F]">{counts.sudah}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#2D6A4F]">Selesai</p>
             </div>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#5A665F]">
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#554E45]">
             <BadgeCheck className="h-3.5 w-3.5" /> Terverifikasi sesuai Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#5A665F]">
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#554E45]">
             <Clock className="h-3.5 w-3.5" /> Sinkron otomatis tiap 5 detik.
           </p>
         </div>
@@ -549,22 +549,22 @@ export function PpurDesk() {
 
       {/* Dialog konfirmasi cabut token (H4 + H5) */}
       <AlertDialog open={revokeConfirmOpen} onOpenChange={setRevokeConfirmOpen}>
-        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+        <AlertDialogContent className="border border-[#1E1B18] bg-[#F1EBE0] text-[#1E1B18]">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display text-lg font-extrabold">Cabut Token &amp; Pulihkan Hak Pilih?</AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-[#4A5851]">
-              Token <strong className="font-mono text-[#141E19]">{revokeCode}</strong> milik{" "}
-              <strong className="text-[#141E19]">{selected?.name}</strong> akan dibatalkan permanen dan seluruh suara dari token tersebut dikeluarkan dari rekapitulasi. Pastikan slip token lama telah diserahkan secara fisik.
+            <AlertDialogDescription className="text-sm text-[#554E45]">
+              Token <strong className="font-mono text-[#1E1B18]">{revokeCode}</strong> milik{" "}
+              <strong className="text-[#1E1B18]">{selected?.name}</strong> akan dibatalkan permanen dan seluruh suara dari token tersebut dikeluarkan dari rekapitulasi. Pastikan slip token lama telah diserahkan secara fisik.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogCancel className="border border-[#1E1B18] bg-[#FBF7F0] font-bold">Batal</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setRevokeConfirmOpen(false);
                 void revokeToken();
               }}
-              className="border-2 border-[#141E19] bg-[#C94A2F] font-extrabold text-white hover:bg-[#A93A25]"
+              className="border border-[#1E1B18] bg-[#A8341F] font-extrabold text-white hover:bg-[#882918]"
             >
               Ya, Cabut Token
             </AlertDialogAction>
@@ -574,21 +574,21 @@ export function PpurDesk() {
 
       {/* Dialog konfirmasi terbit ulang token saat pemilih DALAM_ANTREAN (H5) */}
       <AlertDialog open={reissueConfirmOpen} onOpenChange={setReissueConfirmOpen}>
-        <AlertDialogContent className="border-2 border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[6px_6px_0px_#141E19]">
+        <AlertDialogContent className="border border-[#1E1B18] bg-[#F1EBE0] text-[#1E1B18]">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display text-lg font-extrabold">Terbitkan Ulang Token Aktif?</AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-[#4A5851]">
-              Pemilih <strong className="text-[#141E19]">{selected?.name}</strong> ({selected?.nim}) saat ini masih memiliki token aktif. Menerbitkan token baru akan langsung menghanguskan token sebelumnya.
+            <AlertDialogDescription className="text-sm text-[#554E45]">
+              Pemilih <strong className="text-[#1E1B18]">{selected?.name}</strong> ({selected?.nim}) saat ini masih memiliki token aktif. Menerbitkan token baru akan langsung menghanguskan token sebelumnya.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-2 border-[#141E19] bg-white font-bold">Batal</AlertDialogCancel>
+            <AlertDialogCancel className="border border-[#1E1B18] bg-[#FBF7F0] font-bold">Batal</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setReissueConfirmOpen(false);
                 if (selected) void issueToken(selected);
               }}
-              className="border-2 border-[#141E19] bg-[#1B7F4E] font-extrabold text-white hover:bg-[#13613B]"
+              className="border border-[#1E1B18] bg-[#22301F] font-extrabold text-white hover:bg-[#172115]"
             >
               Terbitkan Token Baru
             </AlertDialogAction>

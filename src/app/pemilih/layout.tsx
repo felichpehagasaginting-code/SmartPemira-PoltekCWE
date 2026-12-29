@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portal Pemilih — Smart Pemira Poltek CWE",
+  title: "Bilik Suara — Smart Pemira Poltek CWE",
   description:
-    "Bilik suara online Pemira Poltek CWE. Masukkan token dari pos bantuan PPUR untuk memilih dengan ketahanan offline.",
+    "Bilik suara online Pemira Poltek CWE — bagian dari ekosistem Parlemen Chronicles. Masukkan token dari pos bantuan PPUR untuk memilih.",
 };
 
 export default function PemilihLayout({

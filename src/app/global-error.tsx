@@ -19,21 +19,21 @@ export default function GlobalError({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#F6F4EE",
+          background: "#F1EBE0",
           fontFamily: "system-ui, -apple-system, sans-serif",
           padding: "24px",
           textAlign: "center",
         }}
       >
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: "#141E19", margin: "0 0 12px" }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: "#1E1B18", margin: "0 0 12px" }}>
           Sistem Sedang Tidak Tersedia
         </h1>
-        <p style={{ maxWidth: 420, lineHeight: 1.6, color: "#4A5851", margin: "0 0 20px" }}>
+        <p style={{ maxWidth: 420, lineHeight: 1.6, color: "#554E45", margin: "0 0 20px" }}>
           Gangguan internal terjadi. Silakan muat ulang halaman. Bila kamu sedang memilih, draf pilihanmu tersimpan di
           perangkatmu.
         </p>
         {error.digest && (
-          <p style={{ fontFamily: "monospace", fontSize: 11, color: "#5A665F", margin: "0 0 20px" }}>
+          <p style={{ fontFamily: "monospace", fontSize: 11, color: "#554E45", margin: "0 0 20px" }}>
             Kode gangguan: {error.digest}
           </p>
         )}
@@ -41,18 +41,17 @@ export default function GlobalError({
           type="button"
           onClick={reset}
           style={{
-            border: "2px solid #141E19",
-            background: "#1B7F4E",
-            color: "#fff",
+            border: "1px solid #22301F",
+            background: "#22301F",
+            color: "#F6F1E6",
             padding: "12px 24px",
-            borderRadius: 10,
-            fontWeight: 800,
-            fontSize: 14,
+            borderRadius: 6,
+            fontWeight: 600,
+            fontSize: 15,
             cursor: "pointer",
-            boxShadow: "4px 4px 0 #141E19",
           }}
         >
-          Coba Lagi
+          Coba lagi
         </button>
       </body>
     </html>

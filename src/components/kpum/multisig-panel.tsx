@@ -61,12 +61,12 @@ function toBase64(bytes: ArrayBuffer): string {
  */
 async function signInBrowser(canonical: string): Promise<{ publicKeyPem: string; signatureB64: string }> {
   const keyPair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, [
-    "sign",
-    "verify",
+   "sign",
+   "verify",
   ])) as CryptoKeyPair;
   const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
   const signature = await crypto.subtle.sign(
-    "Ed25519",
+   "Ed25519",
     keyPair.privateKey,
     new TextEncoder().encode(canonical)
   );
@@ -132,8 +132,8 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
 
   if (loading) {
     return (
-      <div className="no-print mt-6 flex items-center gap-2 rounded-[12px] border border-[#D8D3C8] bg-[#F6F4EE] p-4 text-xs font-semibold text-[#4A5851]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#1B7F4E]" aria-hidden />
+      <div className="no-print mt-6 flex items-center gap-2 rounded-[12px] border border-[#D7CEC0] bg-[#F1EBE0] p-4 text-xs font-semibold text-[#554E45]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#22301F]" aria-hidden />
         Memuat status Multi-Signature Ed25519…
       </div>
     );
@@ -145,20 +145,20 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
   const signedMap = new Map((data.verification?.signers ?? []).map((s) => [s.role, s]));
 
   return (
-    <section className="no-print mt-6 rounded-[12px] border-2 border-[#141E19] bg-[#F6F4EE] p-5">
+    <section className="no-print mt-6 rounded-[12px] border border-[#1E1B18] bg-[#F1EBE0] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="flex items-center gap-2 font-display text-base font-extrabold text-[#141E19]">
-            <Users className="h-4 w-4 text-[#1B7F4E]" aria-hidden />
+          <h4 className="flex items-center gap-2 font-display text-base font-extrabold text-[#1E1B18]">
+            <Users className="h-4 w-4 text-[#22301F]" aria-hidden />
             Pengesahan Kolektif Berita Acara (Multi-Signature Ed25519)
           </h4>
-          <p className="mt-0.5 text-xs text-[#4A5851]">
+          <p className="mt-0.5 text-xs text-[#554E45]">
             Kuorum wajib terpenuhi dengan tanda tangan digital Ketua KPUM dan Ketua Panwaslu. Saksi Paslon &amp; DPM dapat turut menandatangani.
           </p>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#141E19] px-3 py-1 font-mono text-[11px] font-extrabold ${
-            data.quorumMet ? "bg-[#DCFCE7] text-[#0F5132]" : "bg-[#FEF5D6] text-[#8A5200]"
+          className={`inline-flex items-center gap-1.5 rounded-full border border-[#1E1B18] px-3 py-1 font-mono text-[11px] font-extrabold ${
+            data.quorumMet ? "bg-[#E1ECE4] text-[#2D6A4F]" : "bg-[#F5E9D3] text-[#6F440D]"
           }`}
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
@@ -176,27 +176,27 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
           return (
             <div
               key={roleKey}
-              className={`flex flex-col justify-between gap-2 rounded-[10px] border-2 bg-white p-3.5 ${
-                signed?.valid ? "border-[#1B7F4E]" : "border-[#D8D3C8]"
+              className={`flex flex-col justify-between gap-2 rounded-[10px] border-2 bg-[#FBF7F0] p-3.5 ${
+                signed?.valid ? "border-[#22301F]" : "border-[#D7CEC0]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-extrabold text-[#141E19]">{meta.label}</span>
+                  <span className="font-display text-sm font-extrabold text-[#1E1B18]">{meta.label}</span>
                   {meta.required && (
-                    <span className="rounded-full bg-[#FEF5D6] px-2 py-0.5 text-[9.5px] font-extrabold text-[#8A5200]">
+                    <span className="rounded-full bg-[#F5E9D3] px-2 py-0.5 text-[9.5px] font-extrabold text-[#6F440D]">
                       WAJIB KUORUM
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#5A665F]">{meta.description}</p>
+                <p className="mt-0.5 text-[11px] text-[#554E45]">{meta.description}</p>
                 {signed ? (
-                  <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#0F5132]">
+                  <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#2D6A4F]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     Ditandatangani oleh {signed.signerName} ({new Date(signed.signedAt).toLocaleTimeString("id-ID")})
                   </p>
                 ) : (
-                  <p className="mt-2 text-[11.5px] font-semibold text-[#5A665F]">Belum ditandatangani</p>
+                  <p className="mt-2 text-[11.5px] font-semibold text-[#554E45]">Belum ditandatangani</p>
                 )}
               </div>
 
@@ -205,7 +205,7 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
                   type="button"
                   disabled={signingRole !== null}
                   onClick={() => void signAsRole(roleKey)}
-                  className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-[#141E19] px-3 py-1.5 text-[11px] font-extrabold text-white transition-colors hover:bg-[#1B7F4E] disabled:opacity-50"
+                  className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#1E1B18] bg-[#1E1B18] px-3 py-1.5 text-[11px] font-extrabold text-white transition-colors hover:bg-[#22301F] disabled:opacity-50"
                 >
                   {signingRole === roleKey ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

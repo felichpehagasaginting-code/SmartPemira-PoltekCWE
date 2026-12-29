@@ -82,7 +82,7 @@ async function compressImageToBlob(file: File): Promise<Blob> {
             if (!blob) return reject(new Error("Gagal mengompresi gambar"));
             resolve(blob);
           },
-          "image/webp",
+         "image/webp",
           0.82
         );
       };
@@ -113,7 +113,7 @@ export function CandidateFormDialog({
   const [secondViceName, setSecondViceName] = useState<string>("");
   const [vision, setVision] = useState<string>("");
   const [missionsText, setMissionsText] = useState<string>("");
-  const [photoAccent, setPhotoAccent] = useState<string>("#1B7F4E");
+  const [photoAccent, setPhotoAccent] = useState<string>("#22301F");
 
   const [saving, setSaving] = useState(false);
   const [activeCandidateId, setActiveCandidateId] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export function CandidateFormDialog({
       setSecondViceName(candidate.secondViceName || "");
       setVision(candidate.vision);
       setMissionsText(candidate.missions?.join("\n") || "");
-      setPhotoAccent(candidate.photoAccent || "#1B7F4E");
+      setPhotoAccent(candidate.photoAccent || "#22301F");
       setActiveCandidateId(candidate.id);
       setPhotos({
         leader: candidate.photoLeaderUrl,
@@ -154,7 +154,7 @@ export function CandidateFormDialog({
       setSecondViceName("");
       setVision("");
       setMissionsText("");
-      setPhotoAccent("#1B7F4E");
+      setPhotoAccent("#22301F");
       setActiveCandidateId(null);
       setPhotos({});
       setActiveTab("profile");
@@ -311,36 +311,36 @@ export function CandidateFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl border-2 border-[#141E19] bg-[#FAF8F5] p-6 shadow-[6px_6px_0px_#141E19] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl border border-[#1E1B18] bg-[#FAF8F5] p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <span
-              className="rounded-full border border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+              className="rounded-full border border-[#1E1B18] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
               style={{ background: textOn(photoAccent).surface, color: textOn(photoAccent).text }}
             >
               {category} {category === "HIMA" ? `â€¢ ${studyProgramId}` : ""}
             </span>
-            <span className="text-[11px] font-bold text-[#5A665F]">
+            <span className="text-[11px] font-bold text-[#554E45]">
               {isEdit ? `ID: ${candidate?.id.slice(0, 8)}â€¦` : "Paslon Baru"}
             </span>
           </div>
-          <DialogTitle className="font-display text-xl font-extrabold tracking-tight text-[#141E19]">
+          <DialogTitle className="font-display text-xl font-extrabold tracking-tight text-[#1E1B18]">
             {isEdit ? `Kelola Paslon #${candidate?.number} â€” ${candidate?.presidentName}` : "Tambah Pasangan Calon Baru"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#4A5851]">
+          <DialogDescription className="text-xs text-[#554E45]">
             Kelola identitas, nomor urut, visi-misi, serta foto potret resmi (BLOB) untuk surat suara dan portal publik.
           </DialogDescription>
         </DialogHeader>
 
         {/* Tab Navigation */}
-        <div className="mt-2 flex border-b-2 border-[#141E19]">
+        <div className="mt-2 flex border-b-2 border-[#1E1B18]">
           <button
             type="button"
             onClick={() => setActiveTab("profile")}
             className={`flex items-center gap-2 px-4 py-2 font-display text-sm font-bold transition-colors ${
               activeTab === "profile"
-                ? "border-b-2 border-[#141E19] bg-[#EAE6DF] text-[#141E19]"
-                : "text-[#5A665F] hover:text-[#141E19]"
+                ? "border-b-2 border-[#1E1B18] bg-[#EAE3D5] text-[#1E1B18]"
+                : "text-[#554E45] hover:text-[#1E1B18]"
             }`}
           >
             Profil & Visi Misi
@@ -356,12 +356,12 @@ export function CandidateFormDialog({
             }}
             className={`flex items-center gap-2 px-4 py-2 font-display text-sm font-bold transition-colors ${
               activeTab === "photos"
-                ? "border-b-2 border-[#141E19] bg-[#EAE6DF] text-[#141E19]"
-                : "text-[#5A665F] hover:text-[#141E19]"
+                ? "border-b-2 border-[#1E1B18] bg-[#EAE3D5] text-[#1E1B18]"
+                : "text-[#554E45] hover:text-[#1E1B18]"
             }`}
           >
             <Camera className="h-4 w-4" /> Foto Anggota Paslon (BLOB)
-            {activeCandidateId && <span className="h-2 w-2 rounded-full bg-[#1B7F4E]" />}
+            {activeCandidateId && <span className="h-2 w-2 rounded-full bg-[#22301F]" />}
           </button>
         </div>
 
@@ -370,13 +370,13 @@ export function CandidateFormDialog({
           <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <Label htmlFor="category" className="text-xs font-bold text-[#141E19]">Kategori Pemilihan</Label>
+                <Label htmlFor="category" className="text-xs font-bold text-[#1E1B18]">Kategori Pemilihan</Label>
                 <select
                   id="category"
                   value={category}
                   disabled={isEdit}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border-2 border-[#141E19] bg-white px-3 py-1.5 text-xs font-bold shadow-[2px_2px_0px_#141E19] focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]"
+                  className="mt-1 w-full rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#22301F]"
                 >
                   <option value="PRESMA">PRESMA & WAPRESMA (BEM)</option>
                   <option value="DPM">DEWAN PERWAKILAN MAHASISWA (DPM)</option>
@@ -386,13 +386,13 @@ export function CandidateFormDialog({
 
               {category === "HIMA" && (
                 <div>
-                  <Label htmlFor="studyProgram" className="text-xs font-bold text-[#141E19]">Program Studi</Label>
+                  <Label htmlFor="studyProgram" className="text-xs font-bold text-[#1E1B18]">Program Studi</Label>
                   <select
                     id="studyProgram"
                     value={studyProgramId}
                     disabled={isEdit}
                     onChange={(e) => setStudyProgramId(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border-2 border-[#141E19] bg-white px-3 py-1.5 text-xs font-bold shadow-[2px_2px_0px_#141E19] focus:outline-none focus:ring-2 focus:ring-[#1B7F4E]"
+                    className="mt-1 w-full rounded-[8px] border border-[#1E1B18] bg-[#FBF7F0] px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#22301F]"
                   >
                     {(prodis || []).map((p) => (
                       <option key={p.id} value={p.id}>{p.id} — {p.name}</option>
@@ -402,7 +402,7 @@ export function CandidateFormDialog({
               )}
 
               <div>
-                <Label htmlFor="number" className="text-xs font-bold text-[#141E19]">Nomor Urut</Label>
+                <Label htmlFor="number" className="text-xs font-bold text-[#1E1B18]">Nomor Urut</Label>
                 <Input
                   id="number"
                   type="number"
@@ -411,19 +411,19 @@ export function CandidateFormDialog({
                   value={number}
                   onChange={(e) => setNumber(parseInt(e.target.value) || 1)}
                   required
-                  className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19] font-bold"
+                  className="mt-1 border border-[#1E1B18] bg-[#FBF7F0] font-bold"
                 />
               </div>
 
               <div>
-                <Label htmlFor="accent" className="text-xs font-bold text-[#141E19]">Warna Aksen Kartu</Label>
+                <Label htmlFor="accent" className="text-xs font-bold text-[#1E1B18]">Warna Aksen Kartu</Label>
                 <div className="mt-1 flex items-center gap-2">
                   <input
                     id="accent"
                     type="color"
                     value={photoAccent}
                     onChange={(e) => setPhotoAccent(e.target.value)}
-                    className="h-8 w-10 cursor-pointer rounded border-2 border-[#141E19]"
+                    className="h-8 w-10 cursor-pointer rounded border border-[#1E1B18]"
                   />
                   <span className="font-mono text-xs font-bold">{photoAccent}</span>
                 </div>
@@ -431,12 +431,12 @@ export function CandidateFormDialog({
             </div>
 
             {/* Nama Anggota */}
-            <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] p-3 space-y-3">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A665F]">
+            <div className="rounded-[10px] border border-[#1E1B18] bg-[#F1EBE0] p-3 space-y-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#554E45]">
                 Nama Pasangan Calon (Sesuai KTP / KTM)
               </p>
               <div>
-                <Label htmlFor="presidentName" className="text-xs font-bold text-[#141E19]">
+                <Label htmlFor="presidentName" className="text-xs font-bold text-[#1E1B18]">
                   {category === "DPM" ? "Nama Calon Ketua Umum DPM" : category === "PRESMA" ? "Nama Calon Presma" : "Nama Calon Ketua Hima"} *
                 </Label>
                 <Input
@@ -445,12 +445,12 @@ export function CandidateFormDialog({
                   onChange={(e) => setPresidentName(e.target.value)}
                   placeholder="Contoh: Ahmad Rizki Pratama"
                   required
-                  className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19] font-bold"
+                  className="mt-1 border border-[#1E1B18] bg-[#FBF7F0] font-bold"
                 />
               </div>
 
               <div>
-                <Label htmlFor="viceName" className="text-xs font-bold text-[#141E19]">
+                <Label htmlFor="viceName" className="text-xs font-bold text-[#1E1B18]">
                   {category === "DPM" ? "Nama Calon Ketua 1 DPM" : category === "PRESMA" ? "Nama Calon Wakil Presma" : "Nama Calon Wakil Ketua Hima"}
                 </Label>
                 <Input
@@ -458,13 +458,13 @@ export function CandidateFormDialog({
                   value={viceName}
                   onChange={(e) => setViceName(e.target.value)}
                   placeholder="Contoh: Siti Rahma Putri (Opsional jika calon tunggal)"
-                  className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19]"
+                  className="mt-1 border border-[#1E1B18] bg-[#FBF7F0]"
                 />
               </div>
 
               {category === "DPM" && (
                 <div>
-                  <Label htmlFor="secondViceName" className="text-xs font-bold text-[#141E19]">
+                  <Label htmlFor="secondViceName" className="text-xs font-bold text-[#1E1B18]">
                     Nama Calon Ketua 2 DPM (Khusus Struktur DPM)
                   </Label>
                   <Input
@@ -472,7 +472,7 @@ export function CandidateFormDialog({
                     value={secondViceName}
                     onChange={(e) => setSecondViceName(e.target.value)}
                     placeholder="Contoh: Budi Santoso"
-                    className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19]"
+                    className="mt-1 border border-[#1E1B18] bg-[#FBF7F0]"
                   />
                 </div>
               )}
@@ -480,7 +480,7 @@ export function CandidateFormDialog({
 
             {/* Visi & Misi */}
             <div>
-              <Label htmlFor="vision" className="text-xs font-bold text-[#141E19]">Visi Paslon *</Label>
+              <Label htmlFor="vision" className="text-xs font-bold text-[#1E1B18]">Visi Paslon *</Label>
               <Textarea
                 id="vision"
                 rows={2}
@@ -488,12 +488,12 @@ export function CandidateFormDialog({
                 onChange={(e) => setVision(e.target.value)}
                 placeholder="Tuliskan komitmen visi strategis paslon..."
                 required
-                className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19] text-xs"
+                className="mt-1 border border-[#1E1B18] bg-[#FBF7F0] text-xs"
               />
             </div>
 
             <div>
-              <Label htmlFor="missions" className="text-xs font-bold text-[#141E19]">
+              <Label htmlFor="missions" className="text-xs font-bold text-[#1E1B18]">
                 Misi Paslon (Satu butir per baris)
               </Label>
               <Textarea
@@ -502,7 +502,7 @@ export function CandidateFormDialog({
                 value={missionsText}
                 onChange={(e) => setMissionsText(e.target.value)}
                 placeholder="1. Meningkatkan advokasi mahasiswa&#10;2. Digitalisasi transparansi anggaran IKM&#10;3. Kolaborasi lintas prodi"
-                className="mt-1 border-2 border-[#141E19] bg-white shadow-[2px_2px_0px_#141E19] text-xs"
+                className="mt-1 border border-[#1E1B18] bg-[#FBF7F0] text-xs"
               />
             </div>
 
@@ -511,14 +511,14 @@ export function CandidateFormDialog({
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19] font-bold text-xs"
+                className="border border-[#1E1B18] font-bold text-xs"
               >
                 Batal
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="border-2 border-[#141E19] bg-[#1B7F4E] hover:bg-[#14653D] text-white shadow-[2px_2px_0px_#141E19] font-bold text-xs"
+                className="border border-[#1E1B18] bg-[#22301F] hover:bg-[#14653D] text-white font-bold text-xs"
               >
                 {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
                 {isEdit ? "Simpan Perubahan Profil" : "Daftarkan Paslon & Lanjut Foto"}
@@ -530,11 +530,11 @@ export function CandidateFormDialog({
         {/* TAB 2: UNGGAH FOTO BERBASIS BLOB */}
         {activeTab === "photos" && (
           <div className="mt-4 space-y-4">
-            <div className="rounded-[8px] border border-[#141E19]/20 bg-[#E8EEF9] p-3 text-xs text-[#2B50AA] flex items-start gap-2">
+            <div className="rounded-[8px] border border-[#1E1B18]/20 bg-[#E5EBF2] p-3 text-xs text-[#2E4A6B] flex items-start gap-2">
               <Sparkles className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">Foto Portrait Otomatis (3:4):</p>
-                <p className="text-[11px] leading-relaxed text-[#141E19]/80">
+                <p className="text-[11px] leading-relaxed text-[#1E1B18]/80">
                   Pilih foto apa saja — sistem otomatis memotong ke format portrait 3:4 dan merapikan ukurannya.
                 </p>
               </div>
@@ -561,19 +561,19 @@ export function CandidateFormDialog({
               })}
             </div>
 
-            <div className="flex justify-between items-center pt-3 border-t-2 border-[#141E19]">
+            <div className="flex justify-between items-center pt-3 border-t-2 border-[#1E1B18]">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setActiveTab("profile")}
-                className="border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19] font-bold text-xs"
+                className="border border-[#1E1B18] font-bold text-xs"
               >
                 â† Kembali ke Profil
               </Button>
               <Button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="border-2 border-[#141E19] bg-[#141E19] text-white hover:bg-[#28362E] shadow-[2px_2px_0px_#141E19] font-bold text-xs"
+                className="border border-[#1E1B18] bg-[#1E1B18] text-white hover:bg-[#28362E] font-bold text-xs"
               >
                 Selesai
               </Button>
@@ -614,29 +614,29 @@ function PhotoUploadCard({
     .toUpperCase() || "KP";
 
   return (
-    <div className="flex flex-col gap-2 rounded-[10px] border-2 border-[#141E19] bg-white p-3 shadow-[3px_3px_0px_#141E19]">
+    <div className="flex flex-col gap-2 rounded-[10px] border border-[#1E1B18] bg-[#FBF7F0] p-3">
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-[#EAE6DF] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#141E19]">
+        <span className="rounded-full bg-[#EAE3D5] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#1E1B18]">
           {title}
         </span>
         {photoUrl ? (
-          <span className="flex items-center gap-1 text-[10px] font-bold text-[#1B7F4E]">
+          <span className="flex items-center gap-1 text-[10px] font-bold text-[#22301F]">
             <Check className="h-3 w-3" /> Ada Foto
           </span>
         ) : (
-          <span className="flex items-center gap-1 text-[10px] font-bold text-[#5A665F]">
+          <span className="flex items-center gap-1 text-[10px] font-bold text-[#554E45]">
             <AlertCircle className="h-3 w-3" /> Avatar
           </span>
         )}
       </div>
 
-      <p className="truncate text-xs font-bold text-[#141E19]" title={name}>
+      <p className="truncate text-xs font-bold text-[#1E1B18]" title={name}>
         {name}
       </p>
 
       {/* Frame Foto 3:4 */}
       <div
-        className="relative mx-auto w-full max-w-[160px] overflow-hidden rounded-[8px] border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19]"
+        className="relative mx-auto w-full max-w-[160px] overflow-hidden rounded-[8px] border border-[#1E1B18]"
         style={{ aspectRatio: "3 / 4", background: textOn(accent).surface }}
       >
         {photoUrl ? (
@@ -680,7 +680,7 @@ function PhotoUploadCard({
           size="sm"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="flex-1 border border-[#141E19] bg-[#F6F4EE] hover:bg-[#EAE6DF] text-[#141E19] font-bold text-[11px] shadow-[1px_1px_0px_#141E19] h-11"
+          className="flex-1 border border-[#1E1B18] bg-[#F1EBE0] hover:bg-[#EAE3D5] text-[#1E1B18] font-bold text-[11px] h-11"
         >
           <Upload className="mr-1 h-3 w-3" />
           {photoUrl ? "Ganti Foto" : "Unggah Foto"}
@@ -695,7 +695,7 @@ function PhotoUploadCard({
             onClick={onDelete}
             title="Hapus foto resmi ini"
             aria-label={`Hapus foto ${title}`}
-            className="border border-[#C94A2F] text-[#C94A2F] hover:bg-[#FCECE8] shadow-[1px_1px_0px_#C94A2F] h-11 min-w-11 px-2"
+            className="border border-[#A8341F] text-[#A8341F] hover:bg-[#F7E7E2] h-11 min-w-11 px-2"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>

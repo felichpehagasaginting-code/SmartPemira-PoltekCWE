@@ -81,7 +81,7 @@ export async function GET(
       .join("")
       .toUpperCase() || "KP";
 
-    const accent = candidate.photoAccent || "#1B7F4E";
+    const accent = candidate.photoAccent || "#22301F";
 
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">

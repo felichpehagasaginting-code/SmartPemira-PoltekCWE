@@ -28,7 +28,7 @@ function MemberPhoto({ name, role, photo, accent }: { name: string; role: string
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div
-        className="relative w-full overflow-hidden rounded-[10px] border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19]"
+        className="relative w-full overflow-hidden rounded-[10px] border border-[#1E1B18]"
         style={{ aspectRatio: "3 / 4", background: on.surface }}
       >
         {photo ? (
@@ -39,11 +39,11 @@ function MemberPhoto({ name, role, photo, accent }: { name: string; role: string
             {name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
           </div>
         )}
-        <span className="absolute left-1.5 top-1.5 rounded-[6px] border border-[#141E19]/50 bg-white/95 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#141E19]">
+        <span className="absolute left-1.5 top-1.5 rounded-[6px] border border-[#1E1B18]/50 bg-[#FBF7F0]/95 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#1E1B18]">
           {role}
         </span>
       </div>
-      <p className="truncate text-[13px] font-bold leading-tight text-[#141E19]" title={name}>
+      <p className="truncate text-[13px] font-bold leading-tight text-[#1E1B18]" title={name}>
         {name}
       </p>
     </div>
@@ -64,15 +64,15 @@ function CandidateCard({ c, categoryLabel, accent, tint }: { c: CandidateView; c
     <article className="tactile-card tactile-card-interactive p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <span
-          className="inline-flex items-center rounded-full border-2 border-[#141E19] px-3 py-1 font-display text-xl font-extrabold"
+          className="inline-flex items-center rounded-full border border-[#1E1B18] px-3 py-1 font-display text-xl font-extrabold"
           style={{ background: textOn(accent).surface, color: textOn(accent).text }}
           aria-label={`Nomor urut ${c.number}`}
         >
           {String(c.number).padStart(2, "0")}
         </span>
         <span
-          className="rounded-full border border-[#141E19]/20 px-2.5 py-1 text-[11px] font-semibold tracking-wide"
-          style={{ background: tint, color: "#141E19" }}
+          className="rounded-full border border-[#1E1B18]/20 px-2.5 py-1 text-[11px] font-semibold tracking-wide"
+          style={{ background: tint, color: "#1E1B18" }}
         >
           {categoryLabel}
         </span>
@@ -86,15 +86,15 @@ function CandidateCard({ c, categoryLabel, accent, tint }: { c: CandidateView; c
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F] mb-1">Visi</p>
-        <p className="text-sm leading-relaxed text-[#141E19]">{c.vision}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#554E45] mb-1">Visi</p>
+        <p className="text-sm leading-relaxed text-[#1E1B18]">{c.vision}</p>
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F] mb-1.5">Misi Unggulan</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#554E45] mb-1.5">Misi Unggulan</p>
         <ul className="space-y-1.5">
           {missions.map((m, i) => (
-            <li key={i} className="flex gap-2 text-[13px] leading-snug text-[#4A5851]">
+            <li key={i} className="flex gap-2 text-[13px] leading-snug text-[#554E45]">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: accent }} />
               {m}
             </li>
@@ -120,7 +120,7 @@ export function PublicPortal() {
       </div>
     );
   }
-  if (!data) return <p className="text-sm text-[#4A5851]">Portal gagal dimuat.</p>;
+  if (!data) return <p className="text-sm text-[#554E45]">Portal gagal dimuat.</p>;
 
   const presma = data.candidates.filter((c) => c.category === "PRESMA");
   const dpm = data.candidates.filter((c) => c.category === "DPM");
@@ -136,66 +136,66 @@ export function PublicPortal() {
       <section className="tactile-card relative overflow-hidden p-8 md:p-10">
         <div
           className="absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-[0.08]"
-          style={{ background: "radial-gradient(circle, #1B7F4E 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, #22301F 0%, transparent 70%)" }}
           aria-hidden
         />
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <Badge className="border-2 border-[#141E19] bg-[#F2B705] text-[#141E19] font-semibold hover:bg-[#F2B705]">
+          <Badge className="border border-[#1E1B18] bg-[#C9922A] text-[#1E1B18] font-semibold hover:bg-[#C9922A]">
             <ScrollText className="mr-1 h-3.5 w-3.5" /> {data.legalBasis}
           </Badge>
           <Badge
-            className={`border-2 border-[#141E19] font-semibold ${
+            className={`border border-[#1E1B18] font-semibold ${
               data.emergencyFreeze
-                ? "bg-[#FDE8E5] text-[#842029]"
+                ? "bg-[#F6E4E0] text-[#7C2420]"
                 : data.votingOpen
-                  ? "bg-[#DCFCE7] text-[#0F5132]"
-                  : "bg-[#EAE6DF] text-[#4A5851]"
+                  ? "bg-[#E1ECE4] text-[#2D6A4F]"
+                  : "bg-[#EAE3D5] text-[#554E45]"
             }`}
           >
-            <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${data.votingOpen && !data.emergencyFreeze ? "live-dot bg-[#1B7F4E]" : "bg-[#5A665F]"}`} />
+            <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${data.votingOpen && !data.emergencyFreeze ? "live-dot bg-[#22301F]" : "bg-[#554E45]"}`} />
             {data.emergencyFreeze ? "EMERGENCY FREEZE" : data.votingOpen ? "PEMUNGUTAN SUARA AKTIF" : "PEMUNGUTAN DITUTUP"}
           </Badge>
         </div>
 
         <h1 className="font-display text-4xl md:text-5xl font-extrabold leading-[1.05] tracking-[-0.03em] max-w-3xl">
-          Pemilihan Umum Raya Mahasiswa <span className="text-[#1B7F4E]">Poltek CWE</span>
+          Pemilihan Umum Raya Mahasiswa <span className="text-[#22301F]">Poltek CWE</span>
         </h1>
-        <p className="mt-4 max-w-2xl text-base md:text-lg leading-relaxed text-[#4A5851]">
+        <p className="mt-4 max-w-2xl text-base md:text-lg leading-relaxed text-[#554E45]">
           Kenali calon pimpinan eksekutif dan legislatif Ikatan Keluarga Mahasiswa. Sistem e-voting
-          <strong className="text-[#141E19]"> Smart Pemira</strong> menjamin kerahasiaan suara Anda melalui
+          <strong className="text-[#1E1B18]"> Smart Pemira</strong> menjamin kerahasiaan suara Anda melalui
           arsitektur <em>Zero-Knowledge Ballot</em> — identitas dan pilihan dipisahkan mutlak.
         </p>
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#D8D3C8] bg-[#FFFFFF] p-4">
-            <div className="flex items-center gap-2 text-[#1B7F4E]">
+          <div className="rounded-xl border border-[#D7CEC0] bg-[#FFFFFF] p-4">
+            <div className="flex items-center gap-2 text-[#22301F]">
               <Users className="h-4 w-4" />
               <span className="text-xs font-semibold uppercase tracking-wide">Total DPT</span>
             </div>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{data.stats.dptTotal}</p>
           </div>
-          <div className="rounded-xl border border-[#D8D3C8] bg-[#FFFFFF] p-4">
-            <div className="flex items-center gap-2 text-[#1B7F4E]">
+          <div className="rounded-xl border border-[#D7CEC0] bg-[#FFFFFF] p-4">
+            <div className="flex items-center gap-2 text-[#22301F]">
               <Vote className="h-4 w-4" />
               <span className="text-xs font-semibold uppercase tracking-wide">Partisipasi</span>
             </div>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{turnout}%</p>
           </div>
-          <div className="rounded-xl border border-[#D8D3C8] bg-[#FFFFFF] p-4">
-            <div className="flex items-center gap-2 text-[#1B7F4E]">
+          <div className="rounded-xl border border-[#D7CEC0] bg-[#FFFFFF] p-4">
+            <div className="flex items-center gap-2 text-[#22301F]">
               <Landmark className="h-4 w-4" />
               <span className="text-xs font-semibold uppercase tracking-wide">Rantai Suara Online</span>
             </div>
             <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{data.chains.length}</p>
-            <p className="text-[11px] font-semibold text-[#4A5851]">{data.chains.map((c) => c.id).join(" • ")}</p>
+            <p className="text-[11px] font-semibold text-[#554E45]">{data.chains.map((c) => c.id).join(" • ")}</p>
           </div>
         </div>
 
         {/* CTA pemilih — portal 100% online */}
-        <div className="mt-7 flex flex-wrap items-center gap-4 rounded-[12px] border-2 border-[#141E19] bg-[#FEF5D6] p-4 shadow-[4px_4px_0px_#141E19]">
+        <div className="mt-7 flex flex-wrap items-center gap-4 rounded-[12px] border border-[#1E1B18] bg-[#F5E9D3] p-4">
           <div className="flex-1">
-            <p className="font-display text-base font-extrabold text-[#141E19]">Sudah terdaftar dan punya token?</p>
-            <p className="text-[13px] font-medium text-[#8A5200]">
+            <p className="font-display text-base font-extrabold text-[#1E1B18]">Sudah terdaftar dan punya token?</p>
+            <p className="text-[13px] font-medium text-[#6F440D]">
               Buka Portal Pemilih, scan QR dari slip token pos bantuan PPUR, dan pilih dari HP-mu sendiri. Bisa ganti suara sampai pemungutan ditutup.
             </p>
           </div>
@@ -211,7 +211,7 @@ export function PublicPortal() {
       {/* ---------- DPM (Surat Suara 1 — urutan resmi DPM → BEM → HIMA) ---------- */}
       <section>
         <div className="mb-4 flex items-center gap-3">
-          <span className="inline-block h-6 w-2 rounded-full bg-[#0F766E]" aria-hidden />
+          <span className="inline-block h-6 w-2 rounded-full bg-[#245550]" aria-hidden />
           <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">Surat Suara 1 — Pimpinan DPM</h2>
         </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -224,7 +224,7 @@ export function PublicPortal() {
       {/* ---------- BEM / PRESMA (Surat Suara 2) ---------- */}
       <section>
         <div className="mb-4 flex items-center gap-3">
-          <span className="inline-block h-6 w-2 rounded-full bg-[#1B7F4E]" aria-hidden />
+          <span className="inline-block h-6 w-2 rounded-full bg-[#22301F]" aria-hidden />
           <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">Surat Suara 2 — BEM: Presma &amp; Wapresma</h2>
         </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -256,20 +256,20 @@ export function PublicPortal() {
 
       {/* ---------- INFO SUARA KOSONG ---------- */}
       <section
-        className="rounded-[14px] border-2 border-dashed border-[#3F4743] bg-[#ECEAE4] p-6"
+        className="rounded-[14px] border-2 border-dashed border-[#4A433C] bg-[#ECE7DD] p-6"
         aria-label="Informasi opsi Suara Kosong"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#141E19] bg-[#3F4743]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#1E1B18] bg-[#4A433C]">
             <CircleSlash className="h-6 w-6 text-white" aria-hidden />
           </span>
           <div>
             <h3 className="font-display text-lg font-extrabold tracking-[-0.01em]">Hak Memilih Suara Kosong</h3>
-            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#4A5851]">
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#554E45]">
               Di setiap surat suara — DPM, BEM, maupun HIMA prodimu — selalu tersedia opsi{" "}
-              <strong className="text-[#141E19]">SUARA KOSONG</strong> di bagian paling bawah, setelah semua paslon calon.
+              <strong className="text-[#1E1B18]">SUARA KOSONG</strong> di bagian paling bawah, setelah semua paslon calon.
               Memilihnya berarti kamu tidak mendukung paslon manapun pada pemilihan tersebut, tetapi suaramu{" "}
-              <strong className="text-[#141E19]">tetap sah tercatat</strong> dalam rantai hash dan dihitung sebagai suara
+              <strong className="text-[#1E1B18]">tetap sah tercatat</strong> dalam rantai hash dan dihitung sebagai suara
               sah pada rekapitulasi resmi Sidang Pleno. Keputusan sepenuhnya milikmu — sistem menjamin pilihan ini
               terhitung tanpa membocorkan identitasmu.
             </p>
@@ -285,12 +285,12 @@ export function PublicPortal() {
 
       {/* ---------- Status hasil ---------- */}
       <section className="tactile-card p-6 flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#FEF5D6]">
-          <Lock className="h-5 w-5 text-[#8A5200]" />
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-[#1E1B18] bg-[#F5E9D3]">
+          <Lock className="h-5 w-5 text-[#6F440D]" />
         </div>
         <div>
           <h3 className="font-display text-lg font-bold">Kotak Suara Digital — Status</h3>
-          <p className="mt-1 text-sm leading-relaxed text-[#4A5851] max-w-3xl">
+          <p className="mt-1 text-sm leading-relaxed text-[#554E45] max-w-3xl">
             {data.plenoUnlocked
               ? "Sidang Pleno telah dibuka. Hasil rekapitulasi resmi dapat dilihat pada Monitor Panwaslu dan akan dipublikasikan setelah pengesahan Berita Acara."
               : "Sesuai Hukum 5 (Pleno Vault Lock), perolehan suara terkunci secara kriptografis selama pemungutan berlangsung. Hasil baru dibuka serentak pada Sidang Pleno oleh Ketua KPUM, disaksikan Panwaslu dan Saksi."}

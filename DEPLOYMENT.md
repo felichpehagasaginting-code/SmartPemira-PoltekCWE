@@ -61,6 +61,7 @@ Skrip ini akan secara otomatis:
 | `TURSO_AUTH_TOKEN` | `<TOKEN_TURSO_ANDA>` | Token autentikasi Turso |
 | `DATABASE_URL` | `libsql://<NAMA-DB>-<ORG>.turso.io?authToken=<TOKEN>` | Connection string lengkap |
 | `BLOB_READ_WRITE_TOKEN` | *(Opsional)* `vercel_blob_rw_...` | Jika diisi, foto paslon diunggah ke Vercel Blob CDN; jika kosong, otomatis memakai Turso BLOB (`CandidatePhoto`) |
+| `NEXT_PUBLIC_CHRONICLES_URL` | *(Opsional)* `https://chronicles.dpmcwe.workers.dev` | Tautan kembali ke Portal Parlemen Chronicles (default mengarah ke domain produksi Chronicles) |
 
 6. Klik tombol **Deploy**.
 7. Tunggu build selesai (~1-2 menit). Vercel akan memberikan domain publik gratis, misalnya `https://smartpemira-poltekcwe.vercel.app`.
