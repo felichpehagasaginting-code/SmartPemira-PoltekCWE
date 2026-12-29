@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   evaluateDeterministicHeuristic,
   triageIncident,
@@ -281,13 +281,20 @@ describe("Paket 7: TypeSafe AI Panwaslu Dispute Triage", () => {
   });
 
   describe("API Route Handler: POST /api/panwaslu/triage", () => {
+    // Route mewajibkan sesi Panwaslu/ITPO atau service secret internal.
+    // Test env memakai jalur internal (bukan bypass NODE_ENV=test yang dulu ada).
+    const INTERNAL = "test-internal-triage-secret";
+    beforeEach(() => {
+      process.env.INTERNAL_API_SECRET = INTERNAL;
+    });
+
     it("harus merespons 400 jika body bukan format JSON valid", async () => {
       const { POST } = await import("@/app/api/panwaslu/triage/route");
       const { NextRequest } = await import("next/server");
 
       const req = new NextRequest("http://localhost:3000/api/panwaslu/triage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-internal-triage": INTERNAL },
         body: "invalid-non-json-body",
       });
 
@@ -295,7 +302,7 @@ describe("Paket 7: TypeSafe AI Panwaslu Dispute Triage", () => {
       expect(res.status).toBe(400);
       const json = await res.json();
       expect(json.ok).toBe(false);
-      expect(json.error).toContain("JSON");
+      expect(json.message).toContain("JSON");
     });
 
     it("harus merespons 400 jika deskripsi kosong", async () => {
@@ -304,7 +311,7 @@ describe("Paket 7: TypeSafe AI Panwaslu Dispute Triage", () => {
 
       const req = new NextRequest("http://localhost:3000/api/panwaslu/triage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-internal-triage": INTERNAL },
         body: JSON.stringify({ description: "   " }),
       });
 
@@ -321,7 +328,7 @@ describe("Paket 7: TypeSafe AI Panwaslu Dispute Triage", () => {
 
       const req = new NextRequest("http://localhost:3000/api/panwaslu/triage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-internal-triage": INTERNAL },
         body: JSON.stringify({
           title: "Server Down di TPS 02",
           description: "Database corrupt dan server crash saat penghitungan suara.",
@@ -337,6 +344,20 @@ describe("Paket 7: TypeSafe AI Panwaslu Dispute Triage", () => {
       expect(json.triage.classification.value).toBe("MALFUNGSI_SISTEM");
       expect(json.triage.severity.score).toBeGreaterThanOrEqual(4.0);
       expect(json.triage.freezeRecommendation).toBeDefined();
+    });
+
+    it("menolak permintaan tanpa sesi / tanpa service secret", async () => {
+      const { POST } = await import("@/app/api/panwaslu/triage/route");
+      const { NextRequest } = await import("next/server");
+
+      const req = new NextRequest("http://localhost:3000/api/panwaslu/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: "Laporan tanpa sesi" }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(401);
     });
   });
 });

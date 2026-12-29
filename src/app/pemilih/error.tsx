@@ -35,7 +35,7 @@ export default function PemilihError({ reset }: { error: Error & { digest?: stri
           Kembali ke Gerbang Bilik
         </a>
       </div>
-      <p className="mt-6 max-w-md text-xs leading-relaxed text-[#7A8881]">
+      <p className="mt-6 max-w-md text-xs leading-relaxed text-[#5A665F]">
         Gangguan berulang? Datangi <strong className="text-[#4A5851]">pos bantuan PPUR</strong> — petugas dapat memeriksa
         tokenmu dan mengembalikan hak pilih dengan aman.
       </p>

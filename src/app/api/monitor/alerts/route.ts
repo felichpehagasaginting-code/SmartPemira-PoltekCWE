@@ -9,6 +9,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
 import { evaluateAlerts } from "@/lib/server/alerts";
+import { readJson } from "@/lib/server/validate";
+import { alertAckSchema } from "@/lib/schemas";
 
 export async function GET() {
   const gate = await requireRole(["PANWASLU", "KPUM", "ITPO"]);
@@ -20,10 +22,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["PANWASLU", "KPUM", "ITPO"]);
   if ("error" in gate) return gate.error;
+  const parsed = await readJson(req, alertAckSchema);
+  if (!parsed.ok) return parsed.response;
   try {
-    const body = (await req.json()) as { alertId?: string };
-    const alertId = (body.alertId ?? "").trim();
-    if (!alertId) return NextResponse.json({ ok: false, message: "alertId wajib." }, { status: 400 });
+    const { alertId } = parsed.data;
     const evaluation = await evaluateAlerts();
     const alert = evaluation.alerts.find((a) => a.id === alertId);
     if (!alert) return NextResponse.json({ ok: false, message: "Peringatan tidak ada / sudah reda." }, { status: 404 });

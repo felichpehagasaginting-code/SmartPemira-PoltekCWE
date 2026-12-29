@@ -3,13 +3,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { adminSettingsSchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["KPUM", "ITPO"]);
   if ("error" in gate) return gate.error;
+  const parsed = await readJson(req, adminSettingsSchema);
+  if (!parsed.ok) return parsed.response;
   try {
-    const body = await req.json();
-    const { action } = body as { action?: string };
+    const { action } = parsed.data;
 
     const setting = await db.electionSetting.findUnique({ where: { id: "main" } });
     if (!setting) {

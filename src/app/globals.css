@@ -60,10 +60,10 @@
   --sp-subtle: #EAE6DF;            /* Soft Parchment */
   --sp-ink: #141E19;               /* Deep Espresso Ink */
   --sp-ink-2: #4A5851;             /* Muted Forest Slate */
-  --sp-ink-3: #7A8881;             /* Dry Sage Grey */
+  --sp-ink-3: #5A665F;             /* Dry Sage Grey */
   --sp-green: #1B7F4E;             /* Tropic Palm Green */
   --sp-green-deep: #13613B;        /* Deep Canopy Green */
-  --sp-terra: #E05A47;             /* Sunbaked Terracotta */
+  --sp-terra: #C94A2F;             /* Sunbaked Terracotta */
   --sp-marigold: #F2B705;          /* Warm Marigold */
   --sp-border: #D8D3C8;            /* Warm Stone Border */
 
@@ -96,14 +96,14 @@
   --muted-foreground: #4A5851;
   --accent: #E6F4EC;
   --accent-foreground: #13613B;
-  --destructive: #E05A47;
+  --destructive: #C94A2F;
   --border: #D8D3C8;
   --input: #D8D3C8;
   --ring: #1B7F4E;
   --chart-1: #1B7F4E;
   --chart-2: #F2B705;
   --chart-3: #0F766E;
-  --chart-4: #E05A47;
+  --chart-4: #C94A2F;
   --chart-5: #2B50AA;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #141E19;

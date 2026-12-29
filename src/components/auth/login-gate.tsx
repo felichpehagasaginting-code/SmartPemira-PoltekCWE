@@ -117,7 +117,7 @@ export function LoginGate({
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+          <p role="alert" className="mt-3 rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
             {error}
           </p>
         )}
@@ -131,7 +131,7 @@ export function LoginGate({
           {busy ? "MEMVERIFIKASI..." : "MASUK SEBAGAI PETUGAS"}
         </button>
 
-        <p className={`mt-3 text-center text-[11px] leading-relaxed ${dark ? "text-[#64786F]" : "text-[#7A8881]"}`}>
+        <p className={`mt-3 text-center text-[11px] leading-relaxed ${dark ? "text-[#64786F]" : "text-[#5A665F]"}`}>
           Sesi operator berlaku 8 jam • cookie httpOnly bertanda tangan HMAC-SHA256 • password di-hash scrypt.
         </p>
       </form>

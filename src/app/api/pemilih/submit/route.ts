@@ -3,11 +3,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { submitBallots } from "@/lib/db/ballot-service";
 import { clientIp, checkCampusNatLimit } from "@/lib/server/rate-limit";
+import { readJson } from "@/lib/server/validate";
+import { pemilihSubmitSchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const token = String(body?.token ?? "").trim().toUpperCase();
+    const parsed = await readJson(req, pemilihSubmitSchema);
+    if (!parsed.ok) return parsed.response;
+    const { token, selections } = parsed.data;
 
     // Anti-abuse sadar-NAT kampus:
     // Toleran hingga 300 pengiriman/menit per IP publik kampus, namun maksimal 6 pengiriman/menit per token.
@@ -26,25 +29,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { presmaCandidateId, dpmCandidateId, himaCandidateId } = body?.selections ?? {};
-
-    // Setiap kategori wajib punya pilihan EKSPLISIT: id paslon ATAU null (SUARA KOSONG).
-    if (
-      !token ||
-      typeof presmaCandidateId === "undefined" ||
-      typeof dpmCandidateId === "undefined" ||
-      typeof himaCandidateId === "undefined"
-    ) {
-      return NextResponse.json(
-        { ok: false, message: "Payload tidak lengkap: pilih satu paslon ATAU Suara Kosong untuk setiap organisasi (DPM, BEM, HIMA)." },
-        { status: 400 }
-      );
-    }
-
     const result = await submitBallots(token, {
-      presmaCandidateId: presmaCandidateId ? String(presmaCandidateId) : null,
-      dpmCandidateId: dpmCandidateId ? String(dpmCandidateId) : null,
-      himaCandidateId: himaCandidateId ? String(himaCandidateId) : null,
+      presmaCandidateId: selections.presmaCandidateId,
+      dpmCandidateId: selections.dpmCandidateId,
+      himaCandidateId: selections.himaCandidateId,
     });
 
     if (!result.ok) {

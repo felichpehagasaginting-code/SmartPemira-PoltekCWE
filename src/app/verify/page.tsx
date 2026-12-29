@@ -73,7 +73,7 @@ function VerifyContent() {
           </div>
           <div className="flex-1">
             <p className="font-display text-lg font-extrabold leading-none tracking-[-0.02em] text-[#141E19]">SMART PEMIRA — Verifikasi Publik</p>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A8881]">Keaslian Berita Acara Model C-KWE</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5A665F]">Keaslian Berita Acara Model C-KWE</p>
           </div>
           <div className="flex items-center gap-2">
             <Link
@@ -111,7 +111,7 @@ function VerifyContent() {
         ) : result ? (
           <div
             className={`tactile-card border-2 p-8 ${
-              result.valid ? "border-[#1B7F4E] bg-[#F0FAF4]" : result.locked ? "border-[#D8D3C8]" : "border-[#E05A47] bg-[#FDF3F2]"
+              result.valid ? "border-[#1B7F4E] bg-[#F0FAF4]" : result.locked ? "border-[#D8D3C8]" : "border-[#C94A2F] bg-[#FDF3F2]"
             }`}
           >
             <div className="flex items-start gap-4">
@@ -120,12 +120,12 @@ function VerifyContent() {
                   <CheckCircle2 className="h-8 w-8 text-[#1B7F4E]" />
                 </div>
               ) : result.locked ? (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#7A8881] bg-[#EAE6DF]">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#5A665F] bg-[#EAE6DF]">
                   <Lock className="h-8 w-8 text-[#4A5851]" />
                 </div>
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#E05A47] bg-[#FDE8E5]">
-                  <XCircle className="h-8 w-8 text-[#E05A47]" />
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[#C94A2F] bg-[#FDE8E5]">
+                  <XCircle className="h-8 w-8 text-[#C94A2F]" />
                 </div>
               )}
               <div className="flex-1">
@@ -146,13 +146,13 @@ function VerifyContent() {
                       ["Re-vote (Estonia)", `${result.summary.revoteStats.tokensRevoted} token mengganti suara • ${result.summary.revoteStats.supersededBallots} blok usang tak dihitung`],
                     ].map(([k, v]) => (
                       <div key={k} className="rounded-[8px] border border-[#D8D3C8] bg-white px-4 py-2.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A8881]">{k}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A665F]">{k}</p>
                         <p className="font-mono-tabular text-[13px] font-extrabold text-[#141E19]">{v}</p>
                       </div>
                     ))}
                     {result.summary.chains.map((c) => (
                       <div key={c.id} className="rounded-[8px] border border-[#D8D3C8] bg-white px-4 py-2.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A8881]">Rantai {c.id} — head SHA-256</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A665F]">Rantai {c.id} — head SHA-256</p>
                         <p className="break-all font-mono text-[10.5px] text-[#141E19]">{c.headHash}</p>
                       </div>
                     ))}
@@ -178,7 +178,7 @@ function VerifyContent() {
                       </span>
                     </div>
                     {result.multisig.signers.length === 0 ? (
-                      <p className="mt-2 text-xs text-[#7A8881]">
+                      <p className="mt-2 text-xs text-[#5A665F]">
                         Belum ada tanda tangan kolektif tambahan (menggunakan tanda tangan sistem Ed25519).
                       </p>
                     ) : (
@@ -216,7 +216,7 @@ function VerifyContent() {
 
       <footer className="mt-auto border-t border-[#D8D3C8] bg-[#F6F4EE]">
         <div className="mx-auto max-w-3xl px-4 py-4">
-          <p className="text-[11.5px] leading-relaxed text-[#7A8881]">
+          <p className="text-[11.5px] leading-relaxed text-[#5A665F]">
             Verifikasi bekerja dengan menghitung ulang tanda tangan SHA-256 dari kondisi kotak suara digital saat ini dan membandingkannya
             dengan tanda tangan pada dokumen. Tanda tangan identik = dokumen sah & hasil belum berubah.
           </p>

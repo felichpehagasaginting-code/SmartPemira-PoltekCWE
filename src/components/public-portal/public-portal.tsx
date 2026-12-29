@@ -11,6 +11,7 @@ import { usePolling } from "@/hooks/use-polling";
 import { BALLOT_CATEGORY_COLORS } from "@/lib/constants/election";
 import { getProdiMeta } from "@/lib/constants/study-programs";
 import type { CandidateView, PortalResponse } from "@/lib/types";
+import { textOn } from "@/lib/utils/contrast";
 import { BeritaAcaraVerifier, ReceiptChecker } from "@/components/public-portal/public-verify-tools";
 import { CheckCircle2, CircleSlash, Landmark, Lock, ScrollText, Users, Vote } from "lucide-react";
 
@@ -23,17 +24,18 @@ function memberRoles(category: string): { leader: string; vice: string; second?:
 
 /** Foto anggota kandidat: potret 3:4 + lencana peran + nama */
 function MemberPhoto({ name, role, photo, accent }: { name: string; role: string; photo?: string | null; accent: string }) {
+  const on = textOn(accent);
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div
         className="relative w-full overflow-hidden rounded-[10px] border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19]"
-        style={{ aspectRatio: "3 / 4", background: accent }}
+        style={{ aspectRatio: "3 / 4", background: on.surface }}
       >
         {photo ? (
            
           <img src={photo} alt={`Foto ${name} — ${role}`} className="h-full w-full object-cover object-top" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-white" aria-hidden>
+          <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold" style={{ color: on.text }} aria-hidden>
             {name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
           </div>
         )}
@@ -62,8 +64,8 @@ function CandidateCard({ c, categoryLabel, accent, tint }: { c: CandidateView; c
     <article className="tactile-card tactile-card-interactive p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <span
-          className="inline-flex items-center rounded-full border-2 border-[#141E19] px-3 py-1 font-display text-xl font-extrabold text-white"
-          style={{ background: accent }}
+          className="inline-flex items-center rounded-full border-2 border-[#141E19] px-3 py-1 font-display text-xl font-extrabold"
+          style={{ background: textOn(accent).surface, color: textOn(accent).text }}
           aria-label={`Nomor urut ${c.number}`}
         >
           {String(c.number).padStart(2, "0")}
@@ -84,12 +86,12 @@ function CandidateCard({ c, categoryLabel, accent, tint }: { c: CandidateView; c
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A8881] mb-1">Visi</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F] mb-1">Visi</p>
         <p className="text-sm leading-relaxed text-[#141E19]">{c.vision}</p>
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A8881] mb-1.5">Misi Unggulan</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F] mb-1.5">Misi Unggulan</p>
         <ul className="space-y-1.5">
           {missions.map((m, i) => (
             <li key={i} className="flex gap-2 text-[13px] leading-snug text-[#4A5851]">
@@ -150,7 +152,7 @@ export function PublicPortal() {
                   : "bg-[#EAE6DF] text-[#4A5851]"
             }`}
           >
-            <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${data.votingOpen && !data.emergencyFreeze ? "live-dot bg-[#1B7F4E]" : "bg-[#7A8881]"}`} />
+            <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${data.votingOpen && !data.emergencyFreeze ? "live-dot bg-[#1B7F4E]" : "bg-[#5A665F]"}`} />
             {data.emergencyFreeze ? "EMERGENCY FREEZE" : data.votingOpen ? "PEMUNGUTAN SUARA AKTIF" : "PEMUNGUTAN DITUTUP"}
           </Badge>
         </div>

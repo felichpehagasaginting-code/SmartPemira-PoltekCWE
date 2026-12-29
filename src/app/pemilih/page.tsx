@@ -67,7 +67,7 @@ function OfflineResilienceShell() {
         >
           <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#842029] bg-white text-[#E05A47]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#842029] bg-white text-[#C94A2F]">
                 <WifiOff className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
@@ -152,7 +152,7 @@ function OfflineResilienceShell() {
                   <h2 id="modal-offline-title" className="font-display text-base font-black text-[#141E19]">
                     Garansi Ketahanan Offline Bilik
                   </h2>
-                  <p className="text-[11px] font-bold text-[#7A8881]">Smart Pemira Poltek CWE</p>
+                  <p className="text-[11px] font-bold text-[#5A665F]">Smart Pemira Poltek CWE</p>
                 </div>
               </div>
               <button

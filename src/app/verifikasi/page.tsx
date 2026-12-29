@@ -268,7 +268,7 @@ function PortalContent() {
               className={`flex items-center gap-2 rounded-t-[10px] border-2 border-b-0 px-5 py-3 text-sm font-black transition-all focus-visible:ring-2 focus-visible:ring-[#1B7F4E] ${
                 activeTab === "receipt"
                   ? "border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[2px_-2px_0px_#141E19]"
-                  : "border-transparent bg-transparent text-[#7A8881] hover:text-[#141E19]"
+                  : "border-transparent bg-transparent text-[#5A665F] hover:text-[#141E19]"
               }`}
             >
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
@@ -286,7 +286,7 @@ function PortalContent() {
               className={`flex items-center gap-2 rounded-t-[10px] border-2 border-b-0 px-5 py-3 text-sm font-black transition-all focus-visible:ring-2 focus-visible:ring-[#1B7F4E] ${
                 activeTab === "pleno"
                   ? "border-[#141E19] bg-[#F6F4EE] text-[#141E19] shadow-[2px_-2px_0px_#141E19]"
-                  : "border-transparent bg-transparent text-[#7A8881] hover:text-[#141E19]"
+                  : "border-transparent bg-transparent text-[#5A665F] hover:text-[#141E19]"
               }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -462,21 +462,21 @@ function PortalContent() {
                 {receiptResult.found && (
                   <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">TPS Virtual / Prodi</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">TPS Virtual / Prodi</p>
                       <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
                         {receiptResult.tpsName ?? "-"}
                       </p>
                     </div>
 
                     <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Urutan Blok Hash</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Urutan Blok Hash</p>
                       <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
                         Blok #{receiptResult.blockSeq ?? "-"}
                       </p>
                     </div>
 
                     <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Versi Coblosan</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Versi Coblosan</p>
                       <p className="mt-0.5 font-mono text-sm font-black text-[#141E19]">
                         Versi {receiptResult.voteVersion ?? 1}{" "}
                         {receiptResult.voteVersion && receiptResult.voteVersion > 1 ? "(Re-vote)" : "(Pertama)"}
@@ -484,7 +484,7 @@ function PortalContent() {
                     </div>
 
                     <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Waktu Tercatat (Jittered)</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Waktu Tercatat (Jittered)</p>
                       <p className="mt-0.5 font-mono text-xs font-bold text-[#141E19]">
                         {receiptResult.recordedAt
                           ? new Date(receiptResult.recordedAt).toLocaleString("id-ID", {
@@ -581,7 +581,7 @@ function PortalContent() {
                     : baResult.valid
                     ? "border-[#1B7F4E] bg-[#F0FAF4]"
                     : baResult.locked
-                    ? "border-[#7A8881] bg-[#F5F2EA]"
+                    ? "border-[#5A665F] bg-[#F5F2EA]"
                     : "border-[#DC2626] bg-[#FEF2F2]"
                 }`}
               >
@@ -594,7 +594,7 @@ function PortalContent() {
                         : baResult.valid
                         ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
                         : baResult.locked
-                        ? "border-[#7A8881] bg-[#E5E0D4] text-[#4A5851]"
+                        ? "border-[#5A665F] bg-[#E5E0D4] text-[#4A5851]"
                         : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
                     }`}
                   >
@@ -617,7 +617,7 @@ function PortalContent() {
                             : baResult.valid
                             ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]"
                             : baResult.locked
-                            ? "border-[#7A8881] bg-[#EAE6DF] text-[#4A5851]"
+                            ? "border-[#5A665F] bg-[#EAE6DF] text-[#4A5851]"
                             : "border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]"
                         }`}
                       >
@@ -715,7 +715,7 @@ function PortalContent() {
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">
+                              <span className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">
                                 {meta.org}
                               </span>
                               {hasSigned ? (
@@ -729,7 +729,7 @@ function PortalContent() {
                                   </span>
                                 )
                               ) : (
-                                <span className="rounded-full bg-[#EAE6DF] px-2 py-0.5 text-[9.5px] font-bold text-[#7A8881]">
+                                <span className="rounded-full bg-[#EAE6DF] px-2 py-0.5 text-[9.5px] font-bold text-[#5A665F]">
                                   BELUM
                                 </span>
                               )}
@@ -743,12 +743,12 @@ function PortalContent() {
                               <div className="mt-2 space-y-1 text-[11px] text-[#4A5851]">
                                 <p className="font-semibold text-[#141E19]">
                                   {signedEntry.signerName}{" "}
-                                  <span className="font-mono text-[10px] text-[#7A8881]">({signedEntry.signerNim})</span>
+                                  <span className="font-mono text-[10px] text-[#5A665F]">({signedEntry.signerNim})</span>
                                 </p>
                                 <p className="font-mono text-[10px] text-[#556960]">
                                   Key ID: <span className="font-bold">{signedEntry.publicKeyFingerprint}</span>
                                 </p>
-                                <p className="text-[10px] text-[#7A8881]">
+                                <p className="text-[10px] text-[#5A665F]">
                                   {new Date(signedEntry.signedAt).toLocaleString("id-ID", {
                                     day: "2-digit",
                                     month: "short",
@@ -779,14 +779,14 @@ function PortalContent() {
                   <>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Total Pemilih (DPT)</p>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Total Pemilih (DPT)</p>
                         <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
                           {baResult.summary.totals.dptTotal.toLocaleString("id-ID")}
                         </p>
                       </div>
 
                       <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Suara Digunakan</p>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Suara Digunakan</p>
                         <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
                           {baResult.summary.totals.voted.toLocaleString("id-ID")}{" "}
                           <span className="text-xs font-bold text-[#1B7F4E]">
@@ -800,14 +800,14 @@ function PortalContent() {
                       </div>
 
                       <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Balok Tersegel</p>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Balok Tersegel</p>
                         <p className="mt-0.5 font-mono text-base font-black text-[#141E19]">
                           {baResult.summary.totals.ballots.toLocaleString("id-ID")} Blok
                         </p>
                       </div>
 
                       <div className="rounded-[10px] border border-[#141E19]/20 bg-white p-3.5 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[#7A8881]">Integritas Rantai</p>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#5A665F]">Integritas Rantai</p>
                         <p className="mt-0.5 font-mono text-base font-black text-[#0F5132]">
                           {baResult.summary.chainValid ? "100% UTUH" : "RUSAK"}
                         </p>
@@ -840,7 +840,7 @@ function PortalContent() {
                               </span>
                               <div>
                                 <p className="font-bold text-[#141E19]">{chain.name}</p>
-                                <p className="text-[11px] text-[#7A8881]">{chain.checked} blok terverifikasi</p>
+                                <p className="text-[11px] text-[#5A665F]">{chain.checked} blok terverifikasi</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">

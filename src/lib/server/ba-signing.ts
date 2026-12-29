@@ -9,6 +9,8 @@
 // sedikit pun membatalkan tanda tangan.
 // Kunci disimpan di <root>/keys/ba-signing-key.json (dibuat otomatis saat
 // pertama dipakai); rotasi via `bun scripts/ba-keygen.ts`.
+// Produksi: kunci ephemeral DITOLAK (fail-closed) — setel PEMIRA_BA_PRIVATE_KEY_PEM
+// agar tanda tangan BA tetap bisa diverifikasi setelah restart/redeploy.
 // ============================================================
 import { createHash, generateKeyPairSync, createPrivateKey, createPublicKey, sign, verify } from "crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
@@ -55,14 +57,17 @@ function loadOrCreateKeyPair(): BaKeyPair {
 
   // 2. Mode Lokal / LAN Offline: baca dari file keys/ba-signing-key.json
   if (existsSync(KEY_FILE)) {
+    let parsed: BaKeyPair | null = null;
     try {
-      const parsed = JSON.parse(readFileSync(KEY_FILE, "utf8")) as BaKeyPair;
-      if (parsed.privatePem && parsed.publicPem) {
-        return { ...parsed, source: "file" };
-      }
+      const candidate = JSON.parse(readFileSync(KEY_FILE, "utf8")) as BaKeyPair;
+      if (candidate?.privatePem && candidate?.publicPem) parsed = candidate;
     } catch {
-      // file korup → buat ulang di bawah
+      parsed = null;
     }
+    if (parsed) return { ...parsed, source: "file" };
+    // Kunci korup di produksi TIDAK boleh diganti diam-diam: rotasi kunci
+    // membatalkan verifikasi seluruh BA yang sudah ditandatangani.
+    if (process.env.NODE_ENV === "production") throw new Error("BA_SIGNING_KEY_CORRUPT");
   }
 
   // 3. Buat pasangan kunci baru; tangani EROFS di filesystem read-only serverless
@@ -79,12 +84,13 @@ function loadOrCreateKeyPair(): BaKeyPair {
     mkdirSync(KEYS_DIR, { recursive: true });
     writeFileSync(KEY_FILE, JSON.stringify(pair, null, 2), { mode: 0o600 });
   } catch {
-    pair.source = "ephemeral";
     if (process.env.NODE_ENV === "production") {
-      console.warn(
-        "[ba-signing] Filesystem read-only tanpa PEMIRA_BA_PRIVATE_KEY_PEM — menggunakan kunci ephemeral. Setel PEMIRA_BA_PRIVATE_KEY_PEM di env produksi!"
-      );
+      // Fail-closed: kunci ephemeral tidak bisa memverifikasi BA setelah restart
+      // atau di instance lain. Produksi wajib menyetel PEMIRA_BA_PRIVATE_KEY_PEM.
+      throw new Error("BA_SIGNING_KEY_UNAVAILABLE");
     }
+    pair.source = "ephemeral";
+    console.warn("[ba-signing] Filesystem read-only — memakai kunci ephemeral (mode non-produksi).");
   }
   return pair;
 }

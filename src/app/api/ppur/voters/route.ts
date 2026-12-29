@@ -15,7 +15,10 @@ export async function GET(req: NextRequest) {
     const filter = searchParams.get("filter") ?? "ALL";
 
     const qNorm = q.replace(/\s+/g, " ");
-    const where: Record<string, unknown> = {};
+    // FR-04.1: operator PPUR yang terikat TPS hanya melihat DPT TPS-nya.
+    const scopeTpsId = gate.session.tpsId ?? null;
+    const baseWhere: Record<string, unknown> = scopeTpsId ? { tpsId: scopeTpsId } : {};
+    const where: Record<string, unknown> = { ...baseWhere };
     if (filter !== "ALL") where.status = filter;
     if (qNorm) {
       where.OR = [
@@ -32,10 +35,10 @@ export async function GET(req: NextRequest) {
     });
 
     const counts = {
-      all: await db.voter.count(),
-      belum: await db.voter.count({ where: { status: "BELUM_MEMILIH" } }),
-      antrean: await db.voter.count({ where: { status: "DALAM_ANTREAN" } }),
-      sudah: await db.voter.count({ where: { status: "SUDAH_MEMILIH" } }),
+      all: await db.voter.count({ where: baseWhere }),
+      belum: await db.voter.count({ where: { ...baseWhere, status: "BELUM_MEMILIH" } }),
+      antrean: await db.voter.count({ where: { ...baseWhere, status: "DALAM_ANTREAN" } }),
+      sudah: await db.voter.count({ where: { ...baseWhere, status: "SUDAH_MEMILIH" } }),
     };
 
     return NextResponse.json({

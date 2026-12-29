@@ -35,7 +35,7 @@ export default function OfflinePage() {
       >
         Coba Muat Ulang Bilik Suara
       </a>
-      <p className="mt-4 text-xs font-semibold text-[#7A8881]">Smart Pemira — Poltek CWE • Pemungutan Suara Online</p>
+      <p className="mt-4 text-xs font-semibold text-[#5A665F]">Smart Pemira — Poltek CWE • Pemungutan Suara Online</p>
     </main>
   );
 }

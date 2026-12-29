@@ -28,6 +28,7 @@ interface MultisigSignerStatus {
 interface MultisigResponse {
   ok: boolean;
   locked?: boolean;
+  canonical?: string;
   quorumMet?: boolean;
   roles?: Record<string, MultisigRoleMeta>;
   allRoles?: string[];
@@ -44,10 +45,37 @@ function allowedSignerRolesForOperator(operatorRole?: string | null): string[] {
   if (operatorRole === "KPUM") return ["KPUM_CHAIR"];
   if (operatorRole === "PANWASLU") return ["PANWASLU_CHAIR"];
   if (operatorRole === "SAKSI") return ["WITNESS_PASLON_01", "WITNESS_PASLON_02", "DPM_REPRESENTATIVE"];
-  if (operatorRole === "ITPO") {
-    return ["KPUM_CHAIR", "PANWASLU_CHAIR", "WITNESS_PASLON_01", "WITNESS_PASLON_02", "DPM_REPRESENTATIVE"];
-  }
+  // ITPO admin teknis — bukan aktor elektoral, tidak menandatangani BA.
   return [];
+}
+
+function toBase64(bytes: ArrayBuffer): string {
+  let binary = "";
+  for (const b of new Uint8Array(bytes)) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
+
+/**
+ * Produksi: keypair Ed25519 dibuat DI PERANGKAT penandatangan, private key
+ * tidak pernah dikirim ke server (hanya public key + tanda tangan).
+ */
+async function signInBrowser(canonical: string): Promise<{ publicKeyPem: string; signatureB64: string }> {
+  const keyPair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, [
+    "sign",
+    "verify",
+  ])) as CryptoKeyPair;
+  const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
+  const signature = await crypto.subtle.sign(
+    "Ed25519",
+    keyPair.privateKey,
+    new TextEncoder().encode(canonical)
+  );
+  const body = toBase64(spki);
+  const lines = body.match(/.{1,64}/g)?.join("\n") ?? body;
+  return {
+    publicKeyPem: `-----BEGIN PUBLIC KEY-----\n${lines}\n-----END PUBLIC KEY-----\n`,
+    signatureB64: toBase64(signature),
+  };
 }
 
 export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }) {
@@ -75,10 +103,18 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
   const signAsRole = async (role: string) => {
     setSigningRole(role);
     try {
+      let payload: Record<string, unknown> = { role, autoSignWithNewKey: true };
+      if (process.env.NODE_ENV === "production") {
+        if (!data?.canonical) {
+          toast.error("Kanonikal Berita Acara belum tersedia — muat ulang status pleno.");
+          return;
+        }
+        payload = { role, ...(await signInBrowser(data.canonical)) };
+      }
       const res = await fetch("/api/operator/pleno/multisig", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, autoSignWithNewKey: true }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -153,14 +189,14 @@ export function MultisigPanel({ operatorRole }: { operatorRole?: string | null }
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#7A8881]">{meta.description}</p>
+                <p className="mt-0.5 text-[11px] text-[#5A665F]">{meta.description}</p>
                 {signed ? (
                   <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#0F5132]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     Ditandatangani oleh {signed.signerName} ({new Date(signed.signedAt).toLocaleTimeString("id-ID")})
                   </p>
                 ) : (
-                  <p className="mt-2 text-[11.5px] font-semibold text-[#7A8881]">Belum ditandatangani</p>
+                  <p className="mt-2 text-[11.5px] font-semibold text-[#5A665F]">Belum ditandatangani</p>
                 )}
               </div>
 

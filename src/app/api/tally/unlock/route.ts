@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTallyReport } from "@/lib/db/tally-service";
 import { buildBaCanonical, collectBaTotals } from "@/lib/server/ba-canonical";
-import { signBaCanonical } from "@/lib/server/ba-signing";
+import { signBaCanonical, getBaKeyPair } from "@/lib/server/ba-signing";
 import { requireRole } from "@/lib/server/auth";
 
 export async function POST() {
@@ -20,6 +20,21 @@ export async function POST() {
       return NextResponse.json(
         { ok: false, message: "EMERGENCY FREEZE aktif — penutupan & pembukaan kotak suara ditunda." },
         { status: 423 }
+      );
+    }
+
+    // Fail-closed: pastikan kunci BA tersedia SEBELUM state eleksi diubah,
+    // supaya Pleno tidak pernah terbuka dengan BA yang tak bisa ditandatangani.
+    try {
+      getBaKeyPair();
+    } catch {
+      return NextResponse.json(
+        {
+          ok: false,
+          message:
+            "Kunci tanda tangan Berita Acara tidak tersedia di server. Setel PEMIRA_BA_PRIVATE_KEY_PEM (atau pastikan folder keys/ dapat ditulis) lalu ulangi Pleno Unlocking.",
+        },
+        { status: 503 }
       );
     }
 

@@ -8,32 +8,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { revokeTokenSchema } from "@/lib/schemas";
 import { revokeTokenByCode, resetVoterRights } from "@/lib/db/ballot-service";
 
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["PPUR", "ITPO"]);
   if ("error" in gate) return gate.error;
+  const parsed = await readJson(req, revokeTokenSchema);
+  if (!parsed.ok) return parsed.response;
 
   try {
-    const body = await req.json();
-    const token = String(body?.token ?? "").trim().toUpperCase();
-    const voterId = body?.voterId ? String(body.voterId) : null;
-    const note = String(body?.note ?? "").slice(0, 200);
-    const resetRights = Boolean(body?.resetRights);
+    const { token, voterId, note, resetRights } = parsed.data;
+    const scopeTpsId = gate.session.tpsId ?? null;
 
-    if (token.length !== 6) {
-      return NextResponse.json({ ok: false, message: "Kode token lama harus 6 karakter." }, { status: 400 });
-    }
-
-    const revoke = await revokeTokenByCode(token, note);
+    const revoke = await revokeTokenByCode(token, note, scopeTpsId);
     if (!revoke.ok) {
-      const status = revoke.code === "INVALID_TOKEN" ? 401 : 409;
+      const status = revoke.code === "FORBIDDEN" ? 403 : revoke.code === "INVALID_TOKEN" ? 401 : 409;
       return NextResponse.json(revoke, { status });
     }
 
     let reset: { ok: boolean; message: string } | null = null;
     if (resetRights && voterId) {
-      reset = await resetVoterRights(voterId);
+      reset = await resetVoterRights(voterId, scopeTpsId);
     }
 
     return NextResponse.json({

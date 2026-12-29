@@ -20,7 +20,7 @@ const MUTED = "#4A5851";
 function StatCard({ icon: Icon, label, value, sub }: { icon: typeof Users; label: string; value: string; sub?: string }) {
   return (
     <div className="bento-card flex flex-col gap-1 p-4" role="group" aria-label={label}>
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#7A8881]">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#5A665F]">
         <Icon className="h-4 w-4" aria-hidden />
         {label}
       </div>
@@ -40,7 +40,7 @@ function pctBar(pct: number): string {
 function ProdiRow({ p, rank }: { p: TurnoutProdiRow; rank: number }) {
   return (
     <div className="flex items-center gap-3 py-2" aria-label={`${p.name}: ${p.pct}%`}>
-      <span className="w-6 text-center text-[12px] font-bold text-[#7A8881]">{rank}</span>
+      <span className="w-6 text-center text-[12px] font-bold text-[#5A665F]">{rank}</span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <span className="truncate text-[13px] font-bold text-[#141E19]">{p.name}</span>
@@ -174,7 +174,7 @@ export function TurnoutPanel() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-1 text-[11px] text-[#7A8881]">Hijau = sudah memilih, abu = DPT per rantai prodi. Antrean aktif: {data.perTps.reduce((s, t) => s + t.antrean, 0)} token.</p>
+          <p className="mt-1 text-[11px] text-[#5A665F]">Hijau = sudah memilih, abu = DPT per rantai prodi. Antrean aktif: {data.perTps.reduce((s, t) => s + t.antrean, 0)} token.</p>
         </div>
       </div>
     </div>

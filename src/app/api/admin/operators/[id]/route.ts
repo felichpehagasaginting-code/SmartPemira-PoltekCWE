@@ -3,16 +3,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { invalidateOperatorSessionCache, requireRole, type Role } from "@/lib/server/auth";
-
-const VALID_ROLES: Role[] = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
+import { readJson } from "@/lib/server/validate";
+import { operatorPatchSchema } from "@/lib/schemas";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireRole(["ITPO"]);
   if ("error" in gate) return gate.error;
   const { id } = await params;
+  const parsed = await readJson(req, operatorPatchSchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   try {
-    const body = await req.json();
     const target = await db.operator.findUnique({ where: { id } });
     if (!target) {
       return NextResponse.json({ ok: false, message: "Akun operator tidak ditemukan." }, { status: 404 });
@@ -34,26 +36,23 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
     }
 
-    if (typeof body?.role === "string" && body.role !== target.role) {
+    if (body.role && body.role !== target.role) {
       if (target.id === gate.session.operatorId) {
         return NextResponse.json(
           { ok: false, message: "Anda tidak dapat mengubah peran akun sendiri (anti-lockout)." },
           { status: 400 }
         );
       }
-      if (!VALID_ROLES.includes(body.role as Role)) {
-        return NextResponse.json({ ok: false, message: "Peran tidak valid." }, { status: 400 });
-      }
       data.role = body.role as Role;
       changes.push(`peran ${target.role} → ${body.role}`);
     }
 
-    if (typeof body?.fullName === "string" && body.fullName.trim() && body.fullName.trim() !== target.fullName) {
-      data.fullName = body.fullName.trim().slice(0, 80);
+    if (typeof body.fullName === "string" && body.fullName !== target.fullName) {
+      data.fullName = body.fullName.slice(0, 80);
       changes.push("nama diperbarui");
     }
 
-    if ("tpsId" in (body ?? {})) {
+    if ("tpsId" in body) {
       const tpsId = body.tpsId ? String(body.tpsId) : null;
       if (tpsId !== target.tpsId) {
         data.tpsId = tpsId;

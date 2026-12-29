@@ -1,11 +1,17 @@
 // GET /api/realtime/monitor — Stream SSE realtime untuk Panwaslu (Rekomendasi #8)
-// - Snapshot (monitor + tally + login log) dikirim bila ada PERUBAHAN (dicek tiap 4 dtk)
+// - Snapshot (monitor + tally + login log) dibangun SATU kali per 4 dtk oleh
+//   snapshot hub, lalu di-fan-out ke semua klien (hanya bila berubah)
 // - Event otentikasi (login gagal/lockout) di-push SEKETIKA via event bus
 // - Keep-alive comment tiap 20 dtk; bersih-bersih saat klien putus
 import { NextRequest } from "next/server";
 import { requireRole } from "@/lib/server/auth";
-import { buildRealtimeSnapshot } from "@/lib/db/monitor-service";
 import { subscribeAuth } from "@/lib/server/bus";
+import {
+  getLastSnapshot,
+  refreshSnapshot,
+  subscribeSnapshot,
+  type RealtimeSnapshot,
+} from "@/lib/server/snapshot-hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,36 +36,31 @@ export async function GET(req: NextRequest) {
       const send = (event: string, data: unknown) => safeEnqueue(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 
       let lastJson = "";
-      const pushSnapshot = async (force = false) => {
+      const sendSnapshot = (snap: RealtimeSnapshot) => {
         if (closed) return;
-        try {
-          const snap = await buildRealtimeSnapshot();
-          const json = JSON.stringify(snap);
-          if (force || json !== lastJson) {
-            lastJson = json;
-            send("snapshot", snap);
-          }
-        } catch {
-          // kirim ulang pada tick berikutnya
-        }
+        const json = JSON.stringify(snap);
+        if (json === lastJson) return;
+        lastJson = json;
+        send("snapshot", snap);
       };
 
-      await pushSnapshot(true);
+      const cached = getLastSnapshot();
+      if (cached) sendSnapshot(cached);
 
-      const unsubscribe = subscribeAuth((payload) => {
+      const unsubscribeSnapshot = subscribeSnapshot(sendSnapshot);
+      const unsubscribeAuth = subscribeAuth((payload) => {
         send("auth", payload);
-        void pushSnapshot(true); // refresh data segera setelah event keamanan
+        void refreshSnapshot(); // refresh data segera setelah event keamanan
       });
 
-      const snapshotTimer = setInterval(() => void pushSnapshot(), 4000);
       const keepaliveTimer = setInterval(() => safeEnqueue(": ping\n\n"), 20_000);
 
       const cleanup = () => {
         if (closed) return;
         closed = true;
-        clearInterval(snapshotTimer);
         clearInterval(keepaliveTimer);
-        unsubscribe();
+        unsubscribeSnapshot();
+        unsubscribeAuth();
         try {
           controller.close();
         } catch {

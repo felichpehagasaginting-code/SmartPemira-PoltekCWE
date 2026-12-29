@@ -37,7 +37,7 @@ export default function CekStrukPage() {
             </div>
             <div>
               <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-[#141E19]">Cek Struk Suara</h1>
-              <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#7A8881]">Smart Pemira • Poltek CWE</p>
+              <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#5A665F]">Smart Pemira • Poltek CWE</p>
             </div>
           </div>
           <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-[#4A5851]">
@@ -47,7 +47,7 @@ export default function CekStrukPage() {
           </p>
         </header>
         <ReceiptChecker />
-        <p className="mt-5 text-center text-xs leading-relaxed text-[#7A8881]">
+        <p className="mt-5 text-center text-xs leading-relaxed text-[#5A665F]">
           Struk tidak ditemukan? Datangi pos bantuan PPUR bersama kode strukmu — petugas akan membantu memeriksa.
         </p>
       </div>

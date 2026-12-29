@@ -33,7 +33,7 @@ export default function RootError({
         dibuat tersimpan aman sebagai draf di perangkatmu.
       </p>
       {error.digest && (
-        <p className="mt-2 font-mono text-[11px] font-bold text-[#7A8881]">Kode gangguan: {error.digest}</p>
+        <p className="mt-2 font-mono text-[11px] font-bold text-[#5A665F]">Kode gangguan: {error.digest}</p>
       )}
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <button

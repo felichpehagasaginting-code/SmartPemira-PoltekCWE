@@ -18,7 +18,7 @@ export interface DemoAccount {
 }
 
 const ROLE_BADGE: Record<string, string> = {
-  ITPO: "bg-[#E05A47]",
+  ITPO: "bg-[#C94A2F]",
   KPUM: "bg-[#0F766E]",
   PPUR: "bg-[#1B7F4E]",
   PANWASLU: "bg-[#3F4743]",
@@ -188,7 +188,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
               </div>
               <div>
                 <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-[#141E19]">Masuk Sistem</h2>
-                <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#7A8881]">Otentikasi Petugas / Operator</p>
+                <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#5A665F]">Otentikasi Petugas / Operator</p>
               </div>
             </div>
 
@@ -219,7 +219,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#7A8881] hover:text-[#141E19]"
+                    className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded text-[#5A665F] hover:text-[#141E19]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                   </button>
@@ -228,7 +228,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
               <label className={`block ${needs2fa ? "rounded-[8px] border-2 border-[#F2B705] bg-[#FEF5D6] p-2.5" : ""}`}>
                 <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#4A5851]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#1B7F4E]" aria-hidden />
-                  Kode 2FA {needs2fa ? <span className="text-[#8A5200]">— WAJIB untuk akun ini</span> : <span className="font-medium normal-case text-[#7A8881]">(jika 2FA aktif)</span>}
+                  Kode 2FA {needs2fa ? <span className="text-[#8A5200]">— WAJIB untuk akun ini</span> : <span className="font-medium normal-case text-[#5A665F]">(jika 2FA aktif)</span>}
                 </span>
                 <input
                   value={totpCode}
@@ -243,7 +243,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
             </div>
 
             {error && (
-              <div role="alert" className="mt-4 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2.5 text-[13px] text-[#842029]">
+              <div role="alert" className="mt-4 rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2.5 text-[13px] text-[#842029]">
                 <p className="font-semibold">{error}</p>
                 <p className="mt-1 text-[11.5px] text-[#842029]/85">
                   Lupa kata sandi? Hubungi Koordinator ITPO untuk penerbitan sandi sementara.
@@ -265,7 +265,7 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
               {busy ? "MEMVERIFIKASI..." : "MASUK KE SISTEM"}
             </button>
 
-            <p className="mt-3.5 flex items-start gap-2 text-[11.5px] leading-relaxed text-[#7A8881]">
+            <p className="mt-3.5 flex items-start gap-2 text-[11.5px] leading-relaxed text-[#5A665F]">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1B7F4E]" aria-hidden />
               Sesi berlaku 8 jam (shift petugas) • cookie httpOnly bertanda tangan HMAC • seluruh endpoint modul divalidasi ulang server-side (401/403) sesuai matriks RBAC.
             </p>
@@ -310,30 +310,43 @@ export function LoginScreen({ accounts, onLogin }: { accounts: DemoAccount[]; on
                     <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]">Peran</th>
                     <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]">Akun</th>
                     <th className="hidden px-3 py-2 font-bold uppercase tracking-[0.06em] sm:table-cell">Diarahkan ke</th>
+                    <th className="px-3 py-2 font-bold uppercase tracking-[0.06em]"><span className="sr-only">Aksi</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {accounts.map((a) => (
-                    <tr
-                      key={a.username}
-                      onClick={() => {
-                        setUsername(a.username);
-                        setPassword(a.password);
-                        setError(null);
-                      }}
-                      className="cursor-pointer border-t border-[#D8D3C8] transition-colors hover:bg-[#F6F4EE]"
-                    >
-                      <td className="px-3 py-2">
-                        <span className={`inline-flex items-center gap-1.5 rounded-full border border-[#141E19] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white ${ROLE_BADGE[a.role] ?? "bg-[#3F4743]"}`}>
-                          {a.role}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 font-mono font-semibold text-[#141E19]">
-                        {a.username} / {a.password}
-                      </td>
-                      <td className="hidden px-3 py-2 text-[12.5px] text-[#4A5851] sm:table-cell">{a.landing}</td>
-                    </tr>
-                  ))}
+                  {accounts.map((a) => {
+                    const fill = () => {
+                      setUsername(a.username);
+                      setPassword(a.password);
+                      setError(null);
+                    };
+                    return (
+                      <tr
+                        key={a.username}
+                        className="border-t border-[#D8D3C8] transition-colors hover:bg-[#F6F4EE]"
+                      >
+                        <td className="px-3 py-1.5">
+                          <span className={`inline-flex items-center gap-1.5 rounded-full border border-[#141E19] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white ${ROLE_BADGE[a.role] ?? "bg-[#3F4743]"}`}>
+                            {a.role}
+                          </span>
+                        </td>
+                        <td className="px-3 py-1.5 font-mono font-semibold text-[#141E19]">
+                          {a.username} / {a.password}
+                        </td>
+                        <td className="hidden px-3 py-1.5 text-[12.5px] text-[#4A5851] sm:table-cell">{a.landing}</td>
+                        <td className="px-3 py-1.5 text-right">
+                          <button
+                            type="button"
+                            onClick={fill}
+                            aria-label={`Isi akun demo ${a.role} (${a.username})`}
+                            className="inline-flex min-h-11 items-center rounded-full border border-[#141E19] bg-white px-3 text-[11px] font-extrabold text-[#141E19] transition-colors hover:bg-[#FEF5D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B7F4E]"
+                          >
+                            Isi
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

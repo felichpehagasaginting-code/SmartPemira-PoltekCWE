@@ -21,6 +21,7 @@ import type { RealtimeSnapshot } from "@/lib/db/monitor-service";
 import type { IncidentRow, MonitorLiveResponse, TallyResponse } from "@/lib/types";
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   FileWarning,
   Hash,
@@ -65,7 +66,7 @@ function KpiCard({ label, value, sub, icon, accent }: { label: string; value: st
   return (
     <div className="bento-card p-5">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A665F]">{label}</p>
         <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#EAE6DF]" style={{ color: accent }}>
           {icon}
         </div>
@@ -169,11 +170,11 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
             {sseActive ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
             {sseActive ? "REALTIME SSE" : "MODE POLLING"}
           </Badge>
-          <Badge variant="outline" className={`gap-1.5 rounded-full border ${data.emergencyFreeze ? "border-[#E05A47] bg-[#FDE8E5] text-[#842029]" : data.votingOpen ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#D8D3C8] bg-[#EAE6DF] text-[#4A5851]"}`}>
+          <Badge variant="outline" className={`gap-1.5 rounded-full border ${data.emergencyFreeze ? "border-[#C94A2F] bg-[#FDE8E5] text-[#842029]" : data.votingOpen ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#D8D3C8] bg-[#EAE6DF] text-[#4A5851]"}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${data.votingOpen && !data.emergencyFreeze ? "bg-[#1B7F4E] live-dot" : "bg-current"}`} />
             {data.emergencyFreeze ? "EMERGENCY FREEZE" : data.votingOpen ? "PEMUNGUTAN AKTIF" : "PEMUNGUTAN DITUTUP"}
           </Badge>
-          <Badge variant="outline" className={`gap-1.5 rounded-full border font-mono-tabular ${data.integrity.allValid ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#E05A47] bg-[#FDE8E5] text-[#842029]"}`}>
+          <Badge variant="outline" className={`gap-1.5 rounded-full border font-mono-tabular ${data.integrity.allValid ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#C94A2F] bg-[#FDE8E5] text-[#842029]"}`}>
             <ShieldCheck className="h-3 w-3" />
             {data.integrity.allValid
               ? `✓ SHA-256 VERIFIED — ${data.integrity.chains.filter((c) => c.valid).length}/${data.integrity.chains.length} RANTAI`
@@ -184,7 +185,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
 
       {/* Alarm keamanan realtime (Rekomendasi #8) */}
       {(failedLogins5m > 0 || sse.lastAuth) && (
-        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3">
+        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] px-4 py-3">
           <span className="flex items-center gap-2 text-[13px] font-extrabold text-[#842029]">
             <ShieldAlert className="h-4 w-4" />
             {failedLogins5m > 0
@@ -204,12 +205,15 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
         <KpiCard label="Total DPT Terdaftar" value={String(data.kpis.dptTotal)} sub={`${data.kpis.belumMemilih} belum memilih`} icon={<Users className="h-4 w-4" />} accent="#B45309" />
         <div className="bento-card p-5">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Turnout</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A665F]">Turnout</p>
             <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#EAE6DF] text-[#1B7F4E]"><Vote className="h-4 w-4" /></div>
           </div>
           <p className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#141E19]">{turnout}%</p>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EAE6DF]">
-            <div className="h-full rounded-full bg-[#1B7F4E] transition-all duration-700" style={{ width: `${Math.min(100, turnout)}%` }} />
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EAE6DF]" role="progressbar" aria-label="Tingkat partisipasi pemilih" aria-valuemin={0} aria-valuemax={100} aria-valuenow={turnout}>
+            <div
+              className="h-full w-full origin-left rounded-full bg-[#1B7F4E] transition-transform duration-700"
+              style={{ transform: `scaleX(${Math.min(100, turnout) / 100})` }}
+            />
           </div>
           <p className="mt-1.5 text-[11px] font-semibold text-[#4A5851]">{data.kpis.sudahMemilih} dari {data.kpis.dptTotal} pemilih</p>
         </div>
@@ -219,7 +223,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
           value={data.integrity.allValid ? "VALID" : "BROKEN"}
           sub={`${data.integrity.totalChecked} blok diverifikasi • ${data.integrity.chains.filter((c) => c.valid).length}/${data.integrity.chains.length} rantai sah`}
           icon={<Hash className="h-4 w-4" />}
-          accent={data.integrity.allValid ? "#1B7F4E" : "#E05A47"}
+          accent={data.integrity.allValid ? "#1B7F4E" : "#C94A2F"}
         />
       </div>
 
@@ -227,7 +231,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="bento-card p-4 lg:col-span-2">
           <div className="flex items-center gap-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Rantai Hash per Prodi — Head &amp; Integritas</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A665F]">Rantai Hash per Prodi — Head &amp; Integritas</p>
             <InfoTooltip
               label="Penjelasan Rantai Hash"
               text="Setiap suara dirantai dengan SHA-256 ke suara sebelumnya di TPS Virtual prodi. Jika satu suara diubah/dihapus, rantai langsung terputus (BROKEN)."
@@ -237,7 +241,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
             {data.integrity.chains.map((c) => (
               <div
                 key={c.tpsId}
-                className={`rounded-[8px] border-2 px-3 py-2 ${c.valid ? "border-[#1B7F4E]/50 bg-[#F6F4EE]" : "border-[#E05A47] bg-[#FDE8E5]"}`}
+                className={`rounded-[8px] border-2 px-3 py-2 ${c.valid ? "border-[#1B7F4E]/50 bg-[#F6F4EE]" : "border-[#C94A2F] bg-[#FDE8E5]"}`}
                 title={`${c.name} — head ${c.headHash}`}
               >
                 <p className={`font-mono text-[11px] font-extrabold tracking-wide ${c.valid ? "text-[#13613B]" : "text-[#842029]"}`}>
@@ -251,7 +255,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
         </div>
         <div className="bento-card p-4">
           <div className="flex items-center gap-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8881]">Re-vote (Model Estonia)</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A665F]">Re-vote (Model Estonia)</p>
             <InfoTooltip
               label="Penjelasan Re-vote Estonia"
               text="Pemilih boleh mengganti suaranya selama pemungutan dibuka. Hanya versi terakhir dari token yang dihitung saat pleno."
@@ -275,7 +279,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
               <p className="text-[10px] font-semibold text-[#4A5851]">token dicabut petugas</p>
             </div>
           </div>
-          <p className="mt-2 text-[10.5px] leading-relaxed text-[#7A8881]">
+          <p className="mt-2 text-[10.5px] leading-relaxed text-[#5A665F]">
             Suara terakhir per token yang dihitung; token REVOKED dikecualikan seluruhnya.
           </p>
         </div>
@@ -300,7 +304,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                       className="w-full max-w-14 rounded-t-[4px] bg-[#1B7F4E] transition-all duration-700"
                       style={{ height: `${(h.count / maxHour) * 88}px` }}
                     />
-                    <span className="font-mono-tabular text-[10px] text-[#7A8881]">{String(h.hour).padStart(2, "0")}:00</span>
+                    <span className="font-mono-tabular text-[10px] text-[#5A665F]">{String(h.hour).padStart(2, "0")}:00</span>
                   </div>
                 ))}
               </div>
@@ -353,7 +357,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                   <div key={log.id} className="flex items-start gap-3 rounded-[8px] bg-[#F6F4EE] px-3.5 py-2.5">
                     <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold tracking-wide ${meta.cls}`}>{meta.label}</span>
                     <p className="flex-1 text-[12px] leading-relaxed text-[#4A5851]">{log.detail}</p>
-                    <span className="shrink-0 font-mono-tabular text-[10px] text-[#7A8881]">
+                    <span className="shrink-0 font-mono-tabular text-[10px] text-[#5A665F]">
                       {new Date(log.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
@@ -378,9 +382,9 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
               </p>
               <div className="nice-scroll mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
                 {!logData ? (
-                  <p className="px-1 py-2 text-[12px] text-[#7A8881]">Memuat log otentikasi…</p>
+                  <p className="px-1 py-2 text-[12px] text-[#5A665F]">Memuat log otentikasi…</p>
                 ) : (logData.events.length ?? 0) === 0 ? (
-                  <p className="px-1 py-2 text-[12px] text-[#7A8881]">Belum ada aktivitas login tercatat.</p>
+                  <p className="px-1 py-2 text-[12px] text-[#5A665F]">Belum ada aktivitas login tercatat.</p>
                 ) : (
                   logData.events.map((ev) => {
                     const meta = EVENT_META[ev.event] ?? { label: ev.event, cls: "bg-[#EAE6DF] text-[#4A5851]" };
@@ -389,7 +393,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                       <div key={ev.id} className="flex items-start gap-3 rounded-[8px] bg-[#F6F4EE] px-3.5 py-2.5">
                         <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold tracking-wide ${meta.cls}`}>{meta.label}</span>
                         <p className="flex-1 text-[12px] leading-relaxed text-[#4A5851]">{ev.detail}</p>
-                        <span className="shrink-0 font-mono-tabular text-[10px] text-[#7A8881]">
+                        <span className="shrink-0 font-mono-tabular text-[10px] text-[#5A665F]">
                           {d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" })} {d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                         </span>
                       </div>
@@ -420,7 +424,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                   Distribusi perolehan suara tidak dapat diakses sebelum Ketua KPUM mengeksekusi Pleno Unlocking
                   (endpoint mengembalikan 423 Locked).
                 </p>
-                <p className="mt-3 font-mono-tabular text-[10px] text-[#7A8881]">STATUS: 423 LOCKED — {data.kpis.ballotsCount} blok suara tersegel</p>
+                <p className="mt-3 font-mono-tabular text-[10px] text-[#5A665F]">STATUS: 423 LOCKED — {data.kpis.ballotsCount} blok suara tersegel</p>
               </div>
             ) : (
               <div className="mt-4 space-y-3">
@@ -445,8 +449,8 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                             </div>
                             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE6DF]">
                               <div
-                                className="h-full rounded-full transition-all duration-700"
-                                style={{ width: `${r.percentage}%`, background: r.isEmptyBox ? "#7A8881" : "#1B7F4E" }}
+                                className="h-full w-full origin-left rounded-full transition-transform duration-700"
+                                style={{ transform: `scaleX(${Math.max(0, Math.min(100, r.percentage)) / 100})`, background: r.isEmptyBox ? "#5A665F" : "#1B7F4E" }}
                               />
                             </div>
                           </div>
@@ -475,14 +479,14 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                             </div>
                             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE6DF]">
                               <div
-                                className="h-full rounded-full transition-all duration-700"
-                                style={{ width: `${r.percentage}%`, background: r.isEmptyBox ? "#7A8881" : "#1B7F4E" }}
+                                className="h-full w-full origin-left rounded-full transition-transform duration-700"
+                                style={{ transform: `scaleX(${Math.max(0, Math.min(100, r.percentage)) / 100})`, background: r.isEmptyBox ? "#5A665F" : "#1B7F4E" }}
                               />
                             </div>
                           </div>
                         ))}
                       </div>
-                      <p className="mt-2 text-[10px] leading-relaxed text-[#7A8881]">{cat.outcomeDetail}</p>
+                      <p className="mt-2 text-[10px] leading-relaxed text-[#5A665F]">{cat.outcomeDetail}</p>
                     </div>
                   ))}
               </div>
@@ -492,7 +496,7 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
           {/* Formulir Sengketa (FR-08.2) — RBAC: PANWASLU/ITPO */}
           <div className="bento-card p-5">
             <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#141E19]">
-              <FileWarning className="h-4 w-4 text-[#E05A47]" /> Laporan Sengketa &amp; Pelanggaran
+              <FileWarning className="h-4 w-4 text-[#C94A2F]" /> Laporan Sengketa &amp; Pelanggaran
             </h3>
             {operatorRole && !canManageIncidents && (
               <p className="mt-3 rounded-[8px] border border-[#D8D3C8] bg-[#F6F4EE] px-3 py-2 text-[12px] leading-relaxed text-[#4A5851]">
@@ -504,20 +508,22 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                 value={form.reporterName}
                 onChange={(e) => setForm((f) => ({ ...f, reporterName: e.target.value }))}
                 placeholder="Nama pelapor"
-                className="h-10 rounded-[8px] border-[#D8D3C8] bg-white text-[13px] focus-visible:ring-[#1B7F4E]"
+                aria-label="Nama pelapor"
+                className="h-11 rounded-[8px] border-[#D8D3C8] bg-white text-[13px] focus-visible:ring-[#1B7F4E]"
               />
               <div className="grid grid-cols-2 gap-2.5">
                 <Input
                   value={form.reporterNim}
                   onChange={(e) => setForm((f) => ({ ...f, reporterNim: e.target.value }))}
                   placeholder="NIM (opsional)"
-                  className="h-10 rounded-[8px] border-[#D8D3C8] bg-white font-mono-tabular text-[13px] focus-visible:ring-[#1B7F4E]"
+                  aria-label="NIM pelapor (opsional)"
+                  className="h-11 rounded-[8px] border-[#D8D3C8] bg-white font-mono-tabular text-[13px] focus-visible:ring-[#1B7F4E]"
                 />
                 <select
                   value={form.incidentType}
                   onChange={(e) => setForm((f) => ({ ...f, incidentType: e.target.value }))}
                   aria-label="Jenis pelanggaran"
-                  className="h-10 rounded-[8px] border border-[#D8D3C8] bg-white px-2 text-[13px] text-[#141E19] outline-none focus:border-[#1B7F4E]"
+                  className="h-11 rounded-[8px] border border-[#D8D3C8] bg-white px-2 text-[13px] text-[#141E19] outline-none focus:border-[#1B7F4E]"
                 >
                   <option value="PELANGGARAN_KAMPANYE">Pelanggaran Kampanye</option>
                   <option value="KECURANGAN_TPS">Kecurangan TPS</option>
@@ -529,12 +535,14 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                 value={form.location}
                 onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
                 placeholder="Lokasi kejadian"
-                className="h-10 rounded-[8px] border-[#D8D3C8] bg-white text-[13px] focus-visible:ring-[#1B7F4E]"
+                aria-label="Lokasi kejadian"
+                className="h-11 rounded-[8px] border-[#D8D3C8] bg-white text-[13px] focus-visible:ring-[#1B7F4E]"
               />
               <Textarea
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Deskripsi peristiwa…"
+                aria-label="Deskripsi peristiwa"
                 className="min-h-20 rounded-[8px] border-[#D8D3C8] bg-white text-[13px] focus-visible:ring-[#1B7F4E]"
               />
               <button
@@ -546,8 +554,13 @@ export function PanwasluMonitor({ operatorRole }: { operatorRole?: string | null
                 <Send className="h-4 w-4" /> {sendState === "sending" ? "MENGIRIM…" : "KIRIM LAPORAN SENGKETA"}
               </button>
               {sendState === "sent" && (
-                <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0F5132]">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Laporan tersimpan dengan nomor tiket.
+                <p role="status" className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0F5132]">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Laporan tersimpan dengan nomor tiket.
+                </p>
+              )}
+              {sendState === "error" && (
+                <p role="alert" className="flex items-center gap-1.5 text-[12px] font-semibold text-[#842029]">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Gagal mengirim laporan. Periksa kelengkapan isian lalu coba lagi.
                 </p>
               )}
             </div>

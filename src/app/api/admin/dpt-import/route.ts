@@ -4,13 +4,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { dptImportSchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["KPUM", "ITPO"]);
   if ("error" in gate) return gate.error;
+  const parsed = await readJson(req, dptImportSchema);
+  if (!parsed.ok) return parsed.response;
   try {
-    const body = await req.json();
-    const csv = String(body?.csv ?? "").trim();
+    const csv = parsed.data.csv.trim();
     if (!csv) {
       return NextResponse.json({ ok: false, message: "Data CSV kosong." }, { status: 400 });
     }

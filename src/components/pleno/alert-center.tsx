@@ -18,7 +18,7 @@ interface AlertsResponse {
 
 const SEVERITY_STYLE: Record<AlertSeverity, { border: string; bg: string; text: string; icon: React.ReactNode; label: string }> = {
   CRITICAL: { border: "border-[#B42318]", bg: "#FDECEA", text: "#8A1C10", icon: <Siren className="h-4 w-4" />, label: "KRITIS" },
-  HIGH: { border: "border-[#E05A47]", bg: "#FDE8E5", text: "#842029", icon: <OctagonX className="h-4 w-4" />, label: "TINGGI" },
+  HIGH: { border: "border-[#C94A2F]", bg: "#FDE8E5", text: "#842029", icon: <OctagonX className="h-4 w-4" />, label: "TINGGI" },
   WARNING: { border: "border-[#F2B705]", bg: "#FEF5D6", text: "#8A5200", icon: <AlertTriangle className="h-4 w-4" />, label: "WASPADA" },
   INFO: { border: "border-[#3F4743]", bg: "#F6F4EE", text: "#3F4743", icon: <ShieldQuestion className="h-4 w-4" />, label: "INFO" },
 };
@@ -57,7 +57,7 @@ export function AlertCenter() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display text-[17px] font-extrabold tracking-[-0.01em] text-[#141E19]">
-          <Bell className="h-4.5 w-4.5 text-[#E05A47]" aria-hidden />
+          <Bell className="h-4.5 w-4.5 text-[#C94A2F]" aria-hidden />
           Pusat Peringatan
           {criticalCount > 0 && (
             <span className="rounded-full border-2 border-[#B42318] bg-[#FDECEA] px-2 py-0.5 font-mono text-[10.5px] font-extrabold text-[#8A1C10]">
@@ -65,7 +65,7 @@ export function AlertCenter() {
             </span>
           )}
         </h2>
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#7A8881]">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#5A665F]">
           {loading && !data ? "mengevaluasi…" : `evaluasi ${data?.evaluatedAt ? new Date(data.evaluatedAt).toLocaleTimeString("id-ID") : "—"} • poll 15 s`}
         </span>
       </div>

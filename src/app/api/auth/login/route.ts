@@ -7,24 +7,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSessionCookiePayload, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, verifyPassword, type Role } from "@/lib/server/auth";
-import { clientIp, checkPersistentLoginThrottle, recordLoginFailure, recordLoginSuccess } from "@/lib/server/rate-limit";
+import { clientIp, checkPersistentLoginThrottle, recordLoginFailure, recordLoginSuccess, LOGIN_MAX_FAILS } from "@/lib/server/rate-limit";
 import { publishAuthEvent } from "@/lib/server/bus";
 import { logger } from "@/lib/server/logger";
 import { decryptTotpSecret, verifyTotp, verifyBackupCode, getMasterSecret } from "@/lib/server/totp";
+import { readJson } from "@/lib/server/validate";
+import { loginSchema } from "@/lib/schemas";
 
 const VALID_ROLES: Role[] = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { username, password } = body as { username?: string; password?: string };
-    const totpCode = typeof body.totpCode === "string" ? body.totpCode.trim() : "";
-    if (!username || !password) {
-      return NextResponse.json({ ok: false, message: "Username dan password wajib diisi." }, { status: 400 });
-    }
+    const parsed = await readJson(req, loginSchema);
+    if (!parsed.ok) return parsed.response;
+    const { username, password } = parsed.data;
+    const totpCode = parsed.data.totpCode?.trim() ?? "";
 
     const ip = clientIp(req.headers);
-    const uname = username.trim().toLowerCase();
+    const uname = username.toLowerCase();
 
     // ---------- Anti-brute force: cek lock lintas instance sebelum verifikasi ----------
     const throttle = await checkPersistentLoginThrottle(uname, ip);
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
 
     const operator = await db.operator.findUnique({ where: { username: uname } });
     if (!operator || !operator.isActive || !verifyPassword(password, operator.passwordHash)) {
-      const { justLocked } = await recordLoginFailure(uname, ip);
+      const { justLocked, fails } = await recordLoginFailure(uname, ip);
       // Audit keamanan: percobaan login gagal tercatat append-only (FR-08.4)
       await db.auditLog.create({
         data: {
@@ -67,7 +67,9 @@ export async function POST(req: NextRequest) {
           { status: 429, headers: { "Retry-After": "900" } }
         );
       }
-      const remaining = throttle.failsRemaining - 1;
+      // `fails` adalah hitungan SETELAH kegagalan ini dicatat — jangan pakai
+      // throttle.failsRemaining yang dibaca sebelum verifikasi (basi).
+      const remaining = Math.max(0, LOGIN_MAX_FAILS - fails);
       return NextResponse.json(
         {
           ok: false,
@@ -79,8 +81,6 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
-
-    recordLoginSuccess(uname, ip);
 
     // ---------- Faktor kedua (Rekomendasi #3) ----------
     // HUKUM: password sah ≠ sesi. Akun dgn 2FA aktif hanya masuk bila kode sah.
@@ -136,6 +136,11 @@ export async function POST(req: NextRequest) {
       twoFactorNotice = "WAJIB KEPATUHAN: akun KPUM/ITPO diwajibkan mengaktifkan 2FA. Buka menu Keamanan Akun segera.";
       missing2faLog = true;
     }
+
+    // Penalti anti-brute force baru dihapus SETELAH seluruh faktor lolos.
+    // Dulu dipanggil tepat setelah password sah, sehingga penyerang yang tahu
+    // password bisa mencoba kode 2FA tanpa batas (hitungan gagal selalu di-reset).
+    recordLoginSuccess(uname, ip);
 
     const postLoginWrites: Promise<unknown>[] = [
       db.operator.update({ where: { id: operator.id }, data: { lastLoginAt: new Date() } }),

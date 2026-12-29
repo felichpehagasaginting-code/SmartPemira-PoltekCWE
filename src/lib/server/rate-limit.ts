@@ -3,6 +3,11 @@
 // Sliding-window in-memory (satu instansi). Untuk multi-instansi
 // produksi, pindahkan state ke Redis — API fungsi tetap sama.
 //
+// CATATAN PENTING: hanya bucket LOGIN yang dipersist ke Redis/DB.
+// generalLimit()/campusNatLimit() masih in-memory per proses, sehingga di
+// serverless/multi-instance batas efektif = limit × jumlah instance.
+// Aktifkan UPSTASH_REDIS_REST_URL/TOKEN untuk throttle login lintas instance.
+//
 // Login: 5 kegagalan dalam 15 menit → lockout 15 menit dengan
 // eskalasi eksponensial (×2 per lockout berikutnya, maks 24 jam).
 // Endpoint publik sensitif: fixed-window limit per IP.
@@ -352,7 +357,34 @@ export async function checkCampusNatLimit(
   };
 }
 
-/** Ekstrak IP klien dari request (proxy-aware). */
+/** Ekstrak IP klien dari request (proxy-aware, tahan spoof). */
 export function clientIp(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip")?.trim() || "lokal";
+  const hops = trustedProxyHops();
+  // Tanpa proxy terpercaya, header apa pun bisa dikirim klien → pakai kunci tunggal.
+  if (hops === 0) return "lokal";
+
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const chain = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
+    if (chain.length > 0) {
+      // Entri proxy terpercaya ada di KANAN rantai (proxy menambahkannya).
+      // Entri paling kiri bisa dipalsukan klien → jangan dipakai.
+      const index = Math.max(0, chain.length - Math.min(hops, chain.length));
+      return chain[index];
+    }
+  }
+  return "lokal";
+}
+
+/**
+ * Jumlah hop proxy terpercaya di depan aplikasi (default 1: Nginx/Vercel).
+ * PEMIRA_TRUSTED_PROXY_HOPS=0 → abaikan seluruh header forwarding (aplikasi
+ * diekspos langsung). Setel 2 bila ada CDN + reverse proxy berlapis.
+ */
+function trustedProxyHops(): number {
+  const raw = Number(process.env.PEMIRA_TRUSTED_PROXY_HOPS ?? 1);
+  return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 1;
 }

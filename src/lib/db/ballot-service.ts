@@ -319,11 +319,15 @@ export async function lockBallot(
  */
 export async function revokeTokenByCode(
   rawToken: string,
-  operatorNote: string
+  operatorNote: string,
+  scopeTpsId?: string | null
 ): Promise<{ ok: boolean; code?: string; message: string }> {
   const tokenHash = hashToken(rawToken);
   const token = await db.votingToken.findUnique({ where: { tokenHash } });
   if (!token) return { ok: false, code: "INVALID_TOKEN", message: "Token tidak ditemukan." };
+  // FR-04.1: operator PPUR terikat TPS — tidak boleh mencabut token TPS lain.
+  if (scopeTpsId && token.tpsId !== scopeTpsId)
+    return { ok: false, code: "FORBIDDEN", message: "Token ini terbit di TPS lain — hanya petugas TPS tersebut yang dapat mencabutnya." };
   if (token.status === "REVOKED")
     return { ok: false, code: "ALREADY_REVOKED", message: "Token sudah pernah dicabut." };
 
@@ -344,9 +348,15 @@ export async function revokeTokenByCode(
 }
 
 /** Pulihkan hak pilih seorang pemilih (setelah token lamanya dicabut). */
-export async function resetVoterRights(voterId: string): Promise<{ ok: boolean; message: string }> {
+export async function resetVoterRights(
+  voterId: string,
+  scopeTpsId?: string | null
+): Promise<{ ok: boolean; message: string }> {
   const voter = await db.voter.findUnique({ where: { id: voterId } });
   if (!voter) return { ok: false, message: "Pemilih tidak ditemukan dalam DPT." };
+  if (scopeTpsId && voter.tpsId !== scopeTpsId) {
+    return { ok: false, message: "Pemilih berada di luar TPS operator." };
+  }
 
   await db.$transaction([
     db.voter.update({
@@ -370,7 +380,8 @@ export async function resetVoterRights(voterId: string): Promise<{ ok: boolean; 
  */
 export async function issueToken(
   voterId: string,
-  operatorNote: string = ""
+  operatorNote: string = "",
+  scopeTpsId?: string | null
 ): Promise<
   | { ok: true; token: string; expiresAt: Date; tpsId: string; studyProgramId: string }
   | { ok: false; code: string; message: string }
@@ -387,6 +398,9 @@ export async function issueToken(
     include: { studyProgram: true, tps: true },
   });
   if (!voter) return { ok: false, code: "NOT_FOUND", message: "Pemilih tidak ditemukan dalam DPT." };
+  // FR-04.1: operator PPUR terikat TPS — tolak pemilih dari TPS lain.
+  if (scopeTpsId && voter.tpsId !== scopeTpsId)
+    return { ok: false, code: "FORBIDDEN", message: "Pemilih berada di luar TPS operator." };
   if (voter.hasVoted || voter.status === "SUDAH_MEMILIH")
     return { ok: false, code: "ALREADY_VOTED", message: "Pemilih telah menggunakan hak pilihnya (SUDAH_MEMILIH). Untuk kasus khusus, cabut token lama lalu pulihkan hak pilih." };
 

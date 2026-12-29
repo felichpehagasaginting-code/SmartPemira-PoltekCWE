@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Camera, Trash2, Upload, Loader2, Sparkles, Check, AlertCircle, RefreshCw } from "lucide-react";
 import Image from "next/image";
+import { textOn } from "@/lib/utils/contrast";
 
 export interface CandidateItem {
   id: string;
@@ -314,12 +315,12 @@ export function CandidateFormDialog({
         <DialogHeader>
           <div className="flex items-center justify-between">
             <span
-              className="rounded-full border border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white"
-              style={{ background: photoAccent }}
+              className="rounded-full border border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+              style={{ background: textOn(photoAccent).surface, color: textOn(photoAccent).text }}
             >
               {category} {category === "HIMA" ? `â€¢ ${studyProgramId}` : ""}
             </span>
-            <span className="text-[11px] font-bold text-[#7A8881]">
+            <span className="text-[11px] font-bold text-[#5A665F]">
               {isEdit ? `ID: ${candidate?.id.slice(0, 8)}â€¦` : "Paslon Baru"}
             </span>
           </div>
@@ -339,7 +340,7 @@ export function CandidateFormDialog({
             className={`flex items-center gap-2 px-4 py-2 font-display text-sm font-bold transition-colors ${
               activeTab === "profile"
                 ? "border-b-2 border-[#141E19] bg-[#EAE6DF] text-[#141E19]"
-                : "text-[#7A8881] hover:text-[#141E19]"
+                : "text-[#5A665F] hover:text-[#141E19]"
             }`}
           >
             Profil & Visi Misi
@@ -356,7 +357,7 @@ export function CandidateFormDialog({
             className={`flex items-center gap-2 px-4 py-2 font-display text-sm font-bold transition-colors ${
               activeTab === "photos"
                 ? "border-b-2 border-[#141E19] bg-[#EAE6DF] text-[#141E19]"
-                : "text-[#7A8881] hover:text-[#141E19]"
+                : "text-[#5A665F] hover:text-[#141E19]"
             }`}
           >
             <Camera className="h-4 w-4" /> Foto Anggota Paslon (BLOB)
@@ -431,7 +432,7 @@ export function CandidateFormDialog({
 
             {/* Nama Anggota */}
             <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] p-3 space-y-3">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7A8881]">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A665F]">
                 Nama Pasangan Calon (Sesuai KTP / KTM)
               </p>
               <div>
@@ -623,7 +624,7 @@ function PhotoUploadCard({
             <Check className="h-3 w-3" /> Ada Foto
           </span>
         ) : (
-          <span className="flex items-center gap-1 text-[10px] font-bold text-[#7A8881]">
+          <span className="flex items-center gap-1 text-[10px] font-bold text-[#5A665F]">
             <AlertCircle className="h-3 w-3" /> Avatar
           </span>
         )}
@@ -636,7 +637,7 @@ function PhotoUploadCard({
       {/* Frame Foto 3:4 */}
       <div
         className="relative mx-auto w-full max-w-[160px] overflow-hidden rounded-[8px] border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19]"
-        style={{ aspectRatio: "3 / 4", background: accent }}
+        style={{ aspectRatio: "3 / 4", background: textOn(accent).surface }}
       >
         {photoUrl ? (
           <img
@@ -645,7 +646,7 @@ function PhotoUploadCard({
             className="h-full w-full object-cover object-top"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-white">
+          <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold" style={{ color: textOn(accent).text }}>
             {initials}
           </div>
         )}
@@ -679,7 +680,7 @@ function PhotoUploadCard({
           size="sm"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="flex-1 border border-[#141E19] bg-[#F6F4EE] hover:bg-[#EAE6DF] text-[#141E19] font-bold text-[11px] shadow-[1px_1px_0px_#141E19] h-8"
+          className="flex-1 border border-[#141E19] bg-[#F6F4EE] hover:bg-[#EAE6DF] text-[#141E19] font-bold text-[11px] shadow-[1px_1px_0px_#141E19] h-11"
         >
           <Upload className="mr-1 h-3 w-3" />
           {photoUrl ? "Ganti Foto" : "Unggah Foto"}
@@ -693,7 +694,8 @@ function PhotoUploadCard({
             disabled={isUploading}
             onClick={onDelete}
             title="Hapus foto resmi ini"
-            className="border border-[#D95338] text-[#D95338] hover:bg-[#FCECE8] shadow-[1px_1px_0px_#D95338] h-8 px-2"
+            aria-label={`Hapus foto ${title}`}
+            className="border border-[#C94A2F] text-[#C94A2F] hover:bg-[#FCECE8] shadow-[1px_1px_0px_#C94A2F] h-11 min-w-11 px-2"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>

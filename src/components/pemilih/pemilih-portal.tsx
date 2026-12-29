@@ -27,6 +27,7 @@ import {
 import { HelpGuideDialog } from "@/components/shared/help-guide-dialog";
 import { QrScannerDialog } from "@/components/pemilih/qr-scanner-dialog";
 import type { BallotPayload, CandidateView, KioskSession } from "@/lib/types";
+import { textOn } from "@/lib/utils/contrast";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -122,10 +123,11 @@ function CandidateAvatar({ name, photo, accent, size = 72 }: { name: string; pho
       </div>
     );
   }
+  const on = textOn(accent);
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-[10px] border-2 border-[#141E19] font-display font-extrabold text-white select-none"
-      style={{ width: size, height: size, background: accent, fontSize: size * 0.36 }}
+      className="flex shrink-0 items-center justify-center rounded-[10px] border-2 border-[#141E19] font-display font-extrabold select-none"
+      style={{ width: size, height: size, background: on.surface, color: on.text, fontSize: size * 0.36 }}
       aria-hidden
     >
       {initials}
@@ -142,11 +144,12 @@ function memberRoles(category: string): { leader: string; vice: string; second?:
 
 /** Foto anggota kandidat: potret 3:4 + lencana peran + nama */
 function MemberPhoto({ name, role, photo, accent }: { name: string; role: string; photo?: string | null; accent: string }) {
+  const on = textOn(accent);
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div
         className="relative w-full overflow-hidden rounded-[10px] border-2 border-[#141E19] shadow-[2px_2px_0px_#141E19]"
-        style={{ aspectRatio: "3 / 4", background: accent }}
+        style={{ aspectRatio: "3 / 4", background: on.surface }}
       >
         {photo ? (
            
@@ -159,7 +162,7 @@ function MemberPhoto({ name, role, photo, accent }: { name: string; role: string
             className="h-full w-full object-cover object-top"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center font-display text-xl font-extrabold text-white" aria-hidden>
+          <div className="flex h-full w-full items-center justify-center font-display text-xl font-extrabold" style={{ color: on.text }} aria-hidden>
             {name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
           </div>
         )}
@@ -190,6 +193,7 @@ function BallotCandidateCard({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const on = textOn(color);
   return (
     <button
       type="button"
@@ -209,16 +213,16 @@ function BallotCandidateCard({
     >
       {selected && (
         <span
-          className="absolute -top-3 right-3 rounded-full border-2 border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-white"
-          style={{ background: color }}
+          className="absolute -top-3 right-3 rounded-full border-2 border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold tracking-wide"
+          style={{ background: on.surface, color: on.text }}
         >
           ✓ PILIHAN ANDA
         </span>
       )}
       <div className="flex items-center justify-between">
         <span
-          className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#141E19] font-display text-xl font-extrabold text-white"
-          style={{ background: color }}
+          className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#141E19] font-display text-xl font-extrabold"
+          style={{ background: on.surface, color: on.text }}
         >
           {String(candidate.number).padStart(2, "0")}
         </span>
@@ -284,8 +288,8 @@ function SuaraKosongCard({
     >
       {selected && (
         <span
-          className="absolute -top-3 right-3 rounded-full border-2 border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-white"
-          style={{ background: EMPTY_BOX_COLOR }}
+          className="absolute -top-3 right-3 rounded-full border-2 border-[#141E19] px-3 py-0.5 text-[11px] font-extrabold tracking-wide"
+          style={{ background: textOn(EMPTY_BOX_COLOR).surface, color: textOn(EMPTY_BOX_COLOR).text }}
         >
           ✓ PILIHAN ANDA
         </span>
@@ -379,7 +383,7 @@ function StrukExtras({ code }: { code: string }) {
       <button
         type="button"
         onClick={copyCode}
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-white px-3.5 text-[12.5px] font-extrabold shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-white px-3.5 text-[12.5px] font-extrabold shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
       >
         {copied ? <Check className="h-4 w-4 text-[#1B7F4E]" /> : <Copy className="h-4 w-4" />}
         {copied ? "TERSALIN!" : "SALIN KODE"}
@@ -697,10 +701,16 @@ export function PemilihPortal() {
 
   const fullToken = tokenChars.join("");
 
+  const dialogOpen = helpOpen || qrOpen || lockConfirmOpen || exitConfirmOpen;
+
   useEffect(() => {
-    if (phase !== "gate") return;
+    if (phase !== "gate" || dialogOpen) return;
     const handler = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Jangan bajak ketikan saat fokus berada di input/textarea/select/elemen editable.
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (e.key === "Escape") return;
       if (/^[a-zA-Z0-9]$/.test(e.key)) pressKey(e.key.toUpperCase());
       else if (e.key === "Backspace") backspace();
       else if (e.key === "Enter" && fullToken.length === 6 && !validating) {
@@ -710,7 +720,7 @@ export function PemilihPortal() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [phase, pressKey, backspace, fullToken, validating, validateToken]);
+  }, [phase, dialogOpen, pressKey, backspace, fullToken, validating, validateToken]);
   const minutes = Math.floor(remainingMs / 60000);
   const seconds = Math.floor((remainingMs % 60000) / 1000);
   const timeCritical = remainingMs > 0 && remainingMs < 120_000;
@@ -730,7 +740,7 @@ export function PemilihPortal() {
           <div className="mb-4 flex items-center justify-between gap-2">
             <a
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
               Portal Utama
@@ -738,7 +748,7 @@ export function PemilihPortal() {
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
             >
               <HelpCircle className="h-3.5 w-3.5" aria-hidden />
               Panduan Memilih
@@ -766,7 +776,7 @@ export function PemilihPortal() {
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-[#E6F4EC] px-3 py-2 text-[11.5px] font-extrabold text-[#0F5132] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] border-2 border-[#141E19] bg-[#E6F4EC] px-3 py-2 text-[11.5px] font-extrabold text-[#0F5132] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0"
             >
               <Camera className="h-3.5 w-3.5" aria-hidden />
               Pindai QR
@@ -796,7 +806,7 @@ export function PemilihPortal() {
           )}
 
           {gateError && (
-            <div className="mx-auto mb-4 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3" role="alert">
+            <div className="mx-auto mb-4 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] px-4 py-3" role="alert">
               <div className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" aria-hidden />
                 <p className="text-sm font-semibold text-[#842029]">{gateError}</p>
@@ -808,7 +818,7 @@ export function PemilihPortal() {
                   setGateError(null);
                   setAmbiguousHint(null);
                 }}
-                className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#842029]/40 bg-white px-3 py-1 text-[11px] font-bold text-[#842029] hover:bg-[#FDE8E5]"
+                className="mt-2 inline-flex min-h-11 items-center gap-1 rounded-full border border-[#842029]/40 bg-white px-3.5 py-1 text-[11px] font-bold text-[#842029] hover:bg-[#FDE8E5]"
               >
                 Bersihkan &amp; Masukkan Token Ulang
               </button>
@@ -867,7 +877,7 @@ export function PemilihPortal() {
             </div>
           </div>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-[#7A8881]">
+          <p className="mt-5 text-center text-xs leading-relaxed text-[#5A665F]">
             🔒 Zero-Knowledge Ballot — token anonim tanpa identitas. Pilihan Anda dipisahkan mutlak dari NIM.
             Bisa ganti suara sampai pemungutan ditutup — suara terakhir yang dihitung.
           </p>
@@ -917,7 +927,7 @@ export function PemilihPortal() {
           </div>
         )}
 
-        <button type="button" onClick={resetAll} className="mt-8 rounded-full border-2 border-[#141E19] bg-white px-6 py-2.5 text-sm font-bold shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none">
+        <button type="button" onClick={resetAll} className="mt-8 inline-flex min-h-11 items-center rounded-full border-2 border-[#141E19] bg-white px-6 py-2.5 text-sm font-bold shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none">
           Selesai
         </button>
       </div>
@@ -1011,7 +1021,7 @@ export function PemilihPortal() {
                 Ganti Suara Saya (Re-vote)
               </button>
             </div>
-            <p className="mt-4 max-w-md text-xs leading-relaxed text-[#7A8881]">
+            <p className="mt-4 max-w-md text-xs leading-relaxed text-[#5A665F]">
               <strong className="text-[#141E19]">Kunci Suaraku</strong> menutup kemampuan ganti suara permanen — cocok bila
               Anda yakin dan ingin melindungi suara dari tekanan pihak lain. Tanpa dikunci, token tetap bisa dipakai ganti
               suara sampai pemungutan ditutup.
@@ -1077,7 +1087,7 @@ export function PemilihPortal() {
         </div>
 
         {submitError && (
-          <div className="mb-5 flex items-start gap-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3" role="alert">
+          <div className="mb-5 flex items-start gap-2 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] px-4 py-3" role="alert">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" />
             <p className="text-sm font-semibold text-[#842029]">{submitError}</p>
           </div>
@@ -1092,12 +1102,12 @@ export function PemilihPortal() {
               <div key={b.category} className="tactile-card flex flex-col p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <span
-                    className="rounded-full border-2 border-[#141E19] px-3 py-1 text-[11px] font-extrabold text-white"
-                    style={{ background: b.color }}
+                    className="rounded-full border-2 border-[#141E19] px-3 py-1 text-[11px] font-extrabold"
+                    style={{ background: textOn(b.color).surface, color: textOn(b.color).text }}
                   >
                     {i + 1}. {b.category === "HIMA" ? `HIMA ${session?.studyProgramId}` : stepLabel(b.category, session?.studyProgramId ?? "")}
                   </span>
-                  <span className="font-mono-tabular text-[11px] text-[#7A8881]">{b.stepTitle}</span>
+                  <span className="font-mono-tabular text-[11px] text-[#5A665F]">{b.stepTitle}</span>
                 </div>
                 {isBlank ? (
                   <div className="flex items-center gap-3">
@@ -1178,7 +1188,7 @@ export function PemilihPortal() {
             <div
               role="timer"
               aria-label="Sisa waktu sesi bilik suara"
-              className={`flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-tabular text-sm font-bold ${timeCritical ? "border-[#E05A47] bg-[#FDE8E5] text-[#842029] pulse-terra" : "border-[#141E19] bg-white"}`}
+              className={`flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-tabular text-sm font-bold ${timeCritical ? "border-[#C94A2F] bg-[#FDE8E5] text-[#842029] pulse-terra" : "border-[#141E19] bg-white"}`}
             >
               <Timer className="h-4 w-4" />
               {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
@@ -1229,7 +1239,7 @@ export function PemilihPortal() {
             type="button"
             onClick={() => setDraftRestored(false)}
             aria-label="Tutup pemberitahuan draf"
-            className="rounded-full border border-[#0F766E] px-2 text-[13px] font-extrabold leading-6 text-[#0F766E]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#0F766E] text-[13px] font-extrabold text-[#0F766E]"
           >
             ×
           </button>
@@ -1244,7 +1254,7 @@ export function PemilihPortal() {
             if (Object.keys(selections).length > 0) setExitConfirmOpen(true);
             else resetAll();
           }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-white px-3 py-1.5 text-xs font-bold text-[#4A5851] transition-colors hover:border-[#141E19] hover:text-[#141E19]"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden />
           Keluar Bilik
@@ -1252,7 +1262,7 @@ export function PemilihPortal() {
         <button
           type="button"
           onClick={() => setHelpOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#141E19] bg-[#FEF5D6] px-3 py-1 text-xs font-extrabold text-[#141E19] shadow-[2px_2px_0px_#141E19] transition-all hover:-translate-y-0.5"
         >
           <HelpCircle className="h-3.5 w-3.5" aria-hidden />
           Panduan
@@ -1264,10 +1274,11 @@ export function PemilihPortal() {
             <li key={b.category} className="flex items-center">
               <span
                 className={`flex items-center gap-2 rounded-full border-2 px-3.5 py-2 text-xs font-extrabold tracking-wide transition-colors ${
-                  i === step ? "text-white" : i < step ? "text-[#0F5132]" : "text-[#7A8881]"
+                  i < step ? "text-[#0F5132]" : i === step ? "" : "text-[#5A665F]"
                 }`}
                 style={{
-                  background: i === step ? b.color : i < step ? "#DCFCE7" : "#FFFFFF",
+                  background: i === step ? textOn(b.color).surface : i < step ? "#DCFCE7" : "#FFFFFF",
+                  color: i === step ? textOn(b.color).text : undefined,
                   borderColor: "#141E19",
                 }}
               >
@@ -1283,8 +1294,12 @@ export function PemilihPortal() {
       {/* Header banner dinamis per surat suara */}
       <header
         key={`hdr-${current.category}`}
-        className="anim-slide mb-6 overflow-hidden rounded-[14px] border-2 border-[#141E19] px-5 py-4 text-white sm:px-6 sm:py-5"
-        style={{ background: current.color, boxShadow: "4px 4px 0px #141E19" }}
+        className="anim-slide mb-6 overflow-hidden rounded-[14px] border-2 border-[#141E19] px-5 py-4 sm:px-6 sm:py-5"
+        style={{
+          background: textOn(current.color).surface,
+          color: textOn(current.color).text,
+          boxShadow: "4px 4px 0px #141E19",
+        }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1355,7 +1370,7 @@ export function PemilihPortal() {
           <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">KEMBALI</span>
         </button>
 
-        <p className="hidden text-xs font-semibold text-[#7A8881] sm:block">
+        <p className="hidden text-xs font-semibold text-[#5A665F] sm:block">
           {canProceed ? "Pilihan tersimpan — lanjut" : "Pilih paslon atau Suara Kosong"}
         </p>
 
@@ -1399,7 +1414,7 @@ export function PemilihPortal() {
                 setExitConfirmOpen(false);
                 resetAll();
               }}
-              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+              className="border-2 border-[#141E19] bg-[#C94A2F] font-extrabold text-white hover:bg-[#A93A25]"
             >
               Ya, Keluar Bilik
             </AlertDialogAction>

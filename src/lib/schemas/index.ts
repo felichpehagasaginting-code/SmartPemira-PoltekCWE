@@ -68,6 +68,15 @@ export const loginSchema = z
   .object({
     username: z.string({ message: "Username wajib diisi." }).trim().min(1, "Username wajib diisi.").max(32, "Username maksimal 32 karakter."),
     password: z.string({ message: "Password wajib diisi." }).min(1, "Password wajib diisi.").max(128, "Password maksimal 128 karakter."),
+    totpCode: z.string().max(32, "Kode 2FA tidak valid.").optional(),
+  })
+  .strict();
+
+export const twoFactorSchema = z
+  .object({
+    action: z.enum(["setup", "enable", "disable"], { message: "Aksi 2FA tidak dikenal." }),
+    code: z.string().max(32, "Kode 2FA tidak valid.").optional(),
+    password: z.string().max(128).optional(),
   })
   .strict();
 
@@ -127,6 +136,47 @@ export const operatorPatchSchema = z
   })
   .strict();
 
+// ---------- Kandidat / Paslon ----------
+const candidateMissionsSchema = z.union([
+  z.array(z.string().max(500)).max(30, "Maksimal 30 butir misi."),
+  z.string().max(5000),
+]);
+
+export const candidateCreateSchema = z
+  .object({
+    category: z.enum(["PRESMA", "DPM", "HIMA"], { message: "Kategori paslon wajib dipilih (PRESMA/DPM/HIMA)." }),
+    studyProgramId: z.string().trim().max(20).nullable().optional(),
+    number: z.number().int("Nomor urut harus berupa angka positif.").positive("Nomor urut harus berupa angka positif."),
+    presidentName: z.string().trim().min(2, "Nama calon ketua/presma wajib diisi minimal 2 karakter.").max(120),
+    viceName: z.string().trim().max(120).nullable().optional(),
+    secondViceName: z.string().trim().max(120).nullable().optional(),
+    vision: z.string().trim().min(5, "Visi paslon wajib diisi minimal 5 karakter.").max(2000),
+    missions: candidateMissionsSchema.optional(),
+    photoAccent: z.string().max(20).optional(),
+  })
+  .strict();
+
+export const candidateUpdateSchema = z
+  .object({
+    category: z.enum(["PRESMA", "DPM", "HIMA"]).optional(),
+    studyProgramId: z.string().trim().max(20).nullable().optional(),
+    number: z.number().int().positive().optional(),
+    presidentName: z.string().trim().min(2).max(120).optional(),
+    viceName: z.string().trim().max(120).nullable().optional(),
+    secondViceName: z.string().trim().max(120).nullable().optional(),
+    vision: z.string().trim().min(5).max(2000).optional(),
+    missions: candidateMissionsSchema.optional(),
+    photoAccent: z.string().max(20).optional(),
+  })
+  .strict();
+
+// ---------- Pengaturan eleksi ----------
+export const adminSettingsSchema = z
+  .object({
+    action: z.enum(["TOGGLE_FREEZE", "TOGGLE_VOTING"], { message: "Aksi tidak dikenal." }),
+  })
+  .strict();
+
 export const resetPasswordOperatorSchema = z
   .object({
     // Sandi sementara dibuat petugas ITPO; wajib diganti pemilik akun saat login.
@@ -156,12 +206,54 @@ export const itpoResetPreviewSchema = z
 export const incidentSchema = z
   .object({
     reporterName: z.string().trim().min(2, "Nama pelapor minimal 2 karakter.").max(80),
-    reporterNim: z.string().trim().min(5, "NIM minimal 5 karakter.").max(20),
+    reporterNim: z
+      .preprocess((v) => (typeof v === "string" && v.trim() === "" ? "-" : v), z.string().trim().min(1).max(20))
+      .optional()
+      .default("-"),
     incidentType: z.enum(["PELANGGARAN_KAMPANYE", "KECURANGAN_TPS", "MALFUNGSI_SISTEM", "LAINNYA"], {
       message: "Jenis insiden tidak dikenal.",
     }),
     location: z.string().trim().min(2, "Lokasi wajib diisi.").max(120),
     description: z.string().trim().min(10, "Deskripsi minimal 10 karakter.").max(2000),
+  })
+  .strict();
+
+export const alertAckSchema = z
+  .object({
+    alertId: z.string().trim().min(1, "alertId wajib.").max(120),
+  })
+  .strict();
+
+export const panwasluTriageSchema = z
+  .object({
+    incidentId: uuidSchema.optional(),
+    ticketNumber: z.string().trim().min(1).max(40).optional(),
+    title: z.string().trim().max(200).optional(),
+    description: z.string().max(5000).optional(),
+    location: z.string().trim().max(120).optional(),
+    reporterRole: z.string().trim().max(40).optional(),
+    reporterNim: z.string().trim().max(20).optional(),
+    saveVerdict: z.boolean().optional().default(false),
+  })
+  .strict();
+
+// ---------- Berita Acara (Multi-Signature Ed25519) ----------
+export const BA_SIGNER_ROLE_KEYS = [
+  "KPUM_CHAIR",
+  "PANWASLU_CHAIR",
+  "WITNESS_PASLON_01",
+  "WITNESS_PASLON_02",
+  "DPM_REPRESENTATIVE",
+] as const;
+
+export const multisigSignSchema = z
+  .object({
+    role: z.enum(BA_SIGNER_ROLE_KEYS, { message: "Role penandatangan tidak valid." }),
+    signerName: z.string().trim().max(120).optional(),
+    signerNim: z.string().trim().max(40).optional(),
+    publicKeyPem: z.string().max(4000).optional(),
+    signatureB64: z.string().max(400).optional(),
+    autoSignWithNewKey: z.boolean().optional(),
   })
   .strict();
 

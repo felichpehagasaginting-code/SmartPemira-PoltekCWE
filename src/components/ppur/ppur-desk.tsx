@@ -24,6 +24,7 @@ import {
 import { ErrorRetryCard, LiveSyncBadge } from "@/components/shared/ux-primitives";
 import { usePolling } from "@/hooks/use-polling";
 import type { PpurVotersResponse, VoterRow } from "@/lib/types";
+import { textOn } from "@/lib/utils/contrast";
 import { AlertTriangle, BadgeCheck, Ban, Clock, IdCard, Printer, RefreshCw, Search, ShieldAlert, Timer, UserRoundCheck, X } from "lucide-react";
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
@@ -230,7 +231,7 @@ export function PpurDesk() {
             className="mt-4 flex gap-2"
           >
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#7A8881]" aria-hidden />
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5A665F]" aria-hidden />
               <Input
                 ref={searchRef}
                 value={query}
@@ -250,7 +251,7 @@ export function PpurDesk() {
                   }}
                   aria-label="Bersihkan pencarian"
                   title="Bersihkan pencarian (Esc)"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#7A8881] hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#5A665F] hover:bg-[#EAE6DF] hover:text-[#141E19]"
                 >
                   <X className="h-4 w-4" aria-hidden />
                 </button>
@@ -323,7 +324,7 @@ export function PpurDesk() {
                   <tr><td colSpan={5} className="p-4"><Skeleton className="h-8 w-full" /></td></tr>
                 )}
                 {rows.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#7A8881]">Tidak ada pemilih yang cocok.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-[#5A665F]">Tidak ada pemilih yang cocok.</td></tr>
                 )}
                 {rows.map((v) => (
                   <tr
@@ -334,8 +335,8 @@ export function PpurDesk() {
                     <td className="px-4 py-2.5 font-semibold text-[#141E19]">{v.name}</td>
                     <td className="px-4 py-2.5">
                       <span
-                        className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-                        style={{ background: v.studyProgramColor }}
+                        className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        style={{ background: textOn(v.studyProgramColor).surface, color: textOn(v.studyProgramColor).text }}
                       >
                         {v.studyProgramId}
                       </span>
@@ -368,7 +369,7 @@ export function PpurDesk() {
             <div className="mt-6 flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D8D3C8] bg-[#F6F4EE] px-6 py-12 text-center">
               <IdCard className="mb-3 h-10 w-10 text-[#C9C3B6]" />
               <p className="text-sm font-semibold text-[#4A5851]">Pilih seorang pemilih dari tabel</p>
-              <p className="mt-1 text-xs text-[#7A8881]">Verifikasi identitas fisik KTM/KRS sebelum menerbitkan token.</p>
+              <p className="mt-1 text-xs text-[#5A665F]">Verifikasi identitas fisik KTM/KRS sebelum menerbitkan token.</p>
             </div>
           ) : (
             <div className="mt-4 space-y-4">
@@ -381,11 +382,11 @@ export function PpurDesk() {
                   <StatusBadge status={selected.status} />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white" style={{ background: selected.studyProgramColor }}>
+                  <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold" style={{ background: textOn(selected.studyProgramColor).surface, color: textOn(selected.studyProgramColor).text }}>
                     {selected.studyProgramId}
                   </span>
                   <span className="text-xs text-[#4A5851]">{selected.studyProgramName}</span>
-                  <span className="text-xs text-[#7A8881]">• Angkatan {selected.angkatan}</span>
+                  <span className="text-xs text-[#5A665F]">• Angkatan {selected.angkatan}</span>
                 </div>
               </div>
 
@@ -418,7 +419,7 @@ export function PpurDesk() {
                         type="button"
                         disabled={revoking || revokeCode.length !== 6}
                         onClick={() => setRevokeConfirmOpen(true)}
-                        className="flex h-11 items-center gap-1.5 rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] px-4 text-[12px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                        className="flex h-11 items-center gap-1.5 rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] px-4 text-[12px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 disabled:opacity-50"
                       >
                         {revoking ? "MEMPROSES…" : "CABUT & PULIHKAN"}
                       </button>
@@ -433,7 +434,7 @@ export function PpurDesk() {
               ) : (
                 <>
                   {issueError && (
-                    <div className="flex items-start gap-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] px-4 py-3" role="alert">
+                    <div className="flex items-start gap-2 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] px-4 py-3" role="alert">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" />
                       <p className="text-[13px] font-semibold text-[#842029]">{issueError}</p>
                     </div>
@@ -462,7 +463,7 @@ export function PpurDesk() {
 
           {/* ---------- Kartu Token Terbit (slip + QR Portal Pemilih) ---------- */}
           {issued && (
-            <div className={`print-area mt-5 rounded-[12px] border-2 p-5 ${expired ? "border-[#E05A47] bg-[#FDE8E5]" : "border-[#141E19] bg-[#FEF5D6]"}`}>
+            <div className={`print-area mt-5 rounded-[12px] border-2 p-5 ${expired ? "border-[#C94A2F] bg-[#FDE8E5]" : "border-[#141E19] bg-[#FEF5D6]"}`}>
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#8A5200]">
                   Slip Token — Rantai {issued.studyProgramId}
@@ -495,7 +496,7 @@ export function PpurDesk() {
               <div className="no-print mt-4">
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE6DF]">
                   <div
-                    className={`h-full transition-all duration-500 ${remainingMs < 120_000 ? "bg-[#E05A47]" : "bg-[#F2B705]"}`}
+                    className={`h-full transition-all duration-500 ${remainingMs < 120_000 ? "bg-[#C94A2F]" : "bg-[#F2B705]"}`}
                     style={{ width: `${expired ? 0 : pctLeft}%` }}
                   />
                 </div>
@@ -537,10 +538,10 @@ export function PpurDesk() {
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#0F5132]">Selesai</p>
             </div>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#7A8881]">
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#5A665F]">
             <BadgeCheck className="h-3.5 w-3.5" /> Terverifikasi sesuai Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#7A8881]">
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#5A665F]">
             <Clock className="h-3.5 w-3.5" /> Sinkron otomatis tiap 5 detik.
           </p>
         </div>
@@ -563,7 +564,7 @@ export function PpurDesk() {
                 setRevokeConfirmOpen(false);
                 void revokeToken();
               }}
-              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+              className="border-2 border-[#141E19] bg-[#C94A2F] font-extrabold text-white hover:bg-[#A93A25]"
             >
               Ya, Cabut Token
             </AlertDialogAction>

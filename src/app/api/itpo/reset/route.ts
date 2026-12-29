@@ -11,6 +11,8 @@ import { db } from "@/lib/db";
 import { requireRole, verifyPassword } from "@/lib/server/auth";
 import { clientIp, generalLimit } from "@/lib/server/rate-limit";
 import { getResetStatus, sealAndReset, type ResetMode } from "@/lib/db/reset-service";
+import { readJson } from "@/lib/server/validate";
+import { itpoResetSchema } from "@/lib/schemas";
 
 export async function GET() {
   const gate = await requireRole(["ITPO"]);
@@ -24,28 +26,12 @@ export async function POST(req: NextRequest) {
   if ("error" in gate) return gate.error;
   const session = gate.session;
 
-  let body: { mode?: string; newPeriodLabel?: string; confirmPhrase?: string; password?: string; note?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, code: "BAD_REQUEST", message: "Body tidak valid." }, { status: 400 });
-  }
+  const parsed = await readJson(req, itpoResetSchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   const mode = body.mode as ResetMode;
-  if (mode !== "DEMO" && mode !== "NEW_PERIOD") {
-    return NextResponse.json(
-      { ok: false, code: "BAD_MODE", message: "Mode reset tidak dikenal (DEMO / NEW_PERIOD)." },
-      { status: 400 }
-    );
-  }
-
   const newPeriodLabel = (body.newPeriodLabel ?? "").trim().slice(0, 80);
-  if (newPeriodLabel.length < 3) {
-    return NextResponse.json(
-      { ok: false, code: "BAD_LABEL", message: "Label periode baru wajib diisi (min. 3 karakter)." },
-      { status: 400 }
-    );
-  }
 
   // Frasa konfirmasi: harus mengetik "RESET PEMIRA" persis (spasi tunggal,
   // tidak peka huruf besar-kecil — frasa tampil jelas di layar).

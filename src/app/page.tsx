@@ -184,7 +184,7 @@ export default function Home() {
           ? "bg-[#3F4743]"
           : session.role === "SAKSI"
             ? "bg-[#2B50AA]"
-            : "bg-[#E05A47]";
+            : "bg-[#C94A2F]";
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F4EE]">
@@ -203,7 +203,7 @@ export default function Home() {
               <p className="font-display text-lg font-extrabold leading-none tracking-[-0.02em] text-[#141E19]">
                 SMART PEMIRA
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A8881]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A665F]">
                 Poltek CWE • IKM
               </p>
             </div>
@@ -293,7 +293,7 @@ export default function Home() {
                   onClick={dismissBanner}
                   aria-label="Tutup informasi ini"
                   title="Tutup banner"
-                  className="shrink-0 rounded-full p-1 text-[#7A8881] transition-colors hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                  className="shrink-0 rounded-full p-1 text-[#5A665F] transition-colors hover:bg-[#EAE6DF] hover:text-[#141E19]"
                 >
                   <X className="h-4 w-4" aria-hidden />
                 </button>
@@ -365,7 +365,7 @@ export default function Home() {
       {/* ================= FOOTER (sticky) ================= */}
       <footer className="mt-auto border-t border-[#D8D3C8] bg-[#F6F4EE]">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6">
-          <p className="text-[12px] font-semibold text-[#7A8881]">
+          <p className="text-[12px] font-semibold text-[#5A665F]">
             {APP_CONSTANTS.appName} — {APP_CONSTANTS.institute} • {APP_CONSTANTS.legalBasis}
           </p>
           <div className="flex items-center gap-4">
@@ -408,7 +408,7 @@ export default function Home() {
 function AccessDenied({ role }: { role: string }) {
   return (
     <div className="mx-auto max-w-lg py-16 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#141E19] bg-[#FDE8E5] text-[#E05A47]">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#141E19] bg-[#FDE8E5] text-[#C94A2F]">
         <Ban className="h-7 w-7" aria-hidden />
       </div>
       <h2 className="mt-4 font-display text-xl font-extrabold text-[#141E19]">Akses Ditolak (403)</h2>

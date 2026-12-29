@@ -6,6 +6,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { candidateUpdateSchema } from "@/lib/schemas";
 
 export async function GET(
   _req: Request,
@@ -58,6 +60,8 @@ export async function PUT(
   const gate = await requireRole(["KPUM", "ITPO"]);
   if ("error" in gate) return gate.error;
   const session = gate.session;
+  const parsed = await readJson(req, candidateUpdateSchema);
+  if (!parsed.ok) return parsed.response;
 
   try {
     const { id } = await params;
@@ -70,7 +74,6 @@ export async function PUT(
       return NextResponse.json({ ok: false, message: "Entitas Kotak/Suara Kosong sistem tidak dapat diubah." }, { status: 400 });
     }
 
-    const body = await req.json();
     const {
       number,
       presidentName,
@@ -80,7 +83,7 @@ export async function PUT(
       missions,
       photoAccent,
       studyProgramId,
-    } = body ?? {};
+    } = parsed.data;
 
     const updateData: Record<string, unknown> = {};
 

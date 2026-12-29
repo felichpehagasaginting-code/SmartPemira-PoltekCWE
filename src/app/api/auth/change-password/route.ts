@@ -5,8 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword, invalidateOperatorSessionCache, requireRole, SESSION_COOKIE, verifyPassword } from "@/lib/server/auth";
 import { generalLimit } from "@/lib/server/rate-limit";
-
-const MIN_LENGTH = 8;
+import { readJson } from "@/lib/server/validate";
+import { changePasswordSchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"]);
@@ -23,22 +23,10 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const { currentPassword, newPassword, confirmPassword } = body as {
-      currentPassword?: string;
-      newPassword?: string;
-      confirmPassword?: string;
-    };
+    const parsed = await readJson(req, changePasswordSchema);
+    if (!parsed.ok) return parsed.response;
+    const { currentPassword, newPassword, confirmPassword } = parsed.data;
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      return NextResponse.json({ ok: false, message: "Semua kolom password wajib diisi." }, { status: 400 });
-    }
-    if (newPassword.length < MIN_LENGTH) {
-      return NextResponse.json(
-        { ok: false, message: `Password baru minimal ${MIN_LENGTH} karakter.` },
-        { status: 400 }
-      );
-    }
     if (newPassword !== confirmPassword) {
       return NextResponse.json({ ok: false, message: "Konfirmasi password baru tidak cocok." }, { status: 400 });
     }

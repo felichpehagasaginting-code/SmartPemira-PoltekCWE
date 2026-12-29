@@ -10,6 +10,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword, requireRole, type Role } from "@/lib/server/auth";
 import { generalLimit } from "@/lib/server/rate-limit";
+import { readJson } from "@/lib/server/validate";
+import { operatorCreateSchema } from "@/lib/schemas";
 
 const VALID_ROLES: Role[] = ["KPUM", "PPUR", "PANWASLU", "SAKSI", "ITPO"];
 
@@ -48,29 +50,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, message: "Terlalu sering membuat akun. Tunggu sejenak." }, { status: 429 });
   }
 
-  try {
-    const body = await req.json();
-    const username = String(body?.username ?? "").trim().toLowerCase();
-    const fullName = String(body?.fullName ?? "").trim();
-    const role = String(body?.role ?? "") as Role;
-    const password = String(body?.password ?? "");
-    const tpsId = body?.tpsId ? String(body.tpsId) : null;
+  const parsed = await readJson(req, operatorCreateSchema);
+  if (!parsed.ok) return parsed.response;
 
-    if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
-      return NextResponse.json(
-        { ok: false, message: "Username 3-24 karakter, hanya huruf kecil/angka/._-." },
-        { status: 400 }
-      );
-    }
-    if (!fullName || fullName.length > 80) {
-      return NextResponse.json({ ok: false, message: "Nama lengkap wajib diisi (maks 80 karakter)." }, { status: 400 });
-    }
-    if (!VALID_ROLES.includes(role)) {
-      return NextResponse.json({ ok: false, message: `Peran tidak valid. Pilihan: ${VALID_ROLES.join(", ")}.` }, { status: 400 });
-    }
-    if (password.length < 8) {
-      return NextResponse.json({ ok: false, message: "Password awal minimal 8 karakter." }, { status: 400 });
-    }
+  try {
+    const { username, fullName, role, password, tpsId: rawTpsId } = parsed.data;
+    const tpsId = rawTpsId ?? null;
+
     if (role === "PPUR" && tpsId) {
       const tps = await db.tps.findUnique({ where: { id: tpsId } });
       if (!tps) return NextResponse.json({ ok: false, message: "TPS tidak ditemukan." }, { status: 400 });

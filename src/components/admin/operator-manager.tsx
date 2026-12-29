@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 
 const ROLE_BADGE: Record<string, string> = {
-  ITPO: "bg-[#E05A47]",
+  ITPO: "bg-[#C94A2F]",
   KPUM: "bg-[#0F766E]",
   PPUR: "bg-[#1B7F4E]",
   PANWASLU: "bg-[#3F4743]",
@@ -143,7 +143,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
       {/* Header aksi */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] shadow-[3px_3px_0px_#141E19]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] shadow-[3px_3px_0px_#141E19]">
             <Users className="h-5 w-5 text-white" aria-hidden />
           </div>
           <div>
@@ -165,7 +165,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
       </div>
 
       {notice && (
-        <p className={`rounded-[10px] border px-4 py-2.5 text-[13px] font-semibold ${notice.ok ? "border-[#1B7F4E] bg-[#E6F4EC] text-[#0F5132]" : "border-[#E05A47] bg-[#FDE8E5] text-[#842029]"}`}>
+        <p className={`rounded-[10px] border px-4 py-2.5 text-[13px] font-semibold ${notice.ok ? "border-[#1B7F4E] bg-[#E6F4EC] text-[#0F5132]" : "border-[#C94A2F] bg-[#FDE8E5] text-[#842029]"}`}>
           {notice.text}
         </p>
       )}
@@ -188,7 +188,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
               {loading && !data ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-6">
-                    <div className="flex items-center gap-2 text-[#7A8881]">
+                    <div className="flex items-center gap-2 text-[#5A665F]">
                       <Loader2 className="h-4 w-4 animate-spin" /> Memuat akun…
                     </div>
                   </td>
@@ -206,7 +206,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                       {op.username === currentUsername && <span className="ml-2 rounded-full bg-[#F2B705] px-2 py-0.5 text-[9px] font-extrabold text-[#141E19]">ANDA</span>}
                     </td>
                     <td className="max-w-[220px] truncate px-4 py-3">{op.fullName}</td>
-                    <td className="hidden px-4 py-3 font-mono-tabular text-[12px] text-[#7A8881] md:table-cell">
+                    <td className="hidden px-4 py-3 font-mono-tabular text-[12px] text-[#5A665F] md:table-cell">
                       {op.lastLoginAt ? new Date(op.lastLoginAt).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
                     </td>
                     <td className="px-4 py-3">
@@ -216,7 +216,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                             <UserCheck className="h-3 w-3" /> AKTIF
                           </Badge>
                         ) : (
-                          <Badge className="gap-1 rounded-full border border-[#E05A47] bg-[#FDE8E5] text-[10px] font-extrabold text-[#842029]">
+                          <Badge className="gap-1 rounded-full border border-[#C94A2F] bg-[#FDE8E5] text-[10px] font-extrabold text-[#842029]">
                             <UserX className="h-3 w-3" /> NONAKTIF
                           </Badge>
                         )}
@@ -244,7 +244,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                           disabled={busy === op.id || op.username === currentUsername}
                           onClick={() => toggleActive(op)}
                           className={`flex h-8 items-center gap-1 rounded-full border-2 border-[#141E19] px-3 text-[10.5px] font-extrabold transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-30 ${
-                            op.isActive ? "bg-white text-[#E05A47]" : "bg-[#1B7F4E] text-white"
+                            op.isActive ? "bg-white text-[#C94A2F]" : "bg-[#1B7F4E] text-white"
                           }`}
                         >
                           {op.isActive ? <PowerOff className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
@@ -276,7 +276,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 </div>
                 <div className="text-left">
                   <DialogTitle className="font-display text-xl font-extrabold text-[#141E19]">Buat Akun Operator</DialogTitle>
-                  <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7A8881]">
+                  <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5A665F]">
                     Provisioning RBAC — PRD Bab 3
                   </DialogDescription>
                 </div>
@@ -354,7 +354,7 @@ export function OperatorManager({ currentUsername }: { currentUsername: string }
                 />
               </label>
               {createError && (
-                <p role="alert" className="rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+                <p role="alert" className="rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
                   {createError}
                 </p>
               )}

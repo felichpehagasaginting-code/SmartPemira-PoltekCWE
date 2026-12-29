@@ -113,10 +113,10 @@ export function ReceiptChecker() {
         <div
           role="status"
           className={`mt-4 flex items-start gap-3 rounded-[10px] border-2 px-4 py-3 ${
-            result.found ? "border-[#1B7F4E] bg-[#E6F4EC]" : "border-[#E05A47] bg-[#FDE8E5]"
+            result.found ? "border-[#1B7F4E] bg-[#E6F4EC]" : "border-[#C94A2F] bg-[#FDE8E5]"
           }`}
         >
-          {result.found ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B7F4E]" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#E05A47]" />}
+          {result.found ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B7F4E]" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C94A2F]" />}
           <div className="text-[13px] leading-relaxed">
             <p className={`font-extrabold ${result.found ? "text-[#0F5132]" : "text-[#842029]"}`}>
               {result.found ? "SUARA TERVERIFIKASI TERCATAT" : "TIDAK DITEMUKAN"}
@@ -188,7 +188,7 @@ export function BeritaAcaraVerifier({ plenoUnlocked }: { plenoUnlocked: boolean 
       </div>
 
       {!plenoUnlocked && !result && (
-        <p className="mt-3 rounded-[10px] border border-dashed border-[#D8D3C8] px-3 py-2 text-[12px] text-[#7A8881]">
+        <p className="mt-3 rounded-[10px] border border-dashed border-[#D8D3C8] px-3 py-2 text-[12px] text-[#5A665F]">
           Berita Acara final terbit setelah Sidang Pleno (FR-06.3). Verifikasi dan unduhan dapat dilakukan setelah kotak
           suara dibuka.
         </p>
@@ -209,16 +209,16 @@ export function BeritaAcaraVerifier({ plenoUnlocked }: { plenoUnlocked: boolean 
         <div
           role="status"
           className={`mt-4 rounded-[10px] border-2 px-4 py-3 ${
-            result.valid ? "border-[#1B7F4E] bg-[#E6F4EC]" : result.locked ? "border-[#D8D3C8] bg-[#F6F4EE]" : "border-[#E05A47] bg-[#FDE8E5]"
+            result.valid ? "border-[#1B7F4E] bg-[#E6F4EC]" : result.locked ? "border-[#D8D3C8] bg-[#F6F4EE]" : "border-[#C94A2F] bg-[#FDE8E5]"
           }`}
         >
           <div className="flex items-start gap-3">
             {result.valid ? (
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B7F4E]" />
             ) : result.locked ? (
-              <ShieldQuestion className="mt-0.5 h-5 w-5 shrink-0 text-[#7A8881]" />
+              <ShieldQuestion className="mt-0.5 h-5 w-5 shrink-0 text-[#5A665F]" />
             ) : (
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#E05A47]" />
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C94A2F]" />
             )}
             <div className="text-[13px] leading-relaxed">
               <p className={`font-extrabold ${result.valid ? "text-[#0F5132]" : result.locked ? "text-[#4A5851]" : "text-[#842029]"}`}>

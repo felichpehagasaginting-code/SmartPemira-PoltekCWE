@@ -108,7 +108,7 @@ export function ChangePasswordDialog({ open, onOpenChange, fullName, role, mustC
                   </div>
                   <div className="text-left">
                     <DialogTitle className="font-display text-xl font-extrabold tracking-[-0.02em] text-[#141E19]">{mustChange ? "Wajib Ganti Sandi" : "Ganti Password"}</DialogTitle>
-                    <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7A8881]">
+                    <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5A665F]">
                       {fullName.split(" — ")[0]} • {role}
                     </DialogDescription>
                   </div>
@@ -155,14 +155,14 @@ export function ChangePasswordDialog({ open, onOpenChange, fullName, role, mustC
                   />
                 </label>
                 {confirmPassword && newPassword.length >= MIN_LENGTH && (
-                  <p className={`flex items-center gap-1.5 text-[12px] font-bold ${matchOk ? "text-[#1B7F4E]" : "text-[#E05A47]"}`}>
+                  <p className={`flex items-center gap-1.5 text-[12px] font-bold ${matchOk ? "text-[#1B7F4E]" : "text-[#C94A2F]"}`}>
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
                     {matchOk ? "Konfirmasi cocok — siap disimpan." : "Belum cocok dengan password baru."}
                   </p>
                 )}
 
                 {error && (
-                  <p role="alert" className="rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+                  <p role="alert" className="rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
                     {error}
                   </p>
                 )}
@@ -215,8 +215,8 @@ export function ChangePasswordDialog({ open, onOpenChange, fullName, role, mustC
               </div>
               <h3 className="mt-3 font-display text-lg font-extrabold text-[#141E19]">Password Diganti</h3>
               <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-[#4A5851]">{success}</p>
-              <Loader2 className="mx-auto mt-4 h-4 w-4 animate-spin text-[#7A8881]" aria-hidden />
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A8881]">Kembali ke halaman login…</p>
+              <Loader2 className="mx-auto mt-4 h-4 w-4 animate-spin text-[#5A665F]" aria-hidden />
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5A665F]">Kembali ke halaman login…</p>
             </div>
           )}
         </div>

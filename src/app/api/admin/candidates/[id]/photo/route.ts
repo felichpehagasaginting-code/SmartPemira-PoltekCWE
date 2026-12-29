@@ -24,7 +24,27 @@ export async function POST(
       return NextResponse.json({ ok: false, message: "Kandidat tidak ditemukan." }, { status: 404 });
     }
 
-    const formData = await req.formData();
+    // Next.js membatasi body request (multipart) 10 MB secara default; beri
+    // ruang untuk boundary/field agar file sampai ke validasi ukuran di bawah.
+    const MAX_BODY_BYTES = 10 * 1024 * 1024;
+    const MAX_SIZE_BYTES = 9 * 1024 * 1024;
+    const declaredLength = Number(req.headers.get("content-length") ?? 0);
+    if (declaredLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { ok: false, message: "Ukuran file terlalu besar (maksimal 9 MB)." },
+        { status: 400 }
+      );
+    }
+
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return NextResponse.json(
+        { ok: false, message: "Berkas tidak terbaca atau terlalu besar (maksimal 9 MB)." },
+        { status: 400 }
+      );
+    }
     const role = formData.get("role") as string;
     const file = formData.get("file") as File | null;
 
@@ -40,11 +60,11 @@ export async function POST(
       return NextResponse.json({ ok: false, message: "File gambar tidak ditemukan." }, { status: 400 });
     }
 
-    // Batas longgar 20 MB (foto langsung dikompresi ke WebP portrait oleh sharp)
-    const MAX_SIZE_BYTES = 20 * 1024 * 1024;
+    // Foto dikompresi ke WebP portrait oleh sharp; batas 9 MB menyisakan ruang
+    // multipart di bawah plafon body 10 MB Next.js.
     if (file.size > MAX_SIZE_BYTES) {
       return NextResponse.json(
-        { ok: false, message: "Ukuran file terlalu besar (maksimal 20 MB)." },
+        { ok: false, message: "Ukuran file terlalu besar (maksimal 9 MB)." },
         { status: 400 }
       );
     }

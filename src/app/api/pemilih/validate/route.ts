@@ -10,11 +10,14 @@ import { expireStaleTokens } from "@/lib/db/ballot-service";
 import { BALLOT_CATEGORY_COLORS } from "@/lib/constants/election";
 import { getProdiMeta } from "@/lib/constants/study-programs";
 import { clientIp, checkCampusNatLimit } from "@/lib/server/rate-limit";
+import { readJson } from "@/lib/server/validate";
+import { tokenOnlySchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const rawToken = String(body?.token ?? "").trim().toUpperCase();
+    const parsed = await readJson(req, tokenOnlySchema);
+    if (!parsed.ok) return parsed.response;
+    const rawToken = parsed.data.token;
 
     // Anti-brute force sadar-NAT kampus:
     // Toleran hingga 300 req/menit per IP kampus bersama, namun maksimal 10 req/menit per token.
@@ -31,10 +34,6 @@ export async function POST(req: NextRequest) {
         { ok: false, message: pesan },
         { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
       );
-    }
-
-    if (rawToken.length !== 6) {
-      return NextResponse.json({ ok: false, message: "Token harus 6 karakter." }, { status: 400 });
     }
 
     const setting = await db.electionSetting.findUnique({ where: { id: "main" } });

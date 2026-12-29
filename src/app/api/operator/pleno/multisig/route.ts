@@ -6,6 +6,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { multisigSignSchema } from "@/lib/schemas";
 import { getTallyReport } from "@/lib/db/tally-service";
 import {
   buildBaCanonical,
@@ -25,6 +27,13 @@ import {
   type BaSignatureEntry,
   type BaSignerRole,
 } from "@/lib/crypto/multisig";
+
+/** Penolakan penandatanganan yang harus jadi 4xx, bukan 500. */
+class SignerDenied extends Error {
+  constructor(message: string, public readonly status = 403) {
+    super(message);
+  }
+}
 
 export async function GET() {
   const gate = await requireRole(["KPUM", "PANWASLU", "SAKSI", "ITPO"]);
@@ -71,7 +80,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireRole(["KPUM", "PANWASLU", "SAKSI", "ITPO"]);
+  // ITPO adalah admin teknis, BUKAN aktor elektoral — tidak berwenang
+  // menandatangani Berita Acara (kuorum jadi tidak bermakna bila admin bisa
+  // mengisi slot mana pun).
+  const gate = await requireRole(["KPUM", "PANWASLU", "SAKSI"]);
   if ("error" in gate) return gate.error;
 
   const setting = await db.electionSetting.findUnique({ where: { id: "main" } });
@@ -86,10 +98,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const parsed = await readJson(req, multisigSignSchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
     const role = body.role as BaSignerRole;
-    const signerName = (body.signerName ?? gate.session.fullName ?? "").trim();
-    const signerNim = (body.signerNim ?? gate.session.username ?? "").trim();
+    let signerName = (body.signerName ?? gate.session.fullName ?? "").trim();
+    let signerNim = (body.signerNim ?? gate.session.username ?? "").trim();
     const autoSignWithNewKey = Boolean(body.autoSignWithNewKey);
 
     if (!ALL_BA_SIGNER_ROLES.includes(role)) {
@@ -125,6 +139,12 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
+    // Identitas saksi terikat pada akun yang login — bukan isian bebas, supaya
+    // satu akun tidak bisa mengaku sebagai saksi paslon lain.
+    if (operatorRole === "SAKSI") {
+      signerName = gate.session.fullName;
+      signerNim = gate.session.username;
+    }
 
     if (!signerName || !signerNim) {
       return NextResponse.json(
@@ -132,6 +152,34 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Fasilitas demo: server membuat keypair lalu menandatangani. Di produksi
+    // private key tidak boleh lahir di server — tanda tangan harus dari
+    // perangkat penandatangan (publicKeyPem + signatureB64).
+    if (autoSignWithNewKey && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { ok: false, message: "Auto-sign hanya tersedia di mode demo. Kirim publicKeyPem dan signatureB64 yang dibuat di perangkat penandatangan." },
+        { status: 400 }
+      );
+    }
+
+    // Satu slot = satu penandatangan; satu akun saksi = satu identitas.
+    const assertSignerAllowed = (current: BaSignatureEntry[]) => {
+      const owner = current.find((s) => s.role === role);
+      if (owner && owner.signerNim !== signerNim) {
+        throw new SignerDenied(
+          `Slot ${BA_SIGNER_ROLES[role]?.label ?? role} sudah ditandatangani oleh ${owner.signerName}.`,
+          409
+        );
+      }
+      if (operatorRole === "SAKSI" && current.some((s) => s.signerNim === signerNim && s.role !== role)) {
+        throw new SignerDenied(
+          "Akun saksi ini sudah mewakili satu identitas lain. Satu akun hanya boleh menandatangani satu slot.",
+          403
+        );
+      }
+    };
+    assertSignerAllowed(parseSignaturesJson(setting.baSignaturesJson));
 
     // Hitung kanonikal terkini
     const tally = await getTallyReport();
@@ -192,6 +240,7 @@ export async function POST(req: NextRequest) {
         throw new Error("Pleno belum dibuka atau Pleno Vault terkunci kembali.");
       }
       const currentSignatures = parseSignaturesJson(freshSetting.baSignaturesJson);
+      assertSignerAllowed(currentSignatures);
       const updated = upsertSignatureEntry(currentSignatures, newEntry);
       const updatedJson = serializeSignaturesJson(updated);
 
@@ -215,12 +264,16 @@ export async function POST(req: NextRequest) {
       ok: true,
       message: `Tanda tangan untuk ${BA_SIGNER_ROLES[role]?.label ?? role} (${signerName}) berhasil dibubuhkan.`,
       entry: newEntry,
-      generatedPrivateKeyPem,
+      // Hanya mode demo yang pernah menghasilkan private key di server.
+      generatedPrivateKeyPem: process.env.NODE_ENV === "production" ? undefined : generatedPrivateKeyPem,
       signatures: updatedSignatures,
       verification,
       quorumMet: verification.quorumMet,
     });
   } catch (err) {
+    if (err instanceof SignerDenied) {
+      return NextResponse.json({ ok: false, message: err.message }, { status: err.status });
+    }
     const msg = err instanceof Error ? err.message : "Kesalahan server internal";
     return NextResponse.json({ ok: false, message: msg }, { status: 500 });
   }

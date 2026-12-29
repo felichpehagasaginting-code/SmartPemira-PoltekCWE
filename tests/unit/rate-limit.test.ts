@@ -1,13 +1,14 @@
 // ============================================================
 // INVARIANT 4 — ANTI-BRUTE FORCE: 5 gagal → lockout; sukses menghapus penalti.
 // ============================================================
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   loginThrottle,
   recordLoginFailure,
   recordLoginSuccess,
   generalLimit,
   campusNatLimit,
+  clientIp,
   LOGIN_MAX_FAILS,
   LOGIN_FAIL_WINDOW_MS,
 } from "@/lib/server/rate-limit";
@@ -98,5 +99,42 @@ describe("Invariant: campusNatLimit (anti-false-429 pada shared campus Wi-Fi)", 
     const blocked = campusNatLimit("nat-test2", ip, token, { ipLimit: 100, tokenLimit: 3 });
     expect(blocked.allowed).toBe(false);
     expect(blocked.reason).toBe("TOKEN");
+  });
+});
+
+describe("Invariant: clientIp (tahan spoof X-Forwarded-For)", () => {
+  const ORIGINAL_HOPS = process.env.PEMIRA_TRUSTED_PROXY_HOPS;
+  afterEach(() => {
+    if (ORIGINAL_HOPS === undefined) delete process.env.PEMIRA_TRUSTED_PROXY_HOPS;
+    else process.env.PEMIRA_TRUSTED_PROXY_HOPS = ORIGINAL_HOPS;
+  });
+
+  it("default 1 hop: mengambil entri paling kanan (ditambahkan proxy), bukan yang dipalsukan klien", () => {
+    delete process.env.PEMIRA_TRUSTED_PROXY_HOPS;
+    const headers = new Headers({ "x-forwarded-for": "1.2.3.4, 10.0.0.7" });
+    expect(clientIp(headers)).toBe("10.0.0.7");
+  });
+
+  it("menghormati PEMIRA_TRUSTED_PROXY_HOPS=2 (CDN + reverse proxy)", () => {
+    process.env.PEMIRA_TRUSTED_PROXY_HOPS = "2";
+    const headers = new Headers({ "x-forwarded-for": "9.9.9.9, 203.0.113.5, 10.0.0.7" });
+    expect(clientIp(headers)).toBe("203.0.113.5");
+  });
+
+  it("PEMIRA_TRUSTED_PROXY_HOPS=0 (tanpa proxy): abaikan header forwarding sepenuhnya", () => {
+    process.env.PEMIRA_TRUSTED_PROXY_HOPS = "0";
+    const headers = new Headers({ "x-forwarded-for": "1.2.3.4", "x-real-ip": "1.2.3.4" });
+    expect(clientIp(headers)).toBe("lokal");
+  });
+
+  it("x-real-ip dipakai lebih dulu bila ada", () => {
+    delete process.env.PEMIRA_TRUSTED_PROXY_HOPS;
+    const headers = new Headers({ "x-forwarded-for": "1.2.3.4, 10.0.0.7", "x-real-ip": "10.0.0.8" });
+    expect(clientIp(headers)).toBe("10.0.0.8");
+  });
+
+  it("tanpa header forwarding: kunci tunggal 'lokal'", () => {
+    delete process.env.PEMIRA_TRUSTED_PROXY_HOPS;
+    expect(clientIp(new Headers())).toBe("lokal");
   });
 });

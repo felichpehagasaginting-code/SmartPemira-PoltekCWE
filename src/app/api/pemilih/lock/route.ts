@@ -4,6 +4,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lockBallot } from "@/lib/db/ballot-service";
 import { clientIp, generalLimit } from "@/lib/server/rate-limit";
+import { readJson } from "@/lib/server/validate";
+import { tokenOnlySchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,13 +17,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const token = String(body?.token ?? "").trim().toUpperCase();
-    if (token.length !== 6) {
-      return NextResponse.json({ ok: false, message: "Token harus 6 karakter." }, { status: 400 });
-    }
+    const parsed = await readJson(req, tokenOnlySchema);
+    if (!parsed.ok) return parsed.response;
 
-    const result = await lockBallot(token);
+    const result = await lockBallot(parsed.data.token);
     const status = result.ok ? 200 : result.code === "INVALID_TOKEN" ? 401 : result.code === "REVOKED_TOKEN" ? 403 : 400;
     return NextResponse.json(result, { status });
   } catch {

@@ -33,7 +33,7 @@ export default function GlobalError({
           perangkatmu.
         </p>
         {error.digest && (
-          <p style={{ fontFamily: "monospace", fontSize: 11, color: "#7A8881", margin: "0 0 20px" }}>
+          <p style={{ fontFamily: "monospace", fontSize: 11, color: "#5A665F", margin: "0 0 20px" }}>
             Kode gangguan: {error.digest}
           </p>
         )}

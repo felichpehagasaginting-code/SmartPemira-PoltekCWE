@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ErrorRetryCard, InfoTooltip, LiveSyncBadge } from "@/components/shared/ux-primitives";
+import { textOn } from "@/lib/utils/contrast";
 import { usePolling } from "@/hooks/use-polling";
 import type { AdminOverviewResponse } from "@/lib/types";
 import { toast } from "sonner";
@@ -65,7 +66,7 @@ function RealQr({ text, size = 132 }: { text: string; size?: number }) {
     };
   }, [text, size]);
   if (!dataUrl) {
-    return <Loader2 className="h-8 w-8 animate-spin text-[#7A8881]" />;
+    return <Loader2 className="h-8 w-8 animate-spin text-[#5A665F]" />;
   }
   return <img src={dataUrl} width={size} height={size} alt="QR verifikasi Berita Acara" className="rounded-[4px]" />;
 }
@@ -267,7 +268,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       <AlertCenter />
       {/* ---------- Bento Row: KPI ---------- */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#7A8881]">Ringkasan Operasional</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[#5A665F]">Ringkasan Operasional</p>
         <LiveSyncBadge mode="polling" lastUpdated={lastSyncedAt} onRefresh={() => void refresh()} refreshing={loading} />
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -278,7 +279,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
           { label: "Surat Suara Masuk", value: stats.ballots, cls: "text-[#0F766E]" },
         ].map((k) => (
           <div key={k.label} className="bento-card p-5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A8881]">{k.label}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F]">{k.label}</p>
             <p className={`mt-1 font-display text-4xl font-extrabold tabular-nums ${k.cls}`}>{k.value}</p>
           </div>
         ))}
@@ -286,7 +287,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
 
       {/* ---------- Status strip ---------- */}
       <div className="bento-card flex flex-wrap items-center gap-2.5 p-4">
-        <Badge variant="outline" className={`gap-1.5 border ${settings.emergencyFreeze ? "border-[#E05A47] bg-[#FDE8E5] text-[#842029]" : settings.votingOpen ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#D8D3C8] bg-[#EAE6DF] text-[#4A5851]"}`}>
+        <Badge variant="outline" className={`gap-1.5 border ${settings.emergencyFreeze ? "border-[#C94A2F] bg-[#FDE8E5] text-[#842029]" : settings.votingOpen ? "border-[#1B7F4E] bg-[#DCFCE7] text-[#0F5132]" : "border-[#D8D3C8] bg-[#EAE6DF] text-[#4A5851]"}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${settings.votingOpen && !settings.emergencyFreeze ? "bg-[#1B7F4E] live-dot" : "bg-current"}`} />
           {settings.emergencyFreeze ? "EMERGENCY FREEZE" : settings.votingOpen ? "PEMUNGUTAN AKTIF" : "PEMUNGUTAN DITUTUP"}
         </Badge>
@@ -300,7 +301,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
           </Badge>
         )}
         {chains && chains.length > 0 && (
-          <span className="text-xs text-[#7A8881]">
+          <span className="text-xs text-[#5A665F]">
             {chains.length} rantai online ({chains.map((c) => c.id).join(", ")}) • Total blok: <span className="font-mono-tabular">{stats.ballots}</span>
           </span>
         )}
@@ -326,7 +327,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       </div>
 
       {notice && (
-        <div className={`flex items-start gap-2 rounded-[10px] border-2 px-4 py-3 ${notice.ok ? "border-[#1B7F4E] bg-[#DCFCE7]" : "border-[#E05A47] bg-[#FDE8E5]"}`} role="status">
+        <div className={`flex items-start gap-2 rounded-[10px] border-2 px-4 py-3 ${notice.ok ? "border-[#1B7F4E] bg-[#DCFCE7]" : "border-[#C94A2F] bg-[#FDE8E5]"}`} role="status">
           {notice.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F5132]" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#842029]" />}
           <p className={`text-sm font-semibold ${notice.ok ? "text-[#0F5132]" : "text-[#842029]"}`}>{notice.text}</p>
         </div>
@@ -347,7 +348,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 onClick={() => doAction("TOGGLE_VOTING")}
                 className="flex h-13 w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-white py-3.5 text-sm font-extrabold shadow-[4px_4px_0px_#141E19] transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-[5px_5px_0px_#141E19] enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:opacity-40"
               >
-                {settings.votingOpen ? <PauseCircle className="h-5 w-5 text-[#E05A47]" /> : <PlayCircle className="h-5 w-5 text-[#1B7F4E]" />}
+                {settings.votingOpen ? <PauseCircle className="h-5 w-5 text-[#C94A2F]" /> : <PlayCircle className="h-5 w-5 text-[#1B7F4E]" />}
                 {settings.votingOpen ? "TUTUP PEMUNGUTAN SUARA" : "BUKA PEMUNGUTAN SUARA"}
               </button>
 
@@ -355,7 +356,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 type="button"
                 disabled={busy || settings.plenoUnlocked}
                 onClick={() => setFreezeConfirmOpen(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] py-3.5 text-sm font-extrabold text-[#842029] shadow-[4px_4px_0px_#E05A47] transition-all enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:opacity-40"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] py-3.5 text-sm font-extrabold text-[#842029] shadow-[4px_4px_0px_#C94A2F] transition-all enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:opacity-40"
               >
                 <ShieldAlert className="h-5 w-5" />
                 {settings.emergencyFreeze ? "CABUT EMERGENCY FREEZE" : "AKTIFKAN EMERGENCY FREEZE (FR-01.2)"}
@@ -401,13 +402,13 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                   BUKA KOTAK SUARA DIGITAL (PLENO UNLOCK)
                 </button>
                 {operatorRole && operatorRole !== "KPUM" && (
-                  <p className="mt-2 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2 text-[12px] font-semibold text-[#842029]">
+                  <p className="mt-2 rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[12px] font-semibold text-[#842029]">
                     Sesi Anda {operatorRole} — Pleno Unlocking hanya kewenangan Ketua KPUM (FR-06.3). Login sebagai <span className="font-mono">kpum</span> untuk mengeksekusi.
                   </p>
                 )}
               </>
             )}
-            <p className="mt-3 text-[11px] leading-relaxed text-[#7A8881]">
+            <p className="mt-3 text-[11px] leading-relaxed text-[#5A665F]">
               ⚠️ Aksi ini menutup pemungutan suara secara permanen dan mendekripsi distribusi suara untuk rekapitulasi sidang pleno.
             </p>
           </div>
@@ -498,7 +499,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                       type="button"
                       onClick={() => setDptQuery("")}
                       aria-label="Bersihkan pencarian DPT"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#7A8881] hover:bg-[#EAE6DF] hover:text-[#141E19]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#5A665F] hover:bg-[#EAE6DF] hover:text-[#141E19]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden />
                     </button>
@@ -576,7 +577,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                   <h3 className="font-display text-lg font-bold">
                     {cat === "PRESMA" ? "Presma & Wapresma (BEM)" : cat === "DPM" ? "Pimpinan DPM" : "Ketua Hima Prodi"}
                   </h3>
-                  <span className="text-[11px] font-bold text-[#7A8881]">
+                  <span className="text-[11px] font-bold text-[#5A665F]">
                     {list.length} Paslon Terdaftar
                   </span>
                 </div>
@@ -593,7 +594,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                       <div key={c.id} className="flex flex-col justify-between rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] p-4 shadow-[3px_3px_0px_#141E19]">
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#141E19] font-display text-sm font-extrabold text-white" style={{ background: c.photoAccent }}>
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#141E19] font-display text-sm font-extrabold" style={{ background: textOn(c.photoAccent).surface, color: textOn(c.photoAccent).text }}>
                               {String(c.number).padStart(2, "0")}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -602,7 +603,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                                   {c.studyProgramId}
                                 </span>
                               )}
-                              <span className="rounded-full border border-[#141E19]/30 bg-[#EAE6DF] px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#7A8881]">
+                              <span className="rounded-full border border-[#141E19]/30 bg-[#EAE6DF] px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#5A665F]">
                                 {cat}
                               </span>
                             </div>
@@ -614,7 +615,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                               <div key={idx} className="flex flex-1 flex-col items-center">
                                 <div
                                   className="relative w-full overflow-hidden rounded-[6px] border border-[#141E19] shadow-[1px_1px_0px_#141E19]"
-                                  style={{ aspectRatio: "3 / 4", background: c.photoAccent }}
+                                  style={{ aspectRatio: "3 / 4", background: textOn(c.photoAccent).surface }}
                                 >
                                   {m.photo ? (
                                     <img
@@ -623,12 +624,12 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                                       className="h-full w-full object-cover object-top"
                                     />
                                   ) : (
-                                    <div className="flex h-full w-full items-center justify-center font-display text-xs font-extrabold text-white">
+                                    <div className="flex h-full w-full items-center justify-center font-display text-xs font-extrabold" style={{ color: textOn(c.photoAccent).text }}>
                                       {m.name.split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase()}
                                     </div>
                                   )}
                                 </div>
-                                <span className="mt-1 text-center text-[9px] font-bold text-[#7A8881] line-clamp-1">
+                                <span className="mt-1 text-center text-[9px] font-bold text-[#5A665F] line-clamp-1">
                                   {m.role}
                                 </span>
                               </div>
@@ -653,7 +654,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                               setEditingCandidate(c);
                               setCandidateDialogOpen(true);
                             }}
-                            className="flex flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-[#141E19] bg-white hover:bg-[#EAE6DF] py-1.5 text-[11px] font-extrabold text-[#141E19] shadow-[1px_1px_0px_#141E19]"
+                            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-[#141E19] bg-white hover:bg-[#EAE6DF] py-1.5 text-[11px] font-extrabold text-[#141E19] shadow-[1px_1px_0px_#141E19]"
                           >
                             <Camera className="h-3 w-3" /> Kelola & Foto
                           </button>
@@ -662,7 +663,8 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                             disabled={deletingCandidateId === c.id}
                             onClick={() => setCandidateToDelete(c)}
                             title="Hapus Paslon"
-                            className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D95338] bg-white hover:bg-[#FCECE8] text-[#D95338] shadow-[1px_1px_0px_#D95338] transition-colors"
+                            aria-label={`Hapus paslon #${c.number} ${c.presidentName}`}
+                            className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#C94A2F] bg-white hover:bg-[#FCECE8] text-[#C94A2F] shadow-[1px_1px_0px_#C94A2F] transition-colors"
                           >
                             {deletingCandidateId === c.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -678,7 +680,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
               </div>
             );
           })}
-          <p className="text-[12px] text-[#7A8881]">
+          <p className="text-[12px] text-[#5A665F]">
             Nomor urut ditetapkan melalui sidang penetapan KPUM. Sistem otomatis menyediakan opsi SUARA KOSONG di akhir setiap surat suara (DPM, BEM, HIMA) — terhitung sebagai suara sah, tidak mungkin menjadi pemenang.
           </p>
         </div>
@@ -689,7 +691,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
         <div className="print-area bento-card p-8 md:p-10">
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7A8881]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5A665F]">
                 Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em]">
@@ -737,20 +739,20 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
             {/* Panel tanda tangan + seal QR asli (Rekomendasi #9) */}
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A8881]">Panel Status Tanda Tangan Digital</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A665F]">Panel Status Tanda Tangan Digital</p>
                 {baDoc && (
                   <>
                     <div className="flex items-center justify-between rounded-[8px] border border-[#1B7F4E] bg-[#F0FAF4] px-4 py-3">
                       <div>
                         <p className="text-[13px] font-bold">Ketua KPUM</p>
-                        <p className="text-[11px] text-[#7A8881]">{baDoc.signatories.kpum}</p>
+                        <p className="text-[11px] text-[#5A665F]">{baDoc.signatories.kpum}</p>
                       </div>
                       <span className="rounded-full border border-[#1B7F4E] bg-[#DCFCE7] px-2.5 py-1 text-[10px] font-bold text-[#0F5132]">TTD ELEKTRONIK ✓</span>
                     </div>
                     <div className="flex items-center justify-between rounded-[8px] border border-[#1B7F4E] bg-[#F0FAF4] px-4 py-3">
                       <div>
                         <p className="text-[13px] font-bold">Ketua Panwaslu</p>
-                        <p className="text-[11px] text-[#7A8881]">{baDoc.signatories.panwaslu}</p>
+                        <p className="text-[11px] text-[#5A665F]">{baDoc.signatories.panwaslu}</p>
                       </div>
                       <span className="rounded-full border border-[#1B7F4E] bg-[#DCFCE7] px-2.5 py-1 text-[10px] font-bold text-[#0F5132]">TTD ELEKTRONIK ✓</span>
                     </div>
@@ -764,7 +766,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 ))}
                 {baDoc && (
                   <div className="rounded-[8px] border border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#7A8881]">Tanda Tangan SHA-256 ({baDoc.algorithm})</p>
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5A665F]">Tanda Tangan SHA-256 ({baDoc.algorithm})</p>
                     <p className="mt-1 break-all font-mono text-[11px] leading-relaxed text-[#141E19]">{baDoc.signature}</p>
                   </div>
                 )}
@@ -772,7 +774,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
 
               <div className="flex flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-[#D8D3C8] bg-[#F6F4EE] p-6">
                 {baLoading ? (
-                  <Loader2 className="h-8 w-8 animate-spin text-[#7A8881]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#5A665F]" />
                 ) : baDoc ? (
                   <>
                     <div className="rounded-[8px] border-2 border-[#141E19] bg-white p-2 shadow-[3px_3px_0px_#141E19]">
@@ -781,7 +783,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                     <p className="text-center text-[11px] font-semibold text-[#4A5851]">
                       QR Verifikasi Publik — pindai untuk memeriksa keaslian dokumen
                       <br />
-                      <span className="font-mono-tabular text-[10px] text-[#7A8881]">
+                      <span className="font-mono-tabular text-[10px] text-[#5A665F]">
                         {baDoc.integrity.chains.filter((c) => c.valid).length}/{baDoc.integrity.chains.length} rantai sah • {baDoc.integrity.totalChecked} blok ✓ • Re-vote: {baDoc.revoteStats.tokensRevoted} token
                       </span>
                     </p>
@@ -799,7 +801,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                     </button>
                   </>
                 ) : (
-                  <p className="text-center text-[12px] text-[#7A8881]">Dokumen final & QR verifikasi terbit setelah Pleno Unlocking.</p>
+                  <p className="text-center text-[12px] text-[#5A665F]">Dokumen final & QR verifikasi terbit setelah Pleno Unlocking.</p>
                 )}
               </div>
             </div>
@@ -886,7 +888,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 setFreezeConfirmOpen(false);
                 void doAction("TOGGLE_FREEZE");
               }}
-              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+              className="border-2 border-[#141E19] bg-[#C94A2F] font-extrabold text-white hover:bg-[#A93A25]"
             >
               {settings.emergencyFreeze ? "Ya, Cabut Freeze" : "Ya, Aktifkan Freeze"}
             </AlertDialogAction>
@@ -911,7 +913,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                 setCandidateToDelete(null);
                 if (target) void executeDeleteCandidate(target);
               }}
-              className="border-2 border-[#141E19] bg-[#E05A47] font-extrabold text-white hover:bg-[#c54938]"
+              className="border-2 border-[#141E19] bg-[#C94A2F] font-extrabold text-white hover:bg-[#A93A25]"
             >
               Ya, Hapus Paslon
             </AlertDialogAction>

@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole, verifyPassword } from "@/lib/server/auth";
 import { publishAuthEvent } from "@/lib/server/bus";
+import { readJson } from "@/lib/server/validate";
+import { twoFactorSchema } from "@/lib/schemas";
 import {
   buildOtpauthUri,
   decryptTotpSecret,
@@ -50,7 +52,9 @@ export async function POST(req: NextRequest) {
   if (!operator) return NextResponse.json({ ok: false, message: "Akun tidak ditemukan." }, { status: 404 });
 
   try {
-    const body = (await req.json()) as { action?: string; code?: string; password?: string };
+    const parsed = await readJson(req, twoFactorSchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
     const masterSecret = await getMasterSecret();
 
     // ---------- SETUP: mulai pemasangan (boleh diulang; menimpa draft) ----------

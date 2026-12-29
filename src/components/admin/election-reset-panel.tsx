@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { usePolling } from "@/hooks/use-polling";
+import { textOn } from "@/lib/utils/contrast";
 import {
   AlertTriangle,
   Archive,
@@ -168,11 +169,11 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
   const plenoLocked = !status?.plenoUnlocked;
 
   return (
-    <div className="overflow-hidden rounded-[12px] border-2 border-[#E05A47] bg-white shadow-[4px_4px_0px_#E05A47]">
+    <div className="overflow-hidden rounded-[12px] border-2 border-[#C94A2F] bg-white shadow-[4px_4px_0px_#C94A2F]">
       {/* ===== Header bahaya ===== */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#E05A47] bg-[#FDE8E5] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#C94A2F] bg-[#FDE8E5] px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] shadow-[3px_3px_0px_#141E19]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] shadow-[3px_3px_0px_#141E19]">
             <Archive className="h-5 w-5 text-white" aria-hidden />
           </div>
           <div>
@@ -189,7 +190,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
           onClick={openWizard}
           disabled={plenoLocked || loading}
           title={plenoLocked ? "Hanya bisa dijalankan setelah Pleno Unlocking oleh KPUM" : "Mulai wizard segel & reset"}
-          className="flex h-11 items-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] px-5 text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 hover:bg-[#C94B3B] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+          className="flex h-11 items-center gap-2 rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] px-5 text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] transition-all hover:-translate-y-0.5 hover:bg-[#C94B3B] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
         >
           <ShieldAlert className="h-4 w-4" aria-hidden />
           SEGEL &amp; RESET PEMIRA
@@ -198,7 +199,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
 
       <div className="space-y-4 p-5">
         {plenoLocked && (
-          <p className="flex items-start gap-2 rounded-[10px] border border-[#E05A47] bg-[#FDE8E5] px-4 py-3 text-[13px] leading-relaxed text-[#842029]">
+          <p className="flex items-start gap-2 rounded-[10px] border border-[#C94A2F] bg-[#FDE8E5] px-4 py-3 text-[13px] leading-relaxed text-[#842029]">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             Kotak suara masih <strong>TERKUNCI</strong>. Segel &amp; reset hanya sah setelah Pleno Unlocking dilakukan
             KPUM (FR-06.3) — suara yang belum direkap tidak boleh dilenyuhkan. Setelah pleno terbuka dan berita acara
@@ -211,22 +212,22 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
             {/* ===== Status periode aktif ===== */}
             <div className="grid gap-3 md:grid-cols-3">
               <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7A8881]">Periode Aktif</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A665F]">Periode Aktif</p>
                 <p className="mt-1 font-display text-[15px] font-extrabold leading-tight text-[#141E19]">{status.periodLabel}</p>
-                <p className="mt-0.5 font-mono text-[10.5px] text-[#7A8881]">
+                <p className="mt-0.5 font-mono text-[10.5px] text-[#5A665F]">
                   dibuka {status.periodStartedAt ? new Date(status.periodStartedAt).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                 </p>
               </div>
               <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7A8881]">Tahapan</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A665F]">Tahapan</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <StagePill on={status.votingOpen} onText="PEMUNGUTAN DIBUKA" offText="PEMUNGUTAN TERTUTUP" onColor="#1B7F4E" />
                   <StagePill on={status.plenoUnlocked} onText="PLENO TERBUKA" offText="PLENO TERKUNCI" onColor="#B45309" />
-                  {status.emergencyFreeze && <StagePill on onText="EMERGENCY FREEZE" offText="" onColor="#E05A47" />}
+                  {status.emergencyFreeze && <StagePill on onText="EMERGENCY FREEZE" offText="" onColor="#C94A2F" />}
                 </div>
               </div>
               <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7A8881]">Isi Lembar Ini</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A665F]">Isi Lembar Ini</p>
                 <div className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1 font-mono text-[11.5px] font-bold text-[#141E19]">
                   <span>DPT <b>{status.counts.dpt}</b></span>
                   <span>Suara <b>{status.counts.ballots}</b></span>
@@ -240,7 +241,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
 
             {/* ===== 5 rantai ===== */}
             <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7A8881]">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A665F]">
                 Lima Rantai Hash Prodi (akan di-re-genesis saat reset)
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -260,7 +261,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
             {/* ===== Arsip tersimpan ===== */}
             <div className="rounded-[10px] border-2 border-dashed border-[#D8D3C8] bg-white px-4 py-3">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7A8881]">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A665F]">
                   Arsip Penutupan Tersimpan ({status.archives.length})
                 </p>
                 <button
@@ -272,7 +273,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                 </button>
               </div>
               {status.archives.length === 0 ? (
-                <p className="mt-2 text-[12.5px] text-[#7A8881]">
+                <p className="mt-2 text-[12.5px] text-[#5A665F]">
                   Belum ada arsip — periode aktif masih lembar pertama sejak inisialisasi.
                 </p>
               ) : (
@@ -321,14 +322,14 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
             {step < 4 && (
               <DialogHeader>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] shadow-[3px_3px_0px_#141E19]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] shadow-[3px_3px_0px_#141E19]">
                     <ShieldAlert className="h-5 w-5 text-white" aria-hidden />
                   </div>
                   <div className="text-left">
                     <DialogTitle className="font-display text-xl font-extrabold text-[#141E19]">
                       Segel &amp; Reset Pemira — Langkah {step}/3
                     </DialogTitle>
-                    <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7A8881]">
+                    <DialogDescription className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5A665F]">
                       {step === 1 && "Pilih mode & simpan arsip pratinjau"}
                       {step === 2 && "Konfirmasi frasa penutupan"}
                       {step === 3 && "Verifikasi identitas penyegel"}
@@ -339,7 +340,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
             )}
 
             {error && (
-              <p role="alert" className="mt-4 rounded-[8px] border border-[#E05A47] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
+              <p role="alert" className="mt-4 rounded-[8px] border border-[#C94A2F] bg-[#FDE8E5] px-3 py-2 text-[13px] font-semibold text-[#842029]">
                 {error}
               </p>
             )}
@@ -440,7 +441,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
             {/* ===== LANGKAH 2: frasa konfirmasi ===== */}
             {step === 2 && (
               <div className="mt-5 space-y-4">
-                <div className="rounded-[10px] border-2 border-[#E05A47] bg-[#FDE8E5] p-4">
+                <div className="rounded-[10px] border-2 border-[#C94A2F] bg-[#FDE8E5] p-4">
                   <p className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#842029]">
                     <AlertTriangle className="h-4 w-4" aria-hidden /> Konsekuensi Permanen
                   </p>
@@ -465,7 +466,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                     onChange={(e) => setPhrase(e.target.value)}
                     placeholder="Ketik di sini…"
                     autoComplete="off"
-                    className="mt-1.5 h-11 rounded-[8px] border-2 border-[#141E19] font-mono font-bold tracking-wide shadow-none focus-visible:ring-2 focus-visible:ring-[#E05A47]"
+                    className="mt-1.5 h-11 rounded-[8px] border-2 border-[#141E19] font-mono font-bold tracking-wide shadow-none focus-visible:ring-2 focus-visible:ring-[#C94A2F]"
                   />
                 </label>
 
@@ -474,7 +475,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                     type="checkbox"
                     checked={responsibility}
                     onChange={(e) => setResponsibility(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#E05A47]"
+                    className="mt-0.5 h-4 w-4 accent-[#C94A2F]"
                   />
                   <span className="text-[12.5px] leading-relaxed text-[#4A5851]">
                     Saya memahami konsekuensi di atas dan bertanggung jawab atas penutupan periode ini sebagai penyegel
@@ -496,7 +497,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                       setError(null);
                       setStep(3);
                     }}
-                    className="h-12 flex-1 rounded-[10px] border-2 border-[#141E19] bg-[#E05A47] text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] hover:bg-[#C94B3B] disabled:opacity-50"
+                    className="h-12 flex-1 rounded-[10px] border-2 border-[#141E19] bg-[#C94A2F] text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#141E19] hover:bg-[#C94B3B] disabled:opacity-50"
                   >
                     LANJUT <ArrowRight className="h-4 w-4" aria-hidden />
                   </Button>
@@ -521,7 +522,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="current-password"
-                    className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#E05A47]"
+                    className="mt-1 h-11 rounded-[8px] border-2 border-[#141E19] font-mono shadow-none focus-visible:ring-2 focus-visible:ring-[#C94A2F]"
                   />
                 </label>
                 <div className="flex gap-2.5 pt-1">
@@ -565,7 +566,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                 </div>
 
                 <div className="rounded-[10px] border-2 border-[#141E19] bg-[#F6F4EE] px-4 py-3">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#7A8881]">Arsip Resmi</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#5A665F]">Arsip Resmi</p>
                   <p className="mt-1 font-mono text-[15px] font-extrabold text-[#141E19]">{success.archiveCode}</p>
                   <p className="mt-0.5 text-[12px] text-[#4A5851]">
                     {success.closedPeriodLabel} → periode aktif kini: <strong>{success.newPeriodLabel}</strong>
@@ -575,7 +576,7 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
                   </p>
                 </div>
 
-                <p className="rounded-[10px] border border-dashed border-[#E05A47] bg-[#FDE8E5] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#842029]">
+                <p className="rounded-[10px] border border-dashed border-[#C94A2F] bg-[#FDE8E5] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#842029]">
                   <strong>Penting:</strong> sesi Anda juga telah hangus (rotasi secret). Unduh arsip final di bawah,
                   lalu login ulang untuk melanjutkan administrasi periode baru.
                 </p>
@@ -612,8 +613,11 @@ export function ElectionResetPanel({ onSessionInvalidated }: { onSessionInvalida
 function StagePill({ on, onText, offText, onColor }: { on: boolean; onText: string; offText: string; onColor: string }) {
   return (
     <span
-      className="rounded-full border border-[#141E19] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-white"
-      style={{ background: on ? onColor : "#7A8881" }}
+      className="rounded-full border border-[#141E19] px-2.5 py-0.5 font-mono text-[10px] font-extrabold"
+      style={{
+        background: textOn(on ? onColor : "#5A665F").surface,
+        color: textOn(on ? onColor : "#5A665F").text,
+      }}
     >
       {on ? onText : offText}
     </span>

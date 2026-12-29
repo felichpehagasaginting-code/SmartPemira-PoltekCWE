@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/server/auth";
 import { clientIp, generalLimit } from "@/lib/server/rate-limit";
 import { buildArchivePreview, type ResetMode } from "@/lib/db/reset-service";
+import { readJson } from "@/lib/server/validate";
+import { itpoResetPreviewSchema } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["ITPO"]);
@@ -20,12 +22,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { mode?: string; note?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, message: "Body tidak valid." }, { status: 400 });
-  }
+  const parsed = await readJson(req, itpoResetPreviewSchema);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   const mode: ResetMode = body.mode === "NEW_PERIOD" ? "NEW_PERIOD" : "DEMO";
   const note = (body.note ?? "").trim().slice(0, 300);

@@ -1,38 +1,57 @@
 // ============================================================
 // API TRIASE SENGKETA PANWASLU — SMART PEMIRA POLTEK CWE
 // POST /api/panwaslu/triage
+// Baca (analisis AI): PANWASLU/ITPO/KPUM/SAKSI.
+// Tulis (simpan verdict ke insiden): hanya PANWASLU/ITPO.
 // ============================================================
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/server/auth";
-import { triageIncident, IncidentTriageInput } from "@/lib/ai/panwaslu-triage";
+import { logger } from "@/lib/server/logger";
+import { readJson } from "@/lib/server/validate";
+import { panwasluTriageSchema } from "@/lib/schemas";
+import { triageIncident } from "@/lib/ai/panwaslu-triage";
+
+function internalSecretMatches(expected: string | undefined, received: string | null): boolean {
+  if (!expected || !received) return false;
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(received, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function POST(req: NextRequest) {
   try {
-    // Verifikasi Otorisasi: Petugas PANWASLU/ITPO/KPUM/SAKSI atau internal service secret
-    const isTest = process.env.NODE_ENV === "test";
-    const internalSecret = process.env.INTERNAL_API_SECRET;
-    const internalHeader = req.headers.get("x-internal-triage");
-    const isInternalAuth = Boolean(internalSecret && internalHeader === internalSecret);
-    
-    if (!isTest && !isInternalAuth) {
-      const session = await getSession();
+    const isInternalAuth = internalSecretMatches(
+      process.env.INTERNAL_API_SECRET,
+      req.headers.get("x-internal-triage")
+    );
+
+    let canWrite = isInternalAuth;
+    if (!isInternalAuth) {
+      // Di luar request scope (mis. unit test) cookies() melempar — anggap tanpa sesi.
+      const session = await getSession().catch(() => null);
       if (!session) {
         return NextResponse.json({ ok: false, error: "Sesi tidak valid atau telah berakhir." }, { status: 401 });
       }
       const allowedRoles = ["PANWASLU", "ITPO", "KPUM", "SAKSI"];
       if (!allowedRoles.includes(session.role)) {
-        return NextResponse.json({ ok: false, error: "Akses ditolak: Hanya Panwaslu/ITPO yang berhak mengakses triase." }, { status: 403 });
+        return NextResponse.json(
+          { ok: false, error: "Akses ditolak: Hanya Panwaslu/ITPO yang berhak mengakses triase." },
+          { status: 403 }
+        );
       }
+      canWrite = session.role === "PANWASLU" || session.role === "ITPO";
     }
 
-    let body: any;
-    try {
-      body = await req.json();
-    } catch {
+    const parsed = await readJson(req, panwasluTriageSchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
+
+    if (body.saveVerdict && !canWrite) {
       return NextResponse.json(
-        { ok: false, error: "Format request tidak valid: JSON body diperlukan." },
-        { status: 400 }
+        { ok: false, error: "Akses ditolak: hanya Panwaslu/ITPO yang dapat menyimpan verdict triase." },
+        { status: 403 }
       );
     }
 
@@ -44,11 +63,11 @@ export async function POST(req: NextRequest) {
       location,
       reporterRole,
       reporterNim,
-      saveVerdict = false,
-    } = body ?? {};
+      saveVerdict,
+    } = body;
 
-    let inputData: IncidentTriageInput;
-    let targetIncident: any = null;
+    let inputData: Parameters<typeof triageIncident>[0];
+    let targetIncident: Awaited<ReturnType<typeof db.electionIncident.findFirst>> = null;
 
     if (incidentId || ticketNumber) {
       targetIncident = await db.electionIncident.findFirst({
@@ -68,7 +87,7 @@ export async function POST(req: NextRequest) {
         reporterNim: reporterNim || targetIncident.reporterNim,
       };
     } else {
-      if (!description || typeof description !== "string" || description.trim().length === 0) {
+      if (!description || description.trim().length === 0) {
         return NextResponse.json(
           { ok: false, error: "Deskripsi insiden wajib diisi untuk melakukan triase AI." },
           { status: 400 }
@@ -86,10 +105,12 @@ export async function POST(req: NextRequest) {
     // Eksekusi Triase AI (System One Primitives: Choice, Score, Noul)
     const report = await triageIncident(inputData);
 
-    // Jika terkait tiket insiden dan diminta simpan putusan / rekomendasi
-    if (targetIncident && (saveVerdict || !targetIncident.verdict)) {
+    // Simpan putusan HANYA bila diminta eksplisit (saveVerdict=true). Dulu
+    // verdict kosong otomatis ditimpa — efek samping tulis dari route yang
+    // seharusnya bisa dipanggil read-only.
+    if (targetIncident && saveVerdict) {
       const verdictText = `[TRIASE AI: ${report.classification.value} | Skor ${report.severity.score}/5.0 (${report.severity.level})] Rekomendasi Freeze: ${report.freezeRecommendation.requiresEmergencyFreeze ? "YA" : "TIDAK"}. ${report.recommendedAction}`;
-      
+
       await db.electionIncident.update({
         where: { id: targetIncident.id },
         data: {
@@ -110,9 +131,10 @@ export async function POST(req: NextRequest) {
       ok: true,
       triage: report,
     });
-  } catch (err: any) {
+  } catch (err) {
+    logger.error("panwaslu.triage.failed", { error: err instanceof Error ? err.message : String(err) });
     return NextResponse.json(
-      { ok: false, error: err?.message || "Terjadi kesalahan internal saat memproses triase sengketa." },
+      { ok: false, error: "Terjadi kesalahan internal saat memproses triase sengketa." },
       { status: 500 }
     );
   }

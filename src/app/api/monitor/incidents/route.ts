@@ -3,6 +3,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { incidentSchema } from "@/lib/schemas";
 
 export async function GET() {
   const gate = await requireRole(["PANWASLU", "SAKSI", "KPUM", "ITPO"]);
@@ -21,18 +23,16 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const gate = await requireRole(["PANWASLU", "ITPO"]);
   if ("error" in gate) return gate.error;
+  const parsed = await readJson(req, incidentSchema);
+  if (!parsed.ok) return parsed.response;
+  const { reporterName, reporterNim, incidentType, location, description } = parsed.data;
   try {
-    const body = await req.json();
-    const { reporterName, reporterNim, incidentType, location, description } = body ?? {};
-    if (!reporterName || !incidentType || !location || !description) {
-      return NextResponse.json({ ok: false, message: "Field wajib belum lengkap." }, { status: 400 });
-    }
     const ticketNumber = `SPR-2026-${String(Date.now()).slice(-6)}`;
     const incident = await db.electionIncident.create({
       data: {
         ticketNumber,
         reporterName,
-        reporterNim: reporterNim ?? "-",
+        reporterNim,
         incidentType,
         location,
         description,

@@ -6,6 +6,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/server/auth";
+import { readJson } from "@/lib/server/validate";
+import { candidateCreateSchema } from "@/lib/schemas";
 
 export async function GET() {
   const gate = await requireRole(["KPUM", "ITPO"]);
@@ -47,9 +49,10 @@ export async function POST(req: NextRequest) {
   const gate = await requireRole(["KPUM", "ITPO"]);
   if ("error" in gate) return gate.error;
   const session = gate.session;
+  const parsed = await readJson(req, candidateCreateSchema);
+  if (!parsed.ok) return parsed.response;
 
   try {
-    const body = await req.json();
     const {
       category,
       studyProgramId,
@@ -60,27 +63,10 @@ export async function POST(req: NextRequest) {
       vision,
       missions,
       photoAccent,
-    } = body ?? {};
-
-    const validCategories = ["PRESMA", "DPM", "HIMA"];
-    if (!category || !validCategories.includes(category)) {
-      return NextResponse.json({ ok: false, message: "Kategori paslon wajib dipilih (PRESMA/DPM/HIMA)." }, { status: 400 });
-    }
+    } = parsed.data;
 
     if (category === "HIMA" && !studyProgramId) {
       return NextResponse.json({ ok: false, message: "Program studi wajib dipilih untuk paslon HIMA." }, { status: 400 });
-    }
-
-    if (!number || typeof number !== "number" || number < 1) {
-      return NextResponse.json({ ok: false, message: "Nomor urut harus berupa angka positif." }, { status: 400 });
-    }
-
-    if (!presidentName || typeof presidentName !== "string" || presidentName.trim().length < 2) {
-      return NextResponse.json({ ok: false, message: "Nama calon ketua/presma wajib diisi minimal 2 karakter." }, { status: 400 });
-    }
-
-    if (!vision || typeof vision !== "string" || vision.trim().length < 5) {
-      return NextResponse.json({ ok: false, message: "Visi paslon wajib diisi minimal 5 karakter." }, { status: 400 });
     }
 
     // Default accent colors if not specified
