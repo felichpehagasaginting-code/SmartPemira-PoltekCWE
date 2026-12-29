@@ -64,7 +64,7 @@ Skrip ini akan secara otomatis:
 | `NEXT_PUBLIC_CHRONICLES_URL` | *(Opsional)* `https://chronicles.dpmcwe.workers.dev` | Tautan kembali ke Portal Parlemen Chronicles (default mengarah ke domain produksi Chronicles) |
 
 6. Klik tombol **Deploy**.
-7. Tunggu build selesai (~1-2 menit). Vercel akan memberikan domain publik gratis, misalnya `https://smartpemira-poltekcwe.vercel.app`.
+7. Tunggu build selesai (~1-2 menit). Domain produksi saat ini: **`https://smart-pemira-poltek-cwe.vercel.app`** (terhubung dua arah dengan **`https://chronicles.dpmcwe.workers.dev/pemira`** via `NEXT_PUBLIC_CHRONICLES_URL` dan `GET /api/public/portal`).
 
 ---
 
@@ -80,7 +80,9 @@ Setelah deployment sukses, buka domain Vercel yang diberikan. Sistem langsung si
 | **PANWASLU** | `panwaslu` | `panwaslu123` | Pengawasan Real-Time, Audit Trail Kriptografi, Penanganan Sengketa |
 | **SAKSI** | `saksi01` | `saksi123` | Saksi Paslon (Monitoring turnout & hash chain read-only) |
 
-> ℹ️ **Bilik Suara (Kiosk)** dapat diakses langsung oleh pemilih tanpa login operator melalui token 6-karakter acak yang diterbitkan oleh PPUR.
+> **Catatan Bilik Suara:** Endpoint lama `/api/kiosk/*` telah dipensiunkan (`410 Gone`). Pemilih mengakses bilik suara online langsung di **`/pemilih`** memakai token 6-karakter CSPRNG dari PPUR.
+>
+> **Catatan CI yang diketahui (pre-existing):** `scripts/e2e-test.ts:77` masih mencari pemilih prodi `TPTP` sementara `scripts/seed.ts` saat ini hanya memuat 6 DPT `TRPL`; workflow `.github/workflows/backup-scheduled.yml` juga sudah gagal sejak sebelum sinkronisasi tema (perlu pengecekan secret Turso).
 
 ---
 
