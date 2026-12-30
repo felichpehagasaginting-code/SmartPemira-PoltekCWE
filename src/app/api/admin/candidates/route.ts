@@ -1,5 +1,5 @@
 // ============================================================
-// CRUD KANDIDAT / PASLON â€” /api/admin/candidates
+// CRUD KANDIDAT / PASLON — /api/admin/candidates
 // Role: KPUM & ITPO (PRD Bab 3).
 // Menambah paslon baru serta mengambil daftar kandidat lengkap.
 // ============================================================
@@ -65,8 +65,31 @@ export async function POST(req: NextRequest) {
       photoAccent,
     } = parsed.data;
 
-    if (category === "HIMA" && !studyProgramId) {
-      return NextResponse.json({ ok: false, message: "Program studi wajib dipilih untuk paslon HIMA." }, { status: 400 });
+    const targetProdiId = category === "HIMA" ? (studyProgramId || null) : null;
+    if (category === "HIMA") {
+      if (!targetProdiId) {
+        return NextResponse.json({ ok: false, message: "Program studi wajib dipilih untuk paslon HIMA." }, { status: 400 });
+      }
+      const prodi = await db.studyProgram.findUnique({ where: { id: targetProdiId }, select: { id: true } });
+      if (!prodi) {
+        return NextResponse.json({ ok: false, message: "Program studi tidak ditemukan." }, { status: 400 });
+      }
+    }
+
+    const duplicateNumber = await db.candidate.findFirst({
+      where: {
+        category,
+        studyProgramId: targetProdiId,
+        number,
+        isEmptyBox: false,
+      },
+      select: { id: true },
+    });
+    if (duplicateNumber) {
+      return NextResponse.json(
+        { ok: false, code: "DUPLICATE_NUMBER", message: `Nomor urut #${number} sudah digunakan pada kategori ${category}${targetProdiId ? ` (${targetProdiId})` : ""}.` },
+        { status: 409 }
+      );
     }
 
     // Default accent colors if not specified
@@ -75,7 +98,7 @@ export async function POST(req: NextRequest) {
       DPM: "#22301F",
       HIMA: "#2E4A6B",
     };
-    const accent = (photoAccent && typeof photoAccent === "string" && photoAccent.startsWith("#"))
+    const accent = photoAccent && /^#[0-9A-Fa-f]{6}$/.test(photoAccent)
       ? photoAccent
       : defaultAccents[category] || "#22301F";
 

@@ -142,6 +142,11 @@ const candidateMissionsSchema = z.union([
   z.string().max(5000),
 ]);
 
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Warna aksen harus berformat hex #RRGGBB.");
+
 export const candidateCreateSchema = z
   .object({
     category: z.enum(["PRESMA", "DPM", "HIMA"], { message: "Kategori paslon wajib dipilih (PRESMA/DPM/HIMA)." }),
@@ -152,7 +157,7 @@ export const candidateCreateSchema = z
     secondViceName: z.string().trim().max(120).nullable().optional(),
     vision: z.string().trim().min(5, "Visi paslon wajib diisi minimal 5 karakter.").max(2000),
     missions: candidateMissionsSchema.optional(),
-    photoAccent: z.string().max(20).optional(),
+    photoAccent: hexColorSchema.optional(),
   })
   .strict();
 
@@ -166,7 +171,7 @@ export const candidateUpdateSchema = z
     secondViceName: z.string().trim().max(120).nullable().optional(),
     vision: z.string().trim().min(5).max(2000).optional(),
     missions: candidateMissionsSchema.optional(),
-    photoAccent: z.string().max(20).optional(),
+    photoAccent: hexColorSchema.optional(),
   })
   .strict();
 

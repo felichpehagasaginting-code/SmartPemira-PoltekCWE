@@ -96,7 +96,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
   const [baLoading, setBaLoading] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [candidateDialogOpen, setCandidateDialogOpen] = useState(false);
-  const [editingCandidate, setEditingCandidate] = useState<AdminOverviewResponse["candidates"][number] | null>(null);
+  const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null);
   const [deletingCandidateId, setDeletingCandidateId] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   // H4 + H5: AlertDialog konfirmasi aksi kritis (menggantikan window.confirm)
@@ -559,7 +559,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
             <button
               type="button"
               onClick={() => {
-                setEditingCandidate(null);
+                setEditingCandidateId(null);
                 setCandidateDialogOpen(true);
               }}
               className="flex items-center justify-center gap-1.5 rounded-[8px] border border-[#1E1B18] bg-[#22301F] hover:bg-[#14653D] px-4 py-2 font-display text-xs font-extrabold text-white transition-all"
@@ -651,7 +651,7 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
                           <button
                             type="button"
                             onClick={() => {
-                              setEditingCandidate(c);
+                              setEditingCandidateId(c.id);
                               setCandidateDialogOpen(true);
                             }}
                             className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-[#1E1B18] bg-[#FBF7F0] hover:bg-[#EAE3D5] py-1.5 text-[11px] font-extrabold text-[#1E1B18]"
@@ -823,11 +823,14 @@ export function KpumDashboard({ operatorRole }: { operatorRole?: string | null }
       {candidateDialogOpen && (
         <CandidateFormDialog
           open={candidateDialogOpen}
-          onOpenChange={setCandidateDialogOpen}
-          candidate={editingCandidate}
+          onOpenChange={(open) => {
+            setCandidateDialogOpen(open);
+            if (!open) setEditingCandidateId(null);
+          }}
+          candidate={editingCandidateId ? candidates.find((c) => c.id === editingCandidateId) ?? null : null}
           prodis={data?.prodis || []}
           onSuccess={() => {
-            refresh();
+            void refresh();
           }}
         />
       )}

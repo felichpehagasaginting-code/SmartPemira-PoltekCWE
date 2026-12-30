@@ -297,8 +297,9 @@ export async function sealAndReset(opts: {
         data: { hasVoted: false, status: "BELUM_MEMILIH", pendingTokenHash: null, votedAt: null },
       });
     } else {
-      // Periode baru total: DPT & kandidat dikosongkan (tersimpan di arsip)
+      // Periode baru total: DPT, foto BLOB & kandidat dikosongkan (tersimpan di arsip)
       await tx.voter.deleteMany();
+      await tx.candidatePhoto.deleteMany();
       await tx.candidate.deleteMany();
     }
     await tx.electionIncident.deleteMany();

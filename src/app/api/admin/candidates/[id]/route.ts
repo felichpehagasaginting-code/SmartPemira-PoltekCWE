@@ -1,5 +1,5 @@
 // ============================================================
-// DETAIL, UPDATE & DELETE KANDIDAT â€” /api/admin/candidates/[id]
+// DETAIL, UPDATE & DELETE KANDIDAT — /api/admin/candidates/[id]
 // Role: KPUM & ITPO (PRD Bab 3).
 // Mendukung update data profil kandidat dan penghapusan aman.
 // ============================================================
@@ -116,12 +116,41 @@ export async function PUT(
       updateData.missionJson = JSON.stringify(missionArray);
     }
 
-    if (photoAccent && typeof photoAccent === "string" && photoAccent.startsWith("#")) {
-      updateData.photoAccent = photoAccent;
-    }
+    const nextNumber = typeof number === "number" && number > 0 ? number : existing.number;
+    const nextProdiId =
+      existing.category === "HIMA" && typeof studyProgramId === "string"
+        ? studyProgramId
+        : existing.studyProgramId;
 
     if (existing.category === "HIMA" && typeof studyProgramId === "string") {
+      const prodi = await db.studyProgram.findUnique({ where: { id: studyProgramId }, select: { id: true } });
+      if (!prodi) {
+        return NextResponse.json({ ok: false, message: "Program studi tidak ditemukan." }, { status: 400 });
+      }
       updateData.studyProgramId = studyProgramId;
+    }
+
+    if (nextNumber !== existing.number || nextProdiId !== existing.studyProgramId) {
+      const duplicateNumber = await db.candidate.findFirst({
+        where: {
+          id: { not: id },
+          category: existing.category,
+          studyProgramId: nextProdiId,
+          number: nextNumber,
+          isEmptyBox: false,
+        },
+        select: { id: true },
+      });
+      if (duplicateNumber) {
+        return NextResponse.json(
+          { ok: false, code: "DUPLICATE_NUMBER", message: `Nomor urut #${nextNumber} sudah digunakan pada kategori ${existing.category}${nextProdiId ? ` (${nextProdiId})` : ""}.` },
+          { status: 409 }
+        );
+      }
+    }
+
+    if (photoAccent && /^#[0-9A-Fa-f]{6}$/.test(photoAccent)) {
+      updateData.photoAccent = photoAccent;
     }
 
     const updated = await db.candidate.update({
@@ -187,22 +216,19 @@ export async function DELETE(
       );
     }
 
-    // 1. Hapus BLOB foto terkait di CandidatePhoto
-    await db.candidatePhoto.deleteMany({
-      where: { candidateId: id },
-    });
-
-    // 2. Hapus kandidat
-    await db.candidate.delete({
-      where: { id },
-    });
-
-    // 3. Catat jejak audit
-    await db.auditLog.create({
-      data: {
-        event: "CANDIDATE_DELETED",
-        detail: `Paslon #${candidate.number} '${candidate.presidentName}' (${candidate.category}) dihapus dari daftar oleh ${session.username} (${session.role}).`,
-      },
+    await db.$transaction(async (tx) => {
+      await tx.candidatePhoto.deleteMany({
+        where: { candidateId: id },
+      });
+      await tx.candidate.delete({
+        where: { id },
+      });
+      await tx.auditLog.create({
+        data: {
+          event: "CANDIDATE_DELETED",
+          detail: `Paslon #${candidate.number} '${candidate.presidentName}' (${candidate.category}) dihapus dari daftar oleh ${session.username} (${session.role}).`,
+        },
+      });
     });
 
     return NextResponse.json({
