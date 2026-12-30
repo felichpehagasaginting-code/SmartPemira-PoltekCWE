@@ -155,3 +155,12 @@ CREATE TABLE ElectionArchive (
     votedCount INTEGER NOT NULL,
     ballotCount INTEGER NOT NULL
 );
+
+CREATE TABLE RateLimitBucket (
+    key VARCHAR(128) PRIMARY KEY,
+    count INTEGER DEFAULT 0,
+    windowStart BIGINT DEFAULT 0,
+    lockedUntil BIGINT DEFAULT 0,
+    lockCount INTEGER DEFAULT 0,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

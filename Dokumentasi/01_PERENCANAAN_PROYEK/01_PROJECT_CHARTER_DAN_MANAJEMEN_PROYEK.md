@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Judul Proyek** | Pengembangan Sistem E-Voting Terintegrasi "Smart Pemira Poltek CWE" |
 | **Kode Dokumen** | `DOC-PLAN-001` |
-| **Versi Dokumen** | `1.0.0` (Definitif / Release Baseline) |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — BYOD `/pemilih`, Editorial Botanical Hibrida & Hardening Audit) |
 | **Status Dokumen** | Disetujui (Approved by Steering Committee & DPM Poltek CWE) |
 | **Pemilik Proyek** | Tim Informasi dan Teknologi Pemira Online (ITPO) Poltek CWE |
 | **Sponsor Proyek** | Dewan Perwakilan Mahasiswa (DPM) & Komisi Pemilihan Umum Mahasiswa (KPUM) |
@@ -92,7 +92,7 @@ Pengembangan dan pengoperasian Smart Pemira memiliki legitimasi hukum formal yan
 Mewujudkan platform e-voting kemahasiswaan terdepan yang berintegritas tinggi, berkeamanan kriptografis mutlak (*cryptographically verifiable*), ramah pengguna (*accessible*), dan menjadi percontohan tata kelola pemilu digital di pendidikan vokasi perkebunan nasional.
 
 ### 3.2 Misi Proyek
-1. Mengembangkan sistem bilik suara digital (*Kiosk*) yang intuitif, ergonomis, dan mengusung filosofi desain *Neo-Editorial Botanical* khas kampus perkebunan sawit.
+1. Mengembangkan sistem bilik suara digital BYOD (`/pemilih`) yang intuitif, ergonomis, dan mengusung filosofi desain *Editorial Botanical Hibrida* khas kampus perkebunan sawit.
 2. Menjamin kerahasiaan pilihan pemilih melalui arsitektur *Zero-Knowledge Ballot* tanpa jejak identitas yang mengaitkan pemilih dengan surat suara.
 3. Membangun integritas data suara berbasis rantai hash (*SHA-256 Hash Chaining*) dan tanda tangan digital dokumen resmi berbasis *Ed25519 (RFC 8032)*.
 4. Menyediakan modul pengawasan real-time bagi Panwaslu dan saksi tanpa membuka kerahasiaan hasil suara sebelum Sidang Pleno resmi (*Pleno Vault Lock*).
@@ -133,14 +133,14 @@ Keberhasilan implementasi Smart Pemira diukur berdasarkan parameter kuantitatif 
    - Pengelolaan profil paslon 3 kategori (Presma-Wapresma, DPM, Ketua HIMA) serta generator dinamis opsi Kotak Kosong untuk calon tunggal (Pasal 9 ayat 3 UUD IKM).
 4. **Modul Otentikasi & Penerbitan Token Meja PPUR (FR-04)**:
    - Mesin penerbit token alfanumerik CSPRNG 6 karakter bebas karakter ambigu (`0/O/1/I`), kontrol TTL 10 menit, dan sistem cetak slip token.
-5. **Modul Kiosk Bilik Suara Full-Screen (FR-05)**:
-   - Wizard alur bertahap 3 surat suara dengan identitas warna eksklusif per prodi, kartu sentuh *Tactile Neo-Brutalism*, layar review konfirmasi, dan auto-reset aman.
+5. **Modul Bilik Suara BYOD (`/pemilih`) (FR-05)**:
+   - Wizard alur bertahap 3 surat suara (DPM, BEM/Presma, HIMA) dengan palet *muted botanical* WCAG AA, kartu sentuh taktil ringan, pemindai QR, mode latihan, layar review konfirmasi, *re-vote* Estonia, dan struk digital. Endpoint warisan `/api/kiosk/*` telah dihentikan (`HTTP 410 Gone`).
 6. **Modul Kotak Suara Digital & Sidang Pleno Vault (FR-06)**:
    - Penyimpanan suara teracak (*timestamp jitter* & UUIDv4), mekanisme penguncian endpoint hasil (*HTTP 423 Locked*), dan prosedur otorisasi pembukaan pleno serentak.
 7. **Modul Berita Acara Elektronik Model C-KWE (FR-07)**:
-   - Generator dokumen kanonikal, penandatanganan asimetris digital Ed25519 (RFC 8032), dan ekspor PDF resmi dengan QR Code verifikasi.
+   - Generator dokumen kanonikal, penandatanganan asimetris digital Ed25519 (RFC 8032) termasuk **Multi-Signature WebCrypto di browser**, dan ekspor PDF resmi dengan QR Code verifikasi (`/verifikasi` & `/verify`).
 8. **Modul Pengawasan, Sengketa & Audit Trail Panwaslu (FR-08)**:
-   - Layar monitor berdensitas tinggi (*High-Craft Dark Mode*), pencatatan audit log append-only, formulir sengketa online, dan pencatatan sanksi pemotongan suara.
+   - Layar monitor editorial terang (*Linen* `#F1EBE0`), pencatatan audit log *append-only*, *snapshot hub*, formulir sengketa online, dan pencatatan sanksi pemotongan suara.
 
 ### 5.2 Di Luar Cakupan (Out-of-Scope)
 * Pemungutan suara mandiri dari gawai pribadi di luar TPS tanpa verifikasi fisik meja PPUR (karena bertentangan dengan asas TPS Diam Pasal 6 RUU Pemira).
@@ -221,7 +221,7 @@ Tata kelola proyek diatur dalam struktur komando yang jelas guna memastikan koor
 1. **Project Manager / Lead Architect**:
    - Memastikan eksekusi proyek tepat waktu, memitigasi kendala antar divisi, dan menjaga kepatuhan arsitektur terhadap 5 Hukum Non-Negotiable (`PROMPT.md`).
 2. **Frontend & UI/UX Specialist**:
-   - Membangun antarmuka *Tactile Neo-Brutalism* untuk Kiosk dan *Bento Editorial* untuk dashboard administratif sesuai standar *Neo-Editorial Botanical* (`DESIGN.md`).
+   - Membangun antarmuka *Editorial Botanical Hibrida* (editorial datar pada dasbor & taktil ringan pada bilik `/pemilih`) sesuai standar `DESIGN.md` v2.0.
 3. **Backend & Cryptography Specialist**:
    - Merancang transaksi database atomik 6-langkah, kalkulator rantai hash SHA-256, penerbit token CSPRNG, dan modul tanda tangan digital Ed25519.
 4. **DevOps, QA & Security Auditor**:

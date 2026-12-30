@@ -39,7 +39,7 @@ To circumvent physical constraints, collegiate institutions have increasingly em
 2. **End-to-End Verifiability:** Empowering individual voters to verify that their ballot was cast as intended and recorded as cast (*individual verifiability*), while enabling election auditors, rival candidates, and the public to mathematically audit the aggregate tally (*universal verifiability*).
 3. **Coercion Resistance & Receipt-Freeness:** Preventing vote-buying, coercion, or voter blackmail, wherein an attacker forces a voter to disclose an indisputable receipt proving how they voted.
 
-Academic systems like Helios Voting [2] and Belenios [7] have successfully demonstrated web-based open-audit elections utilizing ElGamal homomorphic encryption or mixnets. However, these academic prototypes demand substantial computational overhead on voter client devices (e.g., executing client-side Zero-Knowledge Proofs in JavaScript), leading to high latency, browser crashes on lower-end mobile hardware, and confusing user experiences for non-technical student voters.
+Academic systems like Helios Voting [2] and Belenios [7] have successfully demonstrated web-based open-audit elections utilizing ElGamal homomorphic encryption or mixnets. Recent university-level studies have also explored blockchain-backed architectures—such as conceptual university blockchain voting by Oprea et al. [23], low-power embedded blockchain voting by Chaabane et al. [24], hybrid blind-signature and permissioned-ledger schemes by Singh [26], and polytechnic web e-voting deployments by Balogun and Ayegbusi [25]. However, permissioned/public blockchain networks introduce node maintenance overhead, whereas client-side homomorphic ZKP proofs incur high mobile latency and browser crashes on low-end smartphones, while conventional web polytechnic deployments lack cryptographic receipt verifiability and coercion-resistant re-voting.
 
 In this work, we propose **Smart Pemira**, an engineering and cryptographic framework designed for Politeknik Kelapa Sawit Citra Widya Edukasi (Poltek CWE). The framework translates collegiate constitutional jurisprudence into immutable computational rules (*Legal-to-Code Framework*). By synthesizing ephemeral tokenization, per-department virtual hash chaining, discrete time-jitter perturbation, and Ed25519 multi-signature cryptographic consensus, Smart Pemira delivers end-to-end verifiability and strict zero-knowledge privacy without the computational bottlenecks of heavy zero-knowledge snarks.
 
@@ -186,14 +186,14 @@ A synthetic multi-threaded test suite was executed against the voting ingestion 
 
 Across all stress rounds totaling over 1,350 submitted ballots, **zero chain breakages or race condition forks** were detected. Linear validation scripts verified that $H_k^{(p)} = \text{SHA-256}(H_{k-1}^{(p)} \dots)$ held continuously from block 0 to the terminal block in all five chains. The overall transaction throughput reached 182 operations/sec, comfortably exceeding the maximum peak arrival rate of Poltek CWE's 1,200-student electorate.
 
-### B. Sliding Window Rate Limiting & Anti-Brute Force Protection
+### B. Database-Backed Sliding Window Rate Limiting & Unit Test Verification
 
-To safeguard the token verification endpoint and administrative authentication against credential stuffing and Denial-of-Service attacks, an in-memory sliding window rate limiter was evaluated.
+To safeguard the token verification endpoint and administrative authentication against credential stuffing and Denial-of-Service attacks across multi-instance serverless deployments, a database-backed sliding window rate limiter (`RateLimitBucket` table) with trusted proxy extraction (`PEMIRA_TRUSTED_PROXY_HOPS`) and centralized Zod payload validation (`readJson`) was implemented and evaluated.
 
-* **Voting Token Submission Endpoint:** Restricted to 20 requests per minute per IP address.
-* **Operator Authentication (RBAC):** Configured with strict exponential lockout. Five consecutive invalid password attempts trigger an immediate 15-minute freeze on the respective username and client IP subnet, logged immediately to `AuditLog`.
+* **Campus NAT-Aware Voting Endpoint (`campusNatLimit`):** Aggregate campus IP allowance set to 300 requests/minute paired with strict 6 requests/minute per token hash to prevent false `HTTP 429` rejections behind shared campus Wi-Fi NAT gateways.
+* **Operator Authentication (RBAC):** Configured with strict exponential lockout and server-side PPUR precinct (`tpsId`) scoping. Five consecutive invalid password attempts trigger an immediate lockout on the respective username and client IP bucket, logged immediately to `AuditLog`.
 
-Unit tests in `tests/unit/rate-limit.test.ts` confirmed that the 5th failed attempt accurately locked the operator session, returning `HTTP 429 Too Many Requests` for all subsequent attempts during the cooldown interval.
+Automated verification across **10 Vitest unit suites (89 passing tests in `tests/unit/*.test.ts`)**—including `tests/unit/rate-limit.test.ts`, `ballot-service.test.ts`, `hash-chain.test.ts`, `ba-signing.test.ts`, `multisig.test.ts`, `totp.test.ts`, `token.test.ts`, `receipt.test.ts`, `alerts.test.ts`, and `panwaslu-triage.test.ts`—confirmed 100% pass rate on lockouts, chain tamper detection, Ed25519 verification, and atomic zero-knowledge ballot isolation.
 
 ### C. STRIDE Threat Model Analysis
 
@@ -285,3 +285,7 @@ Future extensions of this research will focus on integrating threshold lattice-b
 20. R. Haenni, R. E. Koenig, P. Locher, and E. Dubuis, "Universal verifiability in practice: A verifier for the Swiss Post e-voting system," in *Int. Joint Conf. on Electronic Voting (E-Vote-ID)*, Springer, 2020, pp. 101–117.
 21. S. Hernan, S. Lambert, T. Ostwald, and A. Shostack, *Threat Modeling: Uncover Security Flaws Using the STRIDE Approach*, Microsoft Corporation, 2006.
 22. Dewan Perwakilan Mahasiswa Poltek CWE, "Undang-Undang Dasar Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi (UUD IKM Poltek CWE)," Ketetapan DPM Poltek CWE No. 005/DPM-CWE/KEP/VII/2024, 2024.
+23. S.-V. Oprea, A. Bâra, A.-I. Andreescu, and M. P. Cristescu, "Conceptual Architecture of a Blockchain Solution for E-Voting in Elections at the University Level," *IEEE Access*, vol. 11, pp. 18461–18474, Feb. 2023, doi: 10.1109/ACCESS.2023.3247964.
+24. F. Chaabane, J. Ktari, T. Frikha, and H. Hamam, "Low Power Blockchained E-Vote Platform for University Environment," *Future Internet*, vol. 14, no. 9, Art. no. 269, Sep. 2022, doi: 10.3390/fi14090269.
+25. A. B. Balogun and O. A. Ayegbusi, "Web-Based E-Voting System for Student Union Elections: A Case Study of NAPES at Federal Polytechnic Ilaro," *Int. J. Appl. Sci. Eng. Rev. (IJASER)*, vol. 7, no. 2, pp. 68–85, Mar.–Apr. 2026, doi: 10.52267/IJASER.2026.7205.
+26. P. K. Singh, "D-Voting: An End-to-End Verifiable Electronic Voting System Using Blind Signatures, Homomorphic Encryption and a Permissioned Audit Ledger," Dept. Comput. Technol., SRM Inst. Sci. Technol., Tech. Rep., 2026.

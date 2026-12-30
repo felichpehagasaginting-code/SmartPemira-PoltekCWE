@@ -7,8 +7,8 @@
 | Standar Dokumen | ISO/IEC/IEEE 29148:2018 / IEEE Std 830-1998 |
 | :--- | :--- |
 | **Kode Dokumen** | `DOC-SRS-001` |
-| **Versi Dokumen** | `1.0.0` (Master Release Baseline) |
-| **Tanggal Terbit** | 04 September 2026 |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — BYOD `/pemilih`, 13 Entitas, Editorial Botanical Hibrida & Audit Hardening) |
+| **Tanggal Terbit** | 30 Desember 2026 |
 | **Status Dokumen** | Disetujui & Dikunci (*Approved Baseline*) |
 | **Penyusun** | Tim Informasi dan Teknologi Pemira Online (ITPO) Poltek CWE |
 | **Pemangku Kepentingan** | KPUM, Panwaslu, DPM, Saksi Pasangan Calon, Mahasiswa Poltek CWE |
@@ -63,7 +63,7 @@ Dokumen ini berfungsi sebagai:
 ### 1.2 Lingkup Produk
 Sistem **Smart Pemira** adalah rangkaian aplikasi web berbasis *hybrid on-premise/cloud* yang melayani seluruh siklus pemungutan dan penghitungan suara mahasiswa Poltek CWE:
 * **Sub-Sistem Meja PPUR**: Registrasi pemilih fisik berbasis KTM, validasi DPT, dan penerbitan slip token acak sekali pakai.
-* **Sub-Sistem Bilik Kiosk**: Antarmuka pemilihan layar penuh bertahap (*multi-ballot wizard*) yang menyajikan 3 surat suara (Presiden-Wakil Presiden Mahasiswa, Dewan Perwakilan Mahasiswa, dan Ketua Himpunan Mahasiswa Program Studi) dengan perlindungan isolasi *Zero-Knowledge*.
+* **Sub-Sistem Bilik Suara BYOD (`/pemilih`)**: Antarmuka pemilihan mandiri 100% online di gawai mahasiswa (*Bring Your Own Device*) dengan *multi-ballot wizard* 3 surat suara (Dewan Perwakilan Mahasiswa, Presiden-Wakil Presiden Mahasiswa, dan Ketua Himpunan Mahasiswa Program Studi), pemindai QR, mode latihan, *re-vote* model Estonia, serta isolasi *Zero-Knowledge*. Endpoint warisan `/api/kiosk/*` telah dihentikan (`HTTP 410 Gone`).
 * **Sub-Sistem Pleno KPUM & Tallying**: Ruang penyimpanan terkunci (*Pleno Vault*) yang hanya dapat dibuka secara serentak pasca-pemilihan untuk penghitungan instan dan penerbitan Berita Acara Model C-KWE bertanda tangan Ed25519.
 * **Sub-Sistem Monitor Panwaslu & Sengketa**: Pemantauan langsung jejak audit (*tamper-evident log*), metrik partisipasi, dan pelaporan pelanggaran secara daring.
 
@@ -210,23 +210,24 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 * **FR-03.4 (Pilihan Suara Kosong / Abstain Sah)**: Sistem harus menyediakan opsi resmi "Suara Kosong" di posisi terakhir bilik suara bagi pemilih yang secara sadar tidak ingin memilih pasangan calon manapun; suara ini terhitung sebagai suara sah masuk kotak suara namun tidak menambah perolehan kandidat.
 
 ### 3.4 FR-04: Otentikasi & Penerbitan Token Meja PPUR
-* **FR-04.1 (Hak Akses Operator Terikat TPS)**: Petugas PPUR wajib melakukan login terotentikasi yang terikat dengan ID TPS penugasan tertentu (`tpsId`).
+* **FR-04.1 (Hak Akses Operator Terikat TPS & Server-Side TPS Scoping)**: Petugas PPUR wajib melakukan login terotentikasi yang terikat dengan ID TPS penugasan tertentu (`tpsId`). Server menegakkan isolasi TPS secara ketat sehingga petugas PPUR hanya dapat menerbitkan dan mencabut token untuk mahasiswa yang terdaftar di TPS penugasannya (penolakan lintas TPS dikembalikan dengan `HTTP 403 Forbidden`).
 * **FR-04.2 (Pembangkitan Token CSPRNG Acak)**: Sistem harus menerbitkan token 6-karakter alfanumerik menggunakan algoritma *Node Crypto CSPRNG* yang diambil dari himpunan karakter bebas ambigu: `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (menghapus karakter ambigu `0, O, 1, I`).
 * **FR-04.3 (Kontrol Masa Berlaku TTL 10 Menit)**: Token yang diterbitkan memiliki batas waktu penggunaan (*Time-To-Live*) tepat 10 menit sejak diterbitkan. Jika waktu terlampaui, status token otomatis menjadi `EXPIRED`.
 * **FR-04.4 (Kerahasiaan Hash Token)**: Sistem dilarang menyimpan *plaintext* token di basis data; hanya nilai `tokenHash` (SHA-256) yang disimpan pada tabel `voting_tokens`.
 * **FR-04.5 (Pencetakan Slip Token)**: Sistem harus menyediakan fungsi cetak slip token instan ke perangkat mini thermal printer 58mm yang memuat kode token berukuran raksasa, timestamp terbit, dan petunjuk ringkas bagi pemilih.
 * **FR-04.6 (Pembatalan & Terbit Ulang Token)**: Jika token kedaluwarsa sebelum digunakan akibat kendala teknis antrean, petugas PPUR memiliki wewenang membatalkan token lama (`status = REVOKED`) dan menerbitkan token baru dengan kewajiban mengisi log alasan pembatalan.
 
-### 3.5 FR-05: Antarmuka Kiosk Bilik Suara Fullscreen
-* **FR-05.1 (Mode Fullscreen & Keamanan Kiosk)**: Antarmuka bilik suara harus berjalan dalam mode layar penuh (*fullscreen 100dvh*), menonaktifkan klik kanan (*anti-inspect element*), menonaktifkan pintasan keyboard berbahaya, dan bebas bilah navigasi URL.
-* **FR-05.2 (Keypad Input Token Ergonomis)**: Layar awal Kiosk menampilkan papan tombol sentuh (*virtual keypad*) berukuran besar untuk memudahkan pemilih mengetikkan 6 digit kode token dari slip meja PPUR.
-* **FR-05.3 (Multi-Ballot Wizard 3 Tahap)**: Setelah token tervalidasi, sistem memandu pemilih melewati 3 tahapan pemilihan berurutan:
-  * Tahap 1: Surat Suara Presma & Wapresma (Aksen *Tropic Green* `#1B7F4E`).
-  * Tahap 2: Surat Suara Pimpinan DPM (Aksen *Tropic Jade* `#0F766E`).
-  * Tahap 3: Surat Suara Ketua HIMA (Aksen warna spesifik prodi pemilih sesuai `studyProgramId` token).
-* **FR-05.4 (Desain Kartu Sentuh Tactile Neo-Brutalism)**: Kartu paslon wajib menggunakan gaya visual *tactile* dengan border tegas `2px solid #141E19`, bayangan keras `4px 4px 0px #141E19`, dan indikator lencana **"✓ PILIHAN ANDA"** yang jelas saat terpilih.
-* **FR-05.5 (Layar Review Konfirmasi Akhir)**: Sebelum suara disubmit permanen, sistem menyuguhkan layar rangkuman pilihan dari ketiga kategori. Pemilih diberikan tombol "Ubah Pilihan" jika ingin mengoreksi pilihan sebelum mengklik "KIRIM SUARA SEKARANG".
-* **FR-05.6 (Umpan Balik Sukses & Auto-Reset)**: Setelah transaksi commit sukses, sistem menampilkan animasi konfirmasi sukses bahwa suara telah tersimpan secara rahasia selama 3 detik, lalu secara otomatis mereset tampilan kembali ke halaman input token awal.
+### 3.5 FR-05: Antarmuka Bilik Suara Mandiri BYOD (`/pemilih`)
+* **FR-05.1 (Akses 100% Online BYOD & Deprekasi Kiosk Lama)**: Pemungutan suara dilaksanakan 100% online melalui halaman `/pemilih` pada peramban *smartphone* atau laptop masing-masing mahasiswa (dukungan PWA offline draft di `localStorage`). Seluruh endpoint warisan `/api/kiosk/*` secara resmi dihentikan dan mengembalikan status `HTTP 410 Gone`.
+* **FR-05.2 (Gerbang Token, Pemindai QR & Mode Latihan)**: Layar awal `/pemilih` menyediakan input token 6-karakter dengan deteksi otomatis karakter ambigu (`0/O`, `1/I`), pemindai **QR Code** berbasis kamera peramban, serta **Mode Latihan** (simulasi tanpa menyentuh database produksi).
+* **FR-05.3 (Multi-Ballot Wizard 3 Tahap & Re-vote Estonia)**: Setelah token tervalidasi via `/api/pemilih/validate`, sistem memandu pemilih melewati 3 surat suara berurutan dengan palet *muted botanical* terkalibrasi WCAG AA:
+  * Tahap 1: Surat Suara Pimpinan DPM (Aksen *Field* `#22301F` / tint `#E4E8DF`).
+  * Tahap 2: Surat Suara Presma & Wapresma BEM (Aksen *Canopy* `#3A5236` / tint `#E6ECE3`).
+  * Tahap 3: Surat Suara Ketua HIMA (Aksen spesifik prodi sesuai `studyProgramId` token: TPTP `#A8341F`, TPHP `#8C5A1B`, MANLOG `#2E4A6B`, BD `#245550`, TRPL `#5D3A6A`), ditambah opsi **Suara Kosong** (`#4A433C`).
+  * Pemilih dapat mengubah pilihan (*re-vote* model Estonia, `latest-ballot-wins`) sebelum pemungutan ditutup atau menekan **Kunci Suaraku** (`lockedAt`) untuk finalisasi sukarela.
+* **FR-05.4 (Desain Kartu Taktil Ringan & Aksesibilitas)**: Kartu paslon pada `/pemilih` menggunakan gaya taktil ringan (`border 1.5px`, `shadow 2px 2px`) di atas kanvas *Linen* (`#F1EBE0`) dengan permukaan *Lembar* (`#FBF7F0`), target sentuh minimal `44–56px`, dan helper `textOn()` agar kontras teks di atas badge prodi selalu lolos WCAG AA.
+* **FR-05.5 (Layar Review Konfirmasi Akhir)**: Sebelum suara dikirim via `/api/pemilih/submit`, sistem menyuguhkan ringkasan ketiga surat suara beserta tombol ubah pilihan sebelum menekan tombol kirim final.
+* **FR-05.6 (Struk Suara Digital & Verifikasi Mandiri)**: Setelah transaksi commit sukses, sistem menampilkan **Struk Suara Digital** (12 karakter Crockford Base32) yang dapat diverifikasi pemilih secara mandiri di `/cek-struk` atau `/verifikasi` tanpa membocorkan pilihan paslon.
 
 ### 3.6 FR-06: Kotak Suara Digital & Pleno Vault Lock 423
 * **FR-06.1 (Format Suara Acak & Timestamp Jitter)**: Suara yang masuk disimpan ke tabel `ballot_boxes` dengan penambahan *jitter* acak pada timestamp mikro-detik dan ID UUIDv4 acak murni untuk mencegah analisis korelasi waktu kedatangan pemilih.
@@ -238,12 +239,12 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 
 ### 3.7 FR-07: Berita Acara & Tanda Tangan Digital Ed25519
 * **FR-07.1 (Otomasi Kanonikal Berita Acara Model C-KWE)**: Sistem secara otomatis mengompilasi seluruh hasil rekapitulasi ke dalam format string kanonikal standar yang memuat: tanggal pemira, jumlah DPT, perolehan suara tiap calon per prodi, dan 5 head rantai hash TPS prodi.
-* **FR-07.2 (Penandatanganan Digital Asimetris Ed25519)**: Dokumen kanonikal ditandatangani secara kriptografis menggunakan kunci privat sistem berbasis algoritma Ed25519 (RFC 8032) menghasilkan tanda tangan digital base64 yang diikat permanen ke tabel `ElectionSetting`.
+* **FR-07.2 (Penandatanganan Digital Asimetris & Multi-Signature Ed25519)**: Dokumen kanonikal ditandatangani secara kriptografis menggunakan kunci privat sistem berbasis algoritma Ed25519 (RFC 8032) dan mendukung **Multi-Signature Ed25519 berbasis WebCrypto API** langsung di peramban para pemangku kepentingan (KPUM, Panwaslu, Saksi Paslon, DPM) sehingga kunci privat penanda tangan tidak pernah dikirimkan ke server. Daftar tanda tangan kolektif disimpan di `ElectionSetting.baSignaturesJson`.
 * **FR-07.3 (Ekspor Berita Acara PDF & QR Verification Seal)**: Sistem menghasilkan berkas unduhan PDF resmi Berita Acara Model C-KWE yang dilengkapi dengan kode QR stempel kriptografis; pemindaian kode QR mengarah pada laman verifikasi publik yang memvalidasi integritas dokumen menggunakan kunci publik Ed25519.
 * **FR-07.4 (Pencatatan Keberatan Saksi Paslon)**: Sistem menyediakan formulir input khusus bagi saksi resmi kandidat untuk membubuhkan catatan keberatan formal yang dicantumkan langsung pada lampiran Berita Acara elektronik.
 
 ### 3.8 FR-08: Pengawasan Panwaslu, Audit Log & Sengketa
-* **FR-08.1 (Live Audit Monitor Proyektor Dark Mode)**: Sistem menyediakan portal monitor khusus Panwaslu dengan tema gelap (*Obsidian Forest* `#0D1512`) yang menyajikan visualisasi tingkat kehadiran mahasiswa (*Turnout Rate*), grafik laju pemilih per jam, dan status keaktifan bilik TPS tanpa mengekspos hasil suara sementara.
+* **FR-08.1 (Live Audit Monitor Editorial Terang)**: Sistem menyediakan portal monitor khusus Panwaslu bertema terang editorial (*Linen* `#F1EBE0` & *Lembar* `#FBF7F0`) yang menyajikan visualisasi tingkat kehadiran mahasiswa (*Turnout Rate*), status keutuhan 5 rantai hash SHA-256, dan aliran log audit tanpa mengekspos hasil suara sementara.
 * **FR-08.2 (Integritas Log Append-Only)**: Setiap aksi penting sistem (token diterbitkan, token kedaluwarsa, suara masuk, aktivasi freeze, pleno unlock) wajib dicatat ke tabel `AuditLog` secara *append-only* (tanpa izin edit atau hapus).
 * **FR-08.3 (Portal Pelaporan Sengketa Daring)**: Sistem menyediakan modul formulir laporan dugaan pelanggaran pemira (sesuai Pasal 65 RUU Pemira), mencakup: identitas pelapor, terlapor, lokasi kejadian, uraian peristiwa, dan pengunggahan berkas bukti foto/dokumen.
 * **FR-08.4 (Modul Eksekusi Sanksi Pemotongan Suara)**: Apabila sidang Dewan Kehormatan Penyelenggara Pemira (DKPPR) atau Panwaslu menjatuhkan sanksi administratif berupa pemotongan perolehan suara kepada kandidat (Pasal 67), sistem menyediakan fitur input penyesuaian sanksi resmi yang dicatat transparan dalam Berita Acara.
@@ -257,8 +258,8 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 * **NFR-01.2 (SHA-256 Ballot Hash Chaining)**: Setiap suara yang masuk ke kotak suara digital wajib terikat dengan hash blok sebelumnya menggunakan rumus matematis:
   $$\text{Hash}_n = \text{SHA256}(\text{Hash}_{n-1} \parallel \text{ballotId} \parallel \text{category} \parallel \text{candidateId} \parallel \text{timestamp} \parallel \text{tpsSalt})$$
 * **NFR-01.3 (Otentikasi Sandi Scrypt & 2FA TOTP)**: Sandi operator di-hash menggunakan algoritma `scrypt` dengan salt unik per pengguna. Akun komisioner KPUM dan Super Admin diwajibkan mengaktifkan 2-Factor Authentication (TOTP RFC 6238) dengan enkripsi kunci rahasia AES-256-GCM.
-* **NFR-01.4 (Perlindungan Serangan Web Standar)**: Sistem kebal terhadap ancaman OWASP Top 10: SQL Injection (dicegah via Prisma parameterized query), Cross-Site Scripting (XSS Sanitization), Cross-Site Request Forgery (CSRF Protection), dan Session Hijacking.
-* **NFR-01.5 (Rate Limiting Ketat)**: Endpoint input token dan otentikasi dibatasi secara ketat (*rate limit* maksimal 5 percobaan gagal per IP/menit) dengan perbandingan token *timing-safe constant time* (`timingSafeEqual`) guna mencegah *timing attacks*.
+* **NFR-01.4 (Perlindungan Serangan Web Standar & Validasi Payload)**: Sistem kebal terhadap ancaman OWASP Top 10: SQL Injection (Prisma parameterized query), validasi payload terpusat melalui helper `readJson` + skema **Zod** di seluruh endpoint mutasi, Cross-Site Scripting (XSS Sanitization), Cross-Site Request Forgery (CSRF / SameSite), dan pengenalan IP klien tepercaya via `PEMIRA_TRUSTED_PROXY_HOPS`.
+* **NFR-01.5 (Rate Limiting Persisten Lintas Instance)**: Endpoint input token, cek struk, dan otentikasi dilindungi pembatas laju persisten di tabel `RateLimitBucket` (`campusNatLimit`: batas agregat IP kampus ramah NAT 300 req/menit dan batas ketat per-token 6 req/menit; login maksimal 5 kali gagal sebelum lockout) dengan perbandingan token *constant time* (`timingSafeEqual`).
 
 ### 4.2 NFR-02: Kinerja & Skalabilitas (Performance)
 * **NFR-02.1 (Latensi Respon Bilik Kiosk)**: Waktu respon antarmuka Kiosk pada saat pemilih mengklik tombol kandidat atau navigasi halaman tidak boleh melebihi **500 milidetik** ($p95 < 300\text{ ms}$).
@@ -273,16 +274,16 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 ### 4.4 NFR-04: Aksesibilitas, Ergonomi & Kepatuhan Desain
 * **NFR-04.1 (Kepatuhan WCAG AA Contrast Compliance)**: Seluruh teks dan elemen kontrol interaktif wajib memiliki rasio kontras warna minimal **4.5:1** terhadap latar belakang kanvas.
 * **NFR-04.2 (Ergonomi Sentuh Kiosk)**: Seluruh tombol pada bilik Kiosk memiliki target sentuh (*touch target*) minimal **$56 \times 56\text{ px}$** untuk kenyamanan navigasi jari di tablet touchscreen.
-* **NFR-04.3 (Anti-AI Slop & Filosofi Neo-Editorial)**: Antarmuka dibangun sesuai panduan `DESIGN.md`: menggunakan latar kanvas hangat *Warm Oat Milk* (`#F6F4EE`), teks *Deep Espresso Ink* (`#141E19`), bebas gradasi ungu/biru generik, dan tipografi angka tabular (*tabular-nums*) untuk data token dan NIM.
+* **NFR-04.3 (Anti-AI Slop & Filosofi Editorial Botanical Hibrida)**: Antarmuka dibangun sesuai panduan `DESIGN.md`: menggunakan kanvas hangat **Linen** (`#F1EBE0`), permukaan **Lembar** (`#FBF7F0`), teks **Tinta** (`#1E1B18`, kontras $14.45:1$), aksen institusional **Field** (`#22301F`), dan aksen **Poppy** (`#D9472B` grafis / `#A8341F` teks & tombol, kontras $5.57:1$). Tiga keluarga huruf disajikan secara *self-hosted* (`Bricolage Grotesque`, `Plus Jakarta Sans`, `Playfair Display`) ditambah monospace `tabular-nums` untuk data token, NIM, dan hash.
 
 ---
 
 ## 5. Kebutuhan Antarmuka Eksternal (External Interface Requirements)
 
 ### 5.1 Antarmuka Pengguna (User Interface)
-* **Kiosk Interface**: Layar penuh (*100dvh*), kartu kandidat *Tactile Neo-Brutalism* (`shadow-[4px_4px_0px_#141E19]`), header kategori dengan warna eksklusif prodi, dialog konfirmasi modal, dan penanda visual yang kontras.
-* **Admin & PPUR Interface**: Layout *Bento Grid* berdensitas tinggi, tabel DPT dengan pencarian instan, tombol cetak slip token, dan counter antrean TPS real-time.
-* **Layar Pleno & Monitor Panwaslu**: Antarmuka gelap sinematik (`.theme-pleno-dark` *Obsidian Forest* `#0D1512`), grafik visualisasi batang perolehan suara, indikator ambang 50%, dan log transaksi langsung.
+* **Bilik Suara BYOD (`/pemilih`)**: Antarmuka responsif *mobile-first*, kartu kandidat taktil ringan (`border 1.5px`, `shadow 2px 2px`), header kategori dengan palet *muted botanical* WCAG AA, dialog konfirmasi modal, mode latihan, dan struk digital.
+* **Admin & PPUR Interface**: Layout *Editorial Bento* datar (`border 1px #D7CEC0`), tabel DPT dengan pencarian instan (`/` & `Esc`), tombol cetak slip token + QR, dan counter antrean TPS real-time.
+* **Layar Pleno & Monitor Panwaslu**: Antarmuka terang editorial (*Linen* `#F1EBE0` & *Lembar* `#FBF7F0`) berkejelasan tinggi di proyektor ruang sidang maupun laptop pengawas, menampilkan grafik batang perolehan suara, indikator ambang 50%, 5 rantai hash, dan log transaksi langsung.
 
 ### 5.2 Antarmuka Perangkat Keras (Hardware Interface)
 * **Perangkat Kiosk**: Monitor sentuh atau tablet beresolusi minimal $1280 \times 800\text{ px}$ dengan dukungan sentuhan multitouch.
@@ -291,7 +292,7 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 
 ### 5.3 Antarmuka Perangkat Lunak (Software Interface)
 * **Operating System**: Linux Ubuntu Server 22.04 LTS / Windows 11 Pro 64-bit.
-* **Runtime & Framework**: Node.js v20+ / Bun Runtime, Next.js 15 (App Router), React 19.
+* **Runtime & Framework**: Node.js v20+ / Bun Runtime, Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4.
 * **Database Management System**: SQLite / LibSQL (melalui Prisma ORM) dengan driver transaksi ACID native.
 * **Web Server & Reverse Proxy**: Caddy Server / Nginx dengan konfigurasi otomatis SSL/TLS internal.
 
@@ -305,13 +306,16 @@ Seluruh modul implementasi sistem **wajib tunduk 100% tanpa kompromi** pada lima
 
 Matriks keterlacakan berikut memetakan keterkaitan antara Landasan Regulasi, Kebutuhan Fungsional (FR), Kebutuhan Non-Fungsional (NFR), dan Modul Kode Implementasi:
 
-| ID Regulasi | Kode Kebutuhan Fungsional | Deskripsi Singkat Kebutuhan | Kode NFR Terkait | Modul Implementasi Basis Kode | Status Verifikasi |
-| :--- | :---: | :--- | :---: | :--- | :---: |
-| Ketetapan DPM Ps. 1 & 3 | **FR-01** | Konfigurasi Eleksi & Emergency Freeze | NFR-01, NFR-03 | `src/app/api/election/*`, `middleware.ts` | Terverifikasi |
-| UUD IKM Ps. 27, RUU Ps. 42 | **FR-02** | Manajemen DPT & Filter Hak Suara Prodi | NFR-02, NFR-04 | `src/lib/db/voter-service.ts`, `ppur/page.tsx` | Terverifikasi |
-| UUD IKM Ps. 9 ayat 3 & 4 | **FR-03** | Kandidat & Kotak Kosong Calon Tunggal | NFR-01, NFR-04 | `src/lib/constants/election.ts`, `kiosk/*` | Terverifikasi |
-| RUU Pemira Ps. 6 & 61 | **FR-04** | Token Meja PPUR CSPRNG & TTL 10m | NFR-01, NFR-02 | `src/lib/crypto/token-generator.ts` | Terverifikasi |
-| UUD IKM Ps. 27 (LUBER) | **FR-05** | Kiosk Bilik Suara Fullscreen 3 Surat Suara | NFR-02, NFR-04 | `src/app/(kiosk)/bilik/*`, `tactile-button` | Terverifikasi |
-| UUD IKM Ps. 9, RUU Ps. 64 | **FR-06** | Kotak Suara Digital & Pleno Vault Lock 423 | NFR-01, NFR-02 | `src/lib/db/ballot-service.ts`, `tally-service` | Terverifikasi |
-| RUU Pemira Ps. 64 | **FR-07** | Berita Acara Model C-KWE & Ed25519 Sign | NFR-01, NFR-03 | `src/lib/server/ba-signing.ts`, `ba-canonical`| Terverifikasi |
-| RUU Pemira Ps. 65 & 67 | **FR-08** | Live Audit Panwaslu, Sengketa & Sanksi | NFR-01, NFR-04 | `src/app/(panwaslu)/*`, `AuditLog` | Terverifikasi |
+| ID Regulasi | Kode SRS | Kode TRPL | Deskripsi Singkat Kebutuhan | Kode NFR / KNF | Modul Implementasi Basis Kode | Status Verifikasi |
+| :--- | :---: | :---: | :--- | :---: | :--- | :---: |
+| Ketetapan DPM Ps. 1 & 3 | **FR-01** | **KF1** | Konfigurasi Eleksi, Emergency Freeze & Segel Periode | NFR-01, NFR-03 (KNF1, KNF4) | `src/app/api/admin/*`, `src/lib/db/archive-service.ts` | Terverifikasi |
+| UUD IKM Ps. 27, RUU Ps. 42 | **FR-02** | **KF2** | Manajemen DPT, Impor CSV & Filter Hak Suara Prodi | NFR-02, NFR-04 (KNF2, KNF5) | `src/app/api/admin/dpt/*`, `src/components/ppur/*` | Terverifikasi |
+| UUD IKM Ps. 9 ayat 3 & 4 | **FR-03** | **KF3** | CRUD Kandidat, Foto BLOB WebP & Kotak/Suara Kosong | NFR-01, NFR-04 (KNF1, KNF5) | `src/app/api/admin/candidates/*`, `CandidatePhoto` | Terverifikasi |
+| RUU Pemira Ps. 6 & 61 | **FR-04** | **KF4** | Token Meja PPUR CSPRNG, TTL 10m & TPS Scoping | NFR-01, NFR-02 (KNF1, KNF3) | `src/lib/crypto/token.ts`, `src/app/api/ppur/*` | Terverifikasi |
+| UUD IKM Ps. 27 (LUBER) | **FR-05** | **KF5** | Bilik BYOD `/pemilih` 3 Surat Suara, Re-vote & Struk | NFR-02, NFR-04 (KNF2, KNF5) | `src/app/pemilih/*`, `src/app/api/pemilih/*` | Terverifikasi |
+| UUD IKM Ps. 9, RUU Ps. 64 | **FR-06** | **KF6** | Kotak Suara Zero-Knowledge, Hash Chain & Pleno Lock 423 | NFR-01, NFR-02 (KNF1, KNF2) | `src/lib/db/ballot-service.ts`, `src/lib/crypto/hash-chain.ts` | Terverifikasi |
+| RUU Pemira Ps. 64 | **FR-07** | **KF7** | Berita Acara C-KWE, Multi-Sig WebCrypto Ed25519 & QR | NFR-01, NFR-03 (KNF1, KNF6) | `src/lib/server/ba-signing.ts`, `src/lib/crypto/ba-canonical.ts` | Terverifikasi |
+| RUU Pemira Ps. 65 & 67 | **FR-08** | **KF8** | Live Audit Panwaslu, Snapshot Hub, Sengketa & Cek Struk | NFR-01, NFR-04 (KNF3, KNF5) | `src/components/panwaslu/*`, `src/lib/server/snapshot-hub.ts` | Terverifikasi |
+
+> **Pemetaan Kode Kebutuhan Non-Fungsional (Pedoman Karya Ilmiah Prodi TRPL Poltek CWE):**  
+> `KNF1` = Keamanan Kriptografi & Isolasi Zero-Knowledge (`NFR-01.1`–`NFR-01.3`); `KNF2` = Kinerja Latensi $p95 < 300\text{ ms}$ & Transaksi Atomik Konkuren (`NFR-02`); `KNF3` = Rate Limiting Persisten `RateLimitBucket` & Validasi Zod (`NFR-01.4`–`NFR-01.5`); `KNF4` = Ketersediaan Dual-Mode SQLite/Turso & PWA Offline Draft (`NFR-03`); `KNF5` = Aksesibilitas WCAG AA, Ergonomi Sentuh & Editorial Botanical Hibrida (`NFR-04`); `KNF6` = Verifikasi Publik Independen Struk & Multi-Signature Ed25519 (`FR-07`–`FR-08`).

@@ -1,12 +1,12 @@
-# DOKUMEN DESAIN ANTARMUKA: WIREFRAME, MOCKUP UI/UX & SISTEM DESAIN NEO-EDITORIAL BOTANICAL
+# DOKUMEN DESAIN ANTARMUKA: WIREFRAME, MOCKUP UI/UX & SISTEM DESAIN EDITORIAL BOTANICAL HIBRIDA
 
 ## SISTEM E-VOTING SMART PEMIRA — POLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI
 **Dokumen Referensi**: SP-CWE-DOC-05  
 **Klasifikasi**: Rekayasa Antarmuka Pengguna (UI/UX Specification)  
-**Versi**: 1.0.0 (Master Release)  
-**Arah Estetika**: *Neo-Editorial Botanical* + *Hybrid Bento & Tactile Neo-Brutalism*  
-**Standar Aksesibilitas**: WCAG AAA Contrast Compliance & Anti-AI Slop Manifesto  
-**Dasar Yuridis & Desain**: `DESIGN.md` v1.0.0 & `PRD.md` v1.0.0 (Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024)  
+**Versi**: 2.0.0 (Editorial Botanical Hibrida — Selaras Visual Parlemen Chronicles)  
+**Arah Estetika**: *Editorial Botanical Hibrida* (Kanvas Linen + Aksen Field & Poppy; Editorial Datar pada Dasbor + Taktil Ringan pada Bilik `/pemilih`)  
+**Standar Aksesibilitas**: WCAG 2.1 AA/AAA Contrast Compliance & Anti-AI Slop Manifesto  
+**Dasar Yuridis & Desain**: `DESIGN.md` v2.0.0 & `PRD.md` (Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024)  
 
 ---
 
@@ -38,152 +38,110 @@
 ### 1.1 Visi Estetika: Perpaduan Kearifan Kelapa Sawit & Ketegasan Demokrasi Digital
 Politeknik Kelapa Sawit Citra Widya Edukasi (Poltek CWE) adalah institusi pendidikan tinggi vokasi kelapa sawit terdepan di Indonesia. Antarmuka **Smart Pemira** dirancang secara khusus untuk memancarkan identitas kultural institusi perkebunan yang dipadukan dengan standar rekayasa perangkat lunak internasional.
 
-Pendekatan desain yang diterapkan adalah **Neo-Editorial Botanical**:
-1. **Organik & Hangat**: Menggantikan latar putih steril rumah sakit dengan kanvas bertekstur kertas lembut (*Warm Oat Milk* `#F6F4EE`), dipadankan dengan tinta pekat kopi (*Deep Espresso Ink* `#141E19`) dan dedaunan kanopi kelapa sawit (*Tropic Palm Green* `#1B7F4E`).
-2. **Keyakinan Taktil (*Tactile Confidence*)**: Di bilik suara, setiap sentuhan pemilih di layar sentuh (*touchscreen tablet/kiosk*) harus memberikan kepastian mekanis. Kami menerapkan *Tactile Neo-Brutalism*—garis tepi tegas (`2px solid #141E19`), sudut modern (`rounded-[14px]`), dan bayangan offset keras tanpa blur (`shadow-[4px_4px_0px_#141E19]`).
-3. **Kerapian Editorial (*Bento Clarity*)**: Pada panel kerja panitia (PPUR, KPUM, Panwaslu), data disajikan dalam modul-modul *Bento Grid* berdensitas tinggi yang teratur, berhirarki jelas, dan bebas kekacauan visual.
+Pendekatan desain yang diterapkan pada produksi v2.0 adalah **Editorial Botanical Hibrida** (selaras secara visual dengan bahasa desain ekosistem Parlemen Chronicles Poltek CWE):
+1. **Hangat, Terang & Kredibel**: Menggantikan latar putih steril dengan kanvas kertas hangat **Linen** (`#F1EBE0`) dan permukaan kartu **Lembar** (`#FBF7F0`), dipadukan tinta gelap **Tinta** (`#1E1B18`, rasio kontras $14.45:1$), aksen institusional hijau kebun **Field** (`#22301F`), serta aksen penegas **Poppy** (`#D9472B` grafis / `#A8341F` teks & tombol, kontras $5.57:1$).
+2. **Taktil Ringan di Bilik Suara (`/pemilih`)**: Pada layar pemilih BYOD, kartu kandidat dan tombol keputusan memakai garis tepi jelas (`1.5px`) dan bayangan offset ringan (`2px 2px`) sehingga pemilih merasakan kepastian fisik saat memilih tanpa terlihat berat atau berantakan di layar smartphone 375px.
+3. **Kerapian Editorial Datar (*Flat Editorial*)**: Pada panel kerja panitia (PPUR, KPUM, Monitor Panwaslu, dan Portal Verifikasi), antarmuka menggunakan batas tipis `1px solid #D7CEC0` (*Garis*) tanpa bayangan jatuh, memprioritaskan hierarki tipografi dan keterbacaan tabel angka (`tabular-nums`).
 
 ### 1.2 Doktrin Anti-AI Slop (Pantangan Mutlak Desain)
-Untuk memastikan antarmuka terasa dirancang oleh perancang manusia berkelas tinggi dan bukan hasil generik kecerdasan buatan, proyek Smart Pemira menetapkan 7 pantangan mutlak:
+Untuk memastikan antarmuka terasa dirancang oleh perancang manusia dan bukan hasil generik LLM, proyek Smart Pemira menetapkan 7 pantangan mutlak:
 * ❌ **TIDAK ADA Gradasi Ungu-Biru Neon SaaS**: Dilarang menggunakan gradien linier sintetis (*cyberpunk violet/blue*) pada latar belakang, tombol, maupun kartu.
-* ❌ **TIDAK ADA Latar Putih Buta (#FFFFFF)**: Warna `#FFFFFF` dilarang digunakan sebagai kanvas dasar halaman. Warna dasar halaman adalah *Warm Oat Milk* (`#F6F4EE`), sedangkan `#FFFFFF` digunakan eksklusif sebagai permukaan kartu (*surface card*).
-* ❌ **TIDAK ADA Bayangan Blur Kabur**: Dilarang menggunakan `box-shadow: 0 20px 25px rgba(0,0,0,0.15)` yang kotor. Bayangan harus berupa *hard tactile offset* (`4px 4px 0px #141E19`) di Kiosk atau garis border tipis presisi (`1px solid #D8D3C8`) di Dashboard.
-* ❌ **TIDAK ADA Kartu Seragam 3 Kolom Monoton**: Tata letak wajib memiliki ritme visual asimetris (*visual weight variance*), membedakan ukuran calon utama, penantang kotak kosong, dan modul status.
-* ❌ **TIDAK ADA Glassmorphism Berlebihan**: Dilarang menerapkan *backdrop-blur* pada semua elemen yang mengaburkan teks dan mengorbankan performa render perangkat keras bilik suara.
-* ❌ **TIDAK ADA Teks Klise AI**: Dilarang menggunakan teks hampa seperti *"Unleash the power of democracy"*, *"Elevate your voting experience"*, atau *"Seamlessly cast your ballot"*. Gunakan bahasa instruktif, formal, lugas, dan akurat (e.g., *"Masukkan 6 Digit Token Bilik Suara Anda"*, *"Pilihan Anda Berhasil Direkam ke Rantai Suara"*).
-* ❌ **TIDAK ADA Ikon Dekoratif Tanpa Makna**: Setiap ikon yang dipasang wajib memiliki fungsi semantik yang jelas (indikator status, navigasi, atau validasi).
+* ❌ **TIDAK ADA Latar Putih Buta (#FFFFFF) sebagai Kanvas**: Warna dasar halaman adalah **Linen** (`#F1EBE0`) dengan permukaan kartu **Lembar** (`#FBF7F0`).
+* ❌ **TIDAK ADA Bayangan Blur Kabur**: Dilarang menggunakan `box-shadow: 0 20px 25px rgba(0,0,0,0.15)` yang kotor. Gunakan garis border tipis `1px solid #D7CEC0` di dasbor atau bayangan taktil ringan `2px 2px 0px` khusus di bilik `/pemilih`.
+* ❌ **TIDAK ADA Kartu Seragam 3 Kolom Monoton**: Tata letak memiliki variasi bobot visual yang membedakan kartu paslon, opsi Suara Kosong/Kotak Kosong, dan panel status.
+* ❌ **TIDAK ADA Glassmorphism Berlebihan**: Dilarang menerapkan *backdrop-blur* berlapis yang mengaburkan teks dan menurunkan kontras keterbacaan.
+* ❌ **TIDAK ADA Teks Klise AI**: Dilarang menggunakan kalimat promosi kosong; gunakan bahasa instruktif, lugas, dan konkret (*"Masukkan 6 karakter token dari petugas PPUR"*, *"Suara Anda tercatat di rantai hash prodi"*).
+* ❌ **TIDAK ADA Ikon Dekoratif Tanpa Makna**: Setiap ikon harus memiliki fungsi semantik (indikator status, navigasi, atau validasi) serta atribut `aria-hidden="true"` bila dekoratif.
 
 ---
 
-## 2. Arsitektur Tema Ganda (Dual-Environment Theme)
+## 2. Arsitektur Tema Editorial Terang Terpadu (Unified Light Editorial)
 
-Berdasarkan tuntutan pencahayaan fisik dan psikologi pengguna di lokasi pemungutan suara kampus, sistem mengimplementasikan **dua lingkungan tema yang terkunci sesuai fungsi operasional**:
+Pada versi produksi v2.0, seluruh lingkungan operasional Smart Pemira — mulai dari bilik pemilih `/pemilih`, meja registrasi PPUR, dashboard komisioner KPUM, portal verifikasi `/verifikasi` & `/cek-struk`, hingga **Monitor Panwaslu & Layar Pleno** — disatukan di bawah satu kanvas terang hangat **Linen** (`#F1EBE0`). Pendekatan ini dipilih berdasarkan uji keterbacaan di ruang sidang terang kampus (proyektor siang hari) dan konsistensi identitas visual institusi, menggantikan tema gelap lama (*Obsidian Forest*) yang menyilaukan atau memantulkan cahaya ruangan.
 
-```
-+---------------------------------------------------------------------------------------------------+
-|                                 DUAL-ENVIRONMENT THEME ARCHITECTURE                              |
-+---------------------------------------------------------------------------------------------------+
-|                                                                                                   |
-|  [ WARM LIGHT ENVIRONMENT: #F6F4EE ]                [ OBSIDIAN FOREST DARK ENVIRONMENT: #0D1512 ] |
-|  - Bilik Kiosk Pemilih (Layar Sentuh)               - Live Audit Monitor Panwaslu                 |
-|  - Meja Registrasi PPUR (Verifikasi KTM)            - Layar Proyektor Sidang Pleno Terbuka        |
-|  - Dashboard Komisioner KPUM                        - Ruang Monitoring Pengawasan Saksi           |
-|  - Portal Informasi Publik Kampanye                                                               |
-|                                                                                                   |
-|  * Ergonomi: Menghilangkan pantulan cermin           * Ergonomi: Sinematik, kontras tinggi di ruang |
-|    bayangan wajah pemilih pada layar tablet           gelap/proyektor, grafis quick count mencolok|
-|    dan mencegah kelelahan mata operator siang hari.   tanpa menyilaukan mata komisioner sidang.   |
-+---------------------------------------------------------------------------------------------------+
-```
+> **Catatan Arsip Visual**: Beberapa tangkapan layar historis di Bab 7 (dari siklus uji v1.0) masih memperlihatkan tema lama sebelum migrasi ke Editorial Botanical Hibrida v2.0; rujukan warna, tipografi, dan komponen aktif produksi mengacu penuh pada tabel token v2.0 di Bab 2–5.
 
-### 2.1 Spesifikasi Token Warna Warm Light Mode (Default Kiosk & Admin)
+### 2.1 Spesifikasi Token Warna Editorial Botanical Hibrida (Aktif Produksi)
 
 | Token Warna | Nilai HEX | Nama Visual | Karakter & Penggunaan Spesifik |
 | :--- | :--- | :--- | :--- |
-| `--bg-canvas` | `#F6F4EE` | **Warm Oat Milk** | Kanvas utama seluruh antarmuka; bernuansa serat kertas alami hangat. |
-| `--bg-surface` | `#FFFFFF` | **Pure Alabaster** | Permukaan kartu kandidat, panel modal dialog, dan baris tabel DPT. |
-| `--bg-subtle` | `#EAE6DF` | **Soft Parchment** | Latar belakang input disabled, header tabel, dan area sekunder. |
-| `--text-primary` | `#141E19` | **Deep Espresso Ink** | Teks judul, nama paslon, border neo-brutalis, dan tombol utama. |
-| `--text-secondary`| `#4A5851` | **Muted Forest Slate**| Teks tubuh narasi visi-misi, sub-label petunjuk, dan timestamp. |
-| `--text-muted` | `#7A8881` | **Dry Sage Grey** | Placeholder formulir, nomor tiket pengaduan, caption footer. |
-| `--border-subtle` | `#D8D3C8` | **Warm Stone** | Garis batas 1px antar sel tabel dan border bento editorial. |
-| `--border-strong` | `#141E19` | **Espresso Line** | Garis kontur 2px tombol taktil, kartu Kiosk, dan kartu kandidat terpilih. |
-
-### 2.2 Spesifikasi Token Warna Obsidian Forest (Live Audit & Sidang Pleno)
-
-| Token Warna | Nilai HEX | Nama Visual | Karakter & Penggunaan Spesifik |
-| :--- | :--- | :--- | :--- |
-| `--pleno-bg-canvas` | `#0D1512` | **Obsidian Forest** | Latar belakang kanvas pekat ruang sidang pleno dan monitor Panwaslu. |
-| `--pleno-bg-surface`| `#15221D` | **Deep Pine Slate** | Permukaan kartu metrik audit, live turnout, dan log aktivitas berantai. |
-| `--pleno-bg-elevated`|`#1D2E27` | **Elevated Moss** | Status kartu aktif dan sorotan baris tabel saat proses audit. |
-| `--pleno-text-primary`|`#F4F1EA`| **Crisp Alabaster** | Angka persentase rekapitulasi, nama pemenang terpilih, judul layar. |
-| `--pleno-text-secondary`|`#9EB0A7`| **Sage Mist** | Hash SHA-256 rantai, waktu kedatangan, label program studi. |
-| `--pleno-accent-green`|`#28A769`| **Luminous Tropic** | Indikator live socket SSE aktif, rantai suara valid, suara masuk. |
-| `--pleno-accent-amber`|`#F5C431`| **Glowing Marigold**| Indikator ambang batas 50% Calon Tunggal vs Kotak Kosong. |
-| `--pleno-border` | `#263B33` | **Subtle Pine Line** | Garis pemisah 1px antar bento modul di layar gelap. |
+| `--bg-canvas` / `--linen` | `#F1EBE0` | **Linen** | Kanvas utama seluruh halaman publik, bilik `/pemilih`, dan dasbor panitia. |
+| `--bg-surface` / `--lembar` | `#FBF7F0` | **Lembar** | Permukaan kartu kandidat, panel modal dialog, dan kontainer tabel DPT. |
+| `--bg-subtle` | `#E7DFD1` | **Linen Dalam** | Latar belakang input nonaktif, header tabel, dan area sekunder. |
+| `--text-primary` / `--tinta` | `#1E1B18` | **Tinta** | Teks judul, nama paslon, border tegas bilik (rasio kontras $14.45:1$ di Linen). |
+| `--text-secondary` / `--redam`| `#554E45` | **Redam** | Teks deskripsi visi-misi, sub-label petunjuk, dan timestamp (kontras $6.91:1$). |
+| `--border-subtle` / `--garis` | `#D7CEC0` | **Garis** | Garis batas tipis `1px` antar sel tabel dan kartu editorial datar. |
+| `--accent-field` | `#22301F` | **Field** | Warna aksen primer institusional (rasio kontras $12.34:1$ dengan teks `#F6F1E6`). |
+| `--accent-poppy-graphic` | `#D9472B` | **Poppy (Grafis)** | Khusus aksen grafis/dekoratif non-teks (ikon penanda, indikator bar). |
+| `--accent-poppy` | `#A8341F` | **Poppy (Teks/Tombol)** | Warna teks & tombol tindakan penting (kontras $5.57:1$ di Linen; $5.87:1$ dgn `#F6F1E6`). |
+| `--status-pass` | `#2D6A4F` | **Lulus / Sah** | Status rantai hash valid, struk terverifikasi, dan hak pilih selesai. |
+| `--status-fail` | `#9B2C2C` | **Gagal / Darurat** | Status error validasi, *Emergency Freeze*, dan pencabutan token. |
 
 ---
 
-## 3. Sistem Identitas Warna & Multi-Ballot Color-Coding
+## 3. Sistem Identitas Warna & Multi-Ballot Color-Coding (Muted Botanical WCAG AA)
 
-Pemilih di Poltek CWE menerima 3 surat suara bertingkat dalam satu sesi bilik suara. Untuk mencegah kebingungan kognitif mahasiswa saat berpindah kategori, sistem menerapkan **Multi-Ballot Color-Coding** yang eksklusif dan konsisten di seluruh banner header, badge step wizard, dan kartu pilihan:
+Pemilih di Poltek CWE menerima 3 surat suara berurutan (**DPM → BEM/Presma → HIMA Prodi**) ditambah opsi **Suara Kosong**. Seluruh 8 pasangan warna surat suara telah dikalibrasi ke palet **Muted Botanical** yang serasi dengan kanvas Linen dan terverifikasi lulus WCAG AA ($\ge 5.47:1$) dibantu fungsi helper `textOn()` untuk pemilihan warna teks otomatis:
 
-```
-+---------------------------------------------------------------------------------------------------+
-|                            MULTI-BALLOT COLOR IDENTIFICATION SYSTEM                               |
-+---------------------------------------------------------------------------------------------------+
-|  1. PRESMA & WAPRESMA (BEM)     : Tropic Palm Green    (#1B7F4E | Tint: #E6F4EC)                 |
-|  2. PIMPINAN DPM (LEGISLATIF)   : Tropic Deep Jade     (#0F766E | Tint: #E2F3F1)                 |
-|  3. HIMA BUDIDAYA SAWIT (BKS)   : Spiced Terracotta    (#D95338 | Tint: #FCECE8)                 |
-|  4. HIMA PENGOLAHAN (TPHP)      : Golden Ochre         (#D9822B | Tint: #FDF2E4)                 |
-|  5. HIMA LOGISTIK (MANLOG)      : Royal Cobalt         (#2B50AA | Tint: #E8EEF9)                 |
-|  6. HIMA REKAYASA PL (TRPL)     : Electric Plum        (#6D28D9 | Tint: #F1E9FD)                 |
-|  7. HIMA BISNIS DARING (BD)     : Organic Olive        (#4D7C0F | Tint: #F7FEE7)                 |
-|  8. PENANTANG KOTAK KOSONG      : Neutral Slate Ink    (#3F4743 | Tint: #ECEAE4)                 |
-+---------------------------------------------------------------------------------------------------+
-```
-
-### 3.1 Detail Palet Multi-Ballot & Rasio Kontras
+### 3.1 Detail Palet Multi-Ballot & Rasio Kontras Terverifikasi
 
 | Kategori Pemilihan | Nama Warna Resmi | Kode Primer HEX | Soft Tint Background | Kontras Teks (WCAG) | Karakter Simbolik |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **BEM (Presma & Wapresma)** | **Tropic Palm Green** | `#1B7F4E` | `#E6F4EC` | $4.85:1$ (Putih di Primer) | Kepemimpinan eksekutif tertinggi kampus. |
-| **DPM (Legislatif Mahasiswa)**| **Tropic Deep Jade** | `#0F766E` | `#E2F3F1` | $5.12:1$ (Putih di Primer) | Ketenangan konstitusional & pengawasan yuridis. |
-| **Hima BKS** | **Spiced Terracotta** | `#D95338` | `#FCECE8` | $4.58:1$ (Putih di Primer) | Tanah merah perkebunan kelapa sawit agraris. |
-| **Hima TPHP** | **Golden Ochre** | `#D9822B` | `#FDF2E4` | $4.62:1$ (Putih di Primer) | Minyak kelapa sawit olahan & energi industri. |
-| **Hima MANLOG** | **Royal Cobalt** | `#2B50AA` | `#E8EEF9` | $6.84:1$ (Putih di Primer) | Rantai pasok, presisi logistik pergudangan. |
-| **Hima TRPL** | **Electric Plum** | `#6D28D9` | `#F1E9FD` | $7.15:1$ (Putih di Primer) | Rekayasa perangkat lunak modern & teknologi tinggi. |
-| **Hima Bisnis Daring (BD)** | **Organic Olive** | `#4D7C0F` | `#F7FEE7` | $5.20:1$ (Putih di Primer) | Ekosistem bisnis digital agribisnis berkelanjutan. |
-| **Opsi KOTAK KOSONG** | **Neutral Slate Ink** | `#3F4743` | `#ECEAE4` | $7.90:1$ (Putih di Primer) | Netralitas mutlak tanpa keberpihakan politik. |
+| **1. DPM (Legislatif Mahasiswa)**| **Field Deep** | `#22301F` | `#E4E8DF` | $12.34:1$ (`#F6F1E6` di Primer) | Ketenangan konstitusional & pengawasan yuridis. |
+| **2. BEM (Presma & Wapresma)** | **Canopy Green** | `#3A5236` | `#E6ECE3` | $8.42:1$ (`#F6F1E6` di Primer) | Kepemimpinan eksekutif tertinggi kampus. |
+| **3. HIMA TPTP / BKS** | **Poppy Terracotta** | `#A8341F` | `#F7E7E2` | $5.87:1$ (`#F6F1E6` di Primer) | Tanah merah perkebunan kelapa sawit agraris. |
+| **4. HIMA TPHP** | **Roasted Ochre** | `#8C5A1B` | `#F6ECDD` | $5.52:1$ (`#F6F1E6` di Primer) | Minyak kelapa sawit olahan & energi industri. |
+| **5. HIMA MANLOG** | **Harbor Slate Blue** | `#2E4A6B` | `#E5EBF2` | $8.76:1$ (`#F6F1E6` di Primer) | Rantai pasok dan presisi logistik pergudangan. |
+| **6. HIMA Bisnis Daring (BD)** | **Deep Teal Leaf** | `#245550` | `#E3ECEA` | $8.11:1$ (`#F6F1E6` di Primer) | Ekosistem bisnis digital agribisnis berkelanjutan. |
+| **7. HIMA TRPL** | **Muted Plum Ink** | `#5D3A6A` | `#EFE9F2` | $8.95:1$ (`#F6F1E6` di Primer) | Rekayasa perangkat lunak modern & keandalan sistem. |
+| **8. Opsi SUARA / KOTAK KOSONG**| **Warm Charcoal** | `#4A433C` | `#ECE7DD` | $9.41:1$ (`#F6F1E6` di Primer) | Netralitas mutlak tanpa keberpihakan politik. |
 
 ---
 
-## 4. Sistem Tipografi & Skala Teks Presisi
+## 4. Sistem Tipografi & Skala Teks Presisi (Self-Hosted Offline-Safe)
 
-Sistem Smart Pemira mengintegrasikan kombinasi tiga keluarga huruf Google Fonts untuk menjamin keterbacaan, ekspresi karakter, dan presisi numerik:
+Untuk menjamin tampilan identik 100% saat pemungutan suara berlangsung di jaringan kampus tanpa ketergantungan Google Fonts CDN, seluruh 3 keluarga huruf disajikan secara lokal (**self-hosted `.woff2`** di `src/app/fonts/`) ditambah system monospace `tabular-nums`:
 
 ```
-[ Bricolage Grotesque ]  -->  Heading Display, Nomor Urut Paslon, Hero Title
-[ Geist Sans ]           -->  Body Text, Visi-Misi, UI Controls, Label Formulir
-[ Geist Mono ]           -->  Token Bilik Suara, NIM, SHA-256 Hash, Countdown Timer
+[ Playfair Display 600 ] -->  Heading Display Editorial & Judul Utama Hero
+[ Bricolage Grotesque ]  -->  Heading Antarmuka, Nomor Urut Paslon, Judul Kartu
+[ Plus Jakarta Sans ]    -->  Body Text, Visi-Misi, UI Controls, Label Formulir
+[ System Monospace ]     -->  Token 6-Karakter, Struk 12-Karakter, NIM, SHA-256 Hash (tabular-nums)
 ```
 
 ### 4.1 Hierarki & Skala Ukuran Huruf (Typographic Scale)
 
 | Level Antarmuka | Family Token | Ukuran (CSS / Rem) | Weight | Line Height | Tracking | Karakteristik Penggunaan |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Kiosk Ballot Number** | `--font-display` | `56px` (`3.5rem`) | `800` | `1.0` | `-0.04em` | Nomor urut paslon `01`, `02` di kartu coblos. |
-| **Token Display Giant** | `--font-mono` | `48px` (`3.0rem`) | `700` | `1.1` | `+0.18em` | Tampilan 6-digit token di slip PPUR & Kiosk Keypad. |
-| **H1 Hero Page / Pleno**| `--font-display` | `36px` (`2.25rem`)| `700` | `1.15`| `-0.03em` | Judul utama dashboard dan layar sidang pleno. |
-| **H2 Section / Ballot** | `--font-display` | `24px` (`1.5rem`) | `700` | `1.25`| `-0.02em` | Judul surat suara (e.g., "Surat Suara DPM"). |
-| **H3 Candidate Name** | `--font-display` | `20px` (`1.25rem`)| `700` | `1.3` | `-0.01em` | Nama lengkap calon presiden/ketua hima. |
-| **Body Large (Petunjuk)**| `--font-sans` | `18px` (`1.125rem`)| `500` | `1.5` | `0.00em` | Panduan langkah pemilih di layar sentuh bilik. |
-| **Body Base (Tabel DPT)**| `--font-sans` | `16px` (`1.0rem`) | `400` | `1.6` | `0.00em` | Isi tabel DPT, visi misi, deskripsi sengketa. |
-| **UI Button & Action** | `--font-sans` | `15px` (`0.9375rem`)| `600` | `1.2` | `+0.01em` | Label tombol taktil dan link navigasi. |
-| **Mono Data & Hash** | `--font-mono` | `13px` (`0.8125rem`)| `500` | `1.4` | `+0.02em` | `tabular-nums` untuk hash SHA-256 dan NIM. |
+| **Ballot Number** | `--font-heading` (`Bricolage`) | `48px` (`3.0rem`) | `700` | `1.0` | `-0.03em` | Nomor urut paslon `01`, `02` di kartu coblos `/pemilih`. |
+| **Token Display Giant** | `font-mono` | `40px` (`2.5rem`) | `700` | `1.1` | `+0.16em` | Tampilan 6-karakter token di slip PPUR & gerbang `/pemilih`. |
+| **H1 Editorial Hero**| `--font-serif` (`Playfair`) | `36px` (`2.25rem`)| `600` | `1.15`| `-0.02em` | Judul utama portal publik dan sidang pleno. |
+| **H2 Section / Ballot** | `--font-heading` (`Bricolage`) | `24px` (`1.5rem`) | `700` | `1.25`| `-0.02em` | Judul surat suara (e.g., "Surat Suara DPM"). |
+| **H3 Candidate Name** | `--font-heading` (`Bricolage`) | `20px` (`1.25rem`)| `700` | `1.3` | `-0.01em` | Nama lengkap calon ketua/wakil. |
+| **Body Large (Petunjuk)**| `--font-sans` (`Plus Jakarta`) | `16px` (`1.0rem`)| `500` | `1.5` | `0.00em` | Panduan langkah pemilih di layar bilik `/pemilih`. |
+| **Body Base (Tabel DPT)**| `--font-sans` (`Plus Jakarta`) | `15px` (`0.9375rem`) | `400` | `1.6` | `0.00em` | Isi tabel DPT, visi misi, deskripsi sengketa. |
+| **UI Button & Action** | `--font-sans` (`Plus Jakarta`) | `15px` (`0.9375rem`)| `600` | `1.2` | `+0.01em` | Label tombol aksi (*sentence case*). |
+| **Mono Data & Hash** | `font-mono` | `13px` (`0.8125rem`)| `500` | `1.4` | `+0.02em` | `tabular-nums` untuk hash SHA-256, kode struk, dan NIM. |
 
 ---
 
-## 5. Spesifikasi Komponen Hybrid (Tactile Neo-Brutalism vs Bento Editorial)
+## 5. Spesifikasi Komponen Hybrid (Taktil Ringan Bilik vs Editorial Datar Dasbor)
 
-Smart Pemira menerapkan dua dialek komponen visual yang disesuaikan dengan konteks peran pengguna:
+Smart Pemira menerapkan dua dialek komponen yang terkalibrasi sesuai konteks perangkat pengguna:
 
-### 5.1 Dialek A: *Tactile Neo-Brutalism* (Kiosk Bilik Suara & Portal Publik)
-* **Karakter**: Berani, fisik, memiliki kedalaman nyata (*tactile depth*), dan anti-salah sentuh pada tablet.
-* **Garis Tepi**: `border-2 border-[#141E19]`.
-* **Sudut Kelengkungan**: `rounded-[14px]` (konsisten di tombol dan kartu).
-* **Fisika Bayangan (Shadow Physics)**:
-  * *Default State*: `shadow-[4px_4px_0px_#141E19]`
-  * *Hover State*: `shadow-[6px_6px_0px_#141E19] -translate-x-0.5 -translate-y-0.5 transition-all duration-150`
-  * *Active/Pressed State*: `shadow-[2px_2px_0px_#141E19] translate-x-0.5 translate-y-0.5 transition-all duration-75`
-* **Target Sentuh Ergonomis**: Tinggi minimal tombol tindakan adalah **`56px`** dengan padding horizontal minimal `24px`.
-
-### 5.2 Dialek B: *Bento Editorial* (Dashboard PPUR, KPUM, & Panwaslu)
-* **Karakter**: Tenang, berdensitas informasi tinggi, memprioritaskan tabel data, metrik agregat, dan form verifikasi.
-* **Garis Tepi**: `border border-[#D8D3C8]` (pada Light Mode) atau `border border-[#263B33]` (pada Dark Mode).
+### 5.1 Dialek A: *Taktil Ringan* (Bilik Suara BYOD `/pemilih`)
+* **Karakter**: Tegas, ergonomis untuk layar smartphone 375px maupun tablet/desktop, memberi kepastian sentuh tanpa bobot visual berlebihan.
+* **Garis Tepi**: `border-[1.5px] border-[#1E1B18]` (atau warna aksen surat suara saat terpilih).
 * **Sudut Kelengkungan**: `rounded-[12px]`.
-* **Fisika Bayangan**: Bersih tanpa bayangan keras (*zero drop shadow*), memanfaatkan latar *Pure Alabaster* (`#FFFFFF`) di atas kanvas *Warm Oat Milk* (`#F6F4EE`).
-* **Kerapian Angka**: Seluruh kolom numerik menggunakan `font-mono tabular-nums text-right` agar mudah diperbandingkan secara vertikal.
+* **Fisika Bayangan**: Offset ringan `shadow-[2px_2px_0px_#1E1B18]` yang turun halus saat ditekan (`active:translate-x-[1px] active:translate-y-[1px]`).
+* **Target Sentuh Ergonomis**: Tinggi minimal tombol tindakan **`44px`–`52px`** dengan kontras teks otomatis melalui helper `textOn()`.
+
+### 5.2 Dialek B: *Editorial Datar* (Portal Publik, PPUR, KPUM, Monitor Panwaslu, Verifikasi)
+* **Karakter**: Tenang, rapi, memprioritaskan keterbacaan tabel DPT, metrik partisipasi, rantai hash, dan formulir kerja panitia.
+* **Garis Tepi**: `border border-[#D7CEC0]` (*Garis*).
+* **Sudut Kelengkungan**: `rounded-[10px]`.
+* **Fisika Bayangan**: Bersih tanpa bayangan jatuh (*zero drop shadow*), memanfaatkan kontras permukaan **Lembar** (`#FBF7F0`) di atas kanvas **Linen** (`#F1EBE0`).
+* **Kerapian Angka**: Seluruh kolom numerik menggunakan `font-mono tabular-nums` agar rata vertikal.
 
 ---
 
@@ -290,8 +248,8 @@ MODAL DIALOG (CandidateFormDialog):
   - Slot Foto Ketua 2 (Khusus DPM)  -> [ Unggah Foto ]
 ```
 
-### 6.4 Wireframe Live Audit Panwaslu & Layar Pleno (Dark Mode)
-Dirancang khusus untuk layar gelap berwibawa (`.theme-pleno-dark` / `#0D1512`), menampilkan integritas 5 rantai hash secara langsung melalui Server-Sent Events (SSE).
+### 6.4 Wireframe Live Audit Panwaslu & Layar Pleno (Editorial Terang)
+Dirancang menggunakan kanvas terang editorial (*Linen* `#F1EBE0` & *Lembar* `#FBF7F0`) agar tetap terbaca tajam di proyektor ruang sidang terang maupun layar laptop pengawas, menampilkan integritas 5 rantai hash secara langsung melalui Server-Sent Events (SSE) dan *snapshot hub*.
 
 ```
 +---------------------------------------------------------------------------------------------------+
@@ -320,7 +278,7 @@ Dirancang khusus untuk layar gelap berwibawa (`.theme-pleno-dark` / `#0D1512`), 
 
 ## 7. Katalog Mockup Visual Lengkap & Ulasan Interaksi (50 Aset Produksi)
 
-Katalog visual berikut mendokumentasikan secara komprehensif seluruh 50 berkas tangkapan layar produksi aplikasi Smart Pemira yang tersimpan di direktori `assets/`. Setiap mockup ditelaah secara mendalam dari perspektif token desain Neo-Editorial Botanical, dialek komponen hybrid (*Tactile Neo-Brutalism* vs *Bento Editorial*), ergonomi interaksi layar sentuh, state mikro, aturan bisnis yuridis kampus, dan pemenuhan aksesibilitas WCAG 2.1 AAA.
+Katalog visual berikut mendokumentasikan arsip tangkapan layar produksi aplikasi Smart Pemira yang tersimpan di direktori `assets/`. Catatan: tangkapan layar v1.0 pada katalog ini tetap dipertahankan sebagai jejak historis alur fungsional, sementara implementasi visual aktif produksi v2.0 (Linen `#F1EBE0`, Field `#22301F`, Poppy `#A8341F`, 3 font self-hosted, dan Monitor Panwaslu editorial terang) terdokumentasi di Bab 2–5 serta tangkapan layar terbaru `pemira-v2-*` di direktori `assets/`.
 
 ---
 
@@ -332,10 +290,8 @@ Modul ini mengamankan seluruh pintu gerbang sistem menggunakan autentikasi berba
 ![Halaman Login Petugas](assets/verify-rbac-01-login-page.png)
 * **File Aset**: `assets/verify-rbac-01-login-page.png`
 * **Ulasan Interaksi & Desain**:
-  * Menggunakan kanvas dasar *Warm Oat Milk* (`#F6F4EE`) yang nyaman di mata untuk pencahayaan ruangan meja registrasi.
-  * Kartu dialog terpusat *Pure Alabaster* (`#FFFFFF`) dibingkai garis tepi *Espresso Ink Line* (`border-2 border-[#141E19]`) dengan bayangan taktil (`shadow-[4px_4px_0px_#141E19]`).
-  * Bidang input kata sandi dilengkapi toggle intip sandi, indikator tombol Caps-Lock, dan *focus indicator* ramah aksesibilitas (`focus-visible:ring-2 focus-visible:ring-[#1B7F4E]`).
-  * Di sisi backend, verifikasi sandi memanggil fungsi derivasi kunci `scryptSync(password, salt, 64)` yang resisten terhadap serangan akselerasi perangkat keras GPU/ASIC.
+  * Pada rilis produksi v2.0, halaman login menggunakan kanvas **Linen** (`#F1EBE0`), kartu **Lembar** (`#FBF7F0`), dan batas editorial `1px solid #D7CEC0` dengan tombol utama **Field** (`#22301F`).
+  * Bidang input kata sandi dilengkapi toggle intip sandi, indikator aksesibilitas (`focus-visible:ring-2 focus-visible:ring-[#22301F]`), dan di sisi backend diverifikasi dengan `scryptSync(password, salt, 64)`.
 
 #### Mockup 7.1.2: Panel Login Lengkap dengan Matriks Hak Akses
 ![Layar Penuh Login RBAC](assets/verify-rbac-08-login-fullpage.png)
@@ -363,14 +319,14 @@ Modul ini mengamankan seluruh pintu gerbang sistem menggunakan autentikasi berba
 * **File Aset**: `assets/rbac-04-kpum-logged.png`
 * **Ulasan Interaksi & Desain**:
   * Konsol eksekutif ketua dan komisioner KPUM yang menyediakan menu terpusat: Verifikasi Berkas Paslon, Pemantauan Partisipasi Mahasiswa, Manajemen Kunci Pleno, dan Penerbitan SK Berita Acara.
-  * Desain mengadopsi Bento Card dengan pemisah garis tipis (`border border-[#D8D3C8]`) dan tipografi tajam `Geist Sans`.
+  * Desain mengadopsi kartu editorial dengan pemisah garis tipis (`border border-[#D7CEC0]`) dan tipografi `Plus Jakarta Sans`.
 
 #### Mockup 7.1.6: Halaman Utama Komisioner KPUM Pasca-Login
 ![Halaman Utama KPUM Pasca-Login](assets/verify-rbac-02-kpum-landing.png)
 * **File Aset**: `assets/verify-rbac-02-kpum-landing.png`
 * **Ulasan Interaksi & Desain**:
   * Dasbor ringkasan instan menyajikan kartu metrik DPT total (1.240 mahasiswa), jumlah surat suara tersimpan di brankas terenkripsi, dan tombol darurat *Emergency Freeze Switch*.
-  * Status sistem ditandai dengan warna hijau botani (`#1B7F4E`) yang menandakan seluruh subsistem beroperasi normal.
+  * Status sistem ditandai dengan warna hijau botani (`#2D6A4F`) yang menandakan seluruh subsistem beroperasi normal.
 
 #### Mockup 7.1.7: Dasbor Administrator Superuser ITPO: Akses Penuh Semua Modul & Segel Reset
 ![Dasbor Konsol Administrator ITPO](assets/verify-rbac-06-itpo-all-modules.png)
@@ -441,7 +397,7 @@ Modul bilik suara Kiosk (`/bilik`) dirancang untuk dioperasikan pada tablet laya
 * **Ulasan Interaksi & Desain**:
   * Pintu gerbang bilik Kiosk menampilkan keypad numerik-alfabet taktil layar sentuh yang ergonomis untuk mencegah kesalahan sentuh.
   * Kotak input 6 slot otomatis memformat karakter menjadi huruf kapital dengan umpan balik visual animasi per huruf.
-  * Tombol "Buka Surat Suara" memiliki tinggi 56px dengan bayangan offset keras (`shadow-[4px_4px_0px_#141E19]`).
+  * Tombol "Buka Surat Suara" memiliki tinggi ergonomis dengan aksen taktil ringan (`border-[1.5px] shadow-[2px_2px_0px_#1E1B18]`).
 
 #### Mockup 7.3.2: Gerbang Bilik Suara Versi Mobile
 ![Gerbang Masuk Bilik Mobile](assets/foto-13-mobile-gate.png)
@@ -453,7 +409,7 @@ Modul bilik suara Kiosk (`/bilik`) dirancang untuk dioperasikan pada tablet laya
 ![Surat Suara Pemilihan BEM](assets/foto-09-bilik-bem.png)
 * **File Aset**: `assets/foto-09-bilik-bem.png`
 * **Ulasan Interaksi & Desain**:
-  * Menggunakan identitas warna resmi **Tropic Palm Green** (`#1B7F4E`).
+  * Menggunakan identitas warna resmi **Canopy Green** (`#3A5236` / tint `#E6ECE3`) pada v2.0.
   * Kartu paslon memuat foto resolusi tinggi, nomor urut tebal (`font-mono`), nama lengkap calon presiden dan wakil presiden mahasiswa, program studi asal, serta pernyataan visi misi kampanye.
   * Kartu menerapkan interaksi taktil: translasi $-2\text{px}$ saat ditekan dan bingkai hijau tebal saat berstatus terpilih.
 
@@ -467,7 +423,7 @@ Modul bilik suara Kiosk (`/bilik`) dirancang untuk dioperasikan pada tablet laya
 ![Surat Suara Pemilihan DPM](assets/foto-07-bilik-dpm.png)
 * **File Aset**: `assets/foto-07-bilik-dpm.png`
 * **Ulasan Interaksi & Desain**:
-  * Menggunakan identitas warna **Tropic Deep Jade** (`#0F766E`).
+  * Menggunakan identitas warna **Field Deep** (`#22301F` / tint `#E4E8DF`) pada v2.0.
   * Sesuai mandat Pasal 19 UUD IKM Poltek CWE, pimpinan DPM terdiri dari **Tiga Serangkai**: Ketua Umum, Wakil Ketua I, dan Wakil Ketua II. Kartu suara menyajikan foto dan profil ketiga pimpinan secara proporsional.
 
 #### Mockup 7.3.6: Tampilan Alternatif Kiosk: Kartu Suara Legislatif DPM 3 Pimpinan
@@ -488,7 +444,7 @@ Modul bilik suara Kiosk (`/bilik`) dirancang untuk dioperasikan pada tablet laya
 * **File Aset**: `assets/verify-online-06-bilik-hima-tptp.png`
 * **Ulasan Interaksi & Desain**:
   * Demonstrasi penerapan skema warna khusus program studi TPTP (*Teknologi Produksi Tanaman Perkebunan / Budidaya Kelapa Sawit*).
-  * Menggunakan palet aksen primer *Spiced Terracotta* (`#D95338`) dan latar kartu lembut *Soft Terracotta Tint* (`#FCECE8`), memberikan diferensiasi visual yang kuat antar jurusan.
+  * Menggunakan palet aksen primer *Poppy Terracotta* (`#A8341F`) dan latar kartu lembut (`#F7E7E2`), memberikan diferensiasi visual yang kuat antar jurusan dan lolos WCAG AA ($5.87:1$).
 
 #### Mockup 7.3.9: Penanganan Skenario Calon Tunggal vs KOTAK KOSONG (Pasal 9 UUD IKM)
 ![Surat Suara Calon Tunggal vs Kotak Kosong](assets/shot-06-ballot3-kotak-kosong.png)
@@ -507,7 +463,7 @@ Modul bilik suara Kiosk (`/bilik`) dirancang untuk dioperasikan pada tablet laya
 ![Pemilih Memilih Kotak Kosong](assets/sk-03-pilih-kosong.png)
 * **File Aset**: `assets/sk-03-pilih-kosong.png`
 * **Ulasan Interaksi & Desain**:
-  * Umpan balik visual saat pemilih menyentuh opsi Kotak Kosong: bingkai kartu berubah menjadi abu-abu arang tebal (`#141E19`), tombol radioaktif tercentang, dan tombol "Lanjutkan ke Ringkasan" aktif seketika.
+  * Umpan balik visual saat pemilih menyentuh opsi Kotak Kosong: bingkai kartu berubah menjadi warna tinta gelap (`#1E1B18`), penanda terpilih aktif, dan tombol lanjut aktif seketika.
 
 #### Mockup 7.3.12: Layar Peninjauan Pilihan (Review Selections)
 ![Layar Konfirmasi Pilihan Suara](assets/foto-11-review.png)
@@ -595,11 +551,11 @@ Modul sidang pleno KPUM mengendalikan gerbang pembukaan hasil perolehan suara (*
 
 Modul Panwaslu memfasilitasi pengawasan independen terhadap 5 rantai integritas suara TPS virtual (SHA-256 Hash Chaining), aliran catatan kejadian tak-terubah (*append-only audit trail*), dan penanganan sengketa pemilihan (Pasal 65 RUU Pemira).
 
-#### Mockup 7.5.1: Dasbor Pengawasan Live Audit Panwaslu (Dark Mode)
+#### Mockup 7.5.1: Dasbor Pengawasan Live Audit Panwaslu (Arsip v1.0)
 ![Dasbor Live Audit Panwaslu](assets/shot-12-panwaslu.png)
 * **File Aset**: `assets/shot-12-panwaslu.png`
 * **Ulasan Interaksi & Desain**:
-  * Beroperasi dalam tema khusus berwibawa **Obsidian Forest** (`#0D1512`) dengan aksen emerald (`#10B981`) untuk layar proyektor monitoring pengawas dan saksi.
+  * Arsip tampilan v1.0 sebelum transisi ke tema terang editorial v2.0 (*Linen* `#F1EBE0` & *Lembar* `#FBF7F0`) yang kini menjadi standar tunggal Monitor Panwaslu (lihat Mockup 7.5.2–7.5.7).
 
 #### Mockup 7.5.2: Monitor Panwaslu Light Mode: Ringkasan Metrik TPS Online
 ![Monitor Panwaslu Light Mode](assets/monitor-panwaslu-light-01-top.png)
@@ -692,11 +648,11 @@ Portal informasi publik terbuka (`/public`) menyediakan akses informasi pemiliha
 
 | Kriteria Aksesibilitas | Standar Kebutuhan | Implementasi Smart Pemira Poltek CWE | Status Evaluasi |
 | :--- | :--- | :--- | :---: |
-| **1.4.3 Contrast (Minimum)** | Rasio kontras teks biasa minimal $4.5:1$ | Seluruh teks utama menggunakan `#141E19` di atas `#F6F4EE` (rasio $13.8:1$). | **LULUS (AAA)** |
-| **1.4.6 Contrast (Enhanced)** | Rasio kontras teks besar minimal $4.5:1$ | Judul paslon dan nomor urut mencapai rasio $> 12:1$. | **LULUS (AAA)** |
-| **2.1.1 Keyboard Navigation** | Seluruh fungsi dapat dioperasikan via keyboard | Dukungan penuh navigasi tombol `Tab`, `Enter`, `Space`, dan keypad panah. | **LULUS (AA)** |
-| **2.4.7 Focus Visible** | Indikator fokus terlihat jelas tanpa outline tersembunyi | Menerapkan `focus-visible:ring-2 focus-visible:ring-[#1B7F4E]` offset 2px. | **LULUS (AA)** |
-| **2.5.5 Target Size** | Area sentuh interaktif minimal $44 \times 44\text{px}$ | Tombol Kiosk Bilik Suara dirancang dengan tinggi minimal **$56\text{px}$**. | **LULUS (AAA)** |
+| **1.4.3 Contrast (Minimum)** | Rasio kontras teks biasa minimal $4.5:1$ | Seluruh teks utama menggunakan `#1E1B18` di atas `#F1EBE0` (rasio $14.45:1$), teks sekunder `#554E45` ($6.91:1$), dan Poppy tombol `#A8341F` ($5.57:1$). | **LULUS (AAA/AA)** |
+| **1.4.6 Contrast (Enhanced)** | Rasio kontras teks besar minimal $4.5:1$ | Judul paslon, nomor urut, dan badge prodi (via `textOn()`) mencapai rasio $5.52:1$ hingga $14.45:1$. | **LULUS (AA/AAA)** |
+| **2.1.1 Keyboard Navigation** | Seluruh fungsi dapat dioperasikan via keyboard | Dukungan penuh navigasi tombol `Tab`, `Enter`, `Space`, dan pintasan `/` serta `Esc`. | **LULUS (AA)** |
+| **2.4.7 Focus Visible** | Indikator fokus terlihat jelas tanpa outline tersembunyi | Menerapkan `focus-visible:ring-2 focus-visible:ring-[#22301F]` offset 2px. | **LULUS (AA)** |
+| **2.5.5 Target Size** | Area sentuh interaktif minimal $44 \times 44\text{px}$ | Tombol bilik suara `/pemilih` dirancang ergonomis dengan tinggi minimal **$44$–$52\text{px}$**. | **LULUS (AA/AAA)** |
 | **3.2.4 Consistent Identification**| Konsistensi komponen navigasi dan warna | Warna surat suara seragam di seluruh tahapan Kiosk, Slip PPUR, dan Berita Acara. | **LULUS (AAA)** |
 
 ### 8.2 Spesifikasi Transisi & Micro-Interactions

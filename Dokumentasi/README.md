@@ -4,7 +4,7 @@
 ### Politeknik Kelapa Sawit Citra Widya Edukasi (Poltek CWE)
 **Dokumen Referensi**: SP-CWE-DOC-MASTER  
 **Klasifikasi**: Master Table of Contents, Traceability Matrix & Panduan Pemanfaatan  
-**Versi**: 1.0.0 (Master Release)  
+**Versi**: 2.0.0 (Production Release)  
 **Status**: Disahkan Penuh oleh Tim ITPO, Komisioner KPUM & DPM Poltek CWE  
 **Dasar Yuridis**: UUD IKM Poltek CWE & Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024  
 
@@ -13,13 +13,15 @@
 ## DAFTAR ISI
 1. [Pengantar & Ringkasan Eksekutif Proyek](#1-pengantar--ringkasan-eksekutif-proyek)
 2. [Pohon Struktur Master Dokumentasi](#2-pohon-struktur-master-dokumentasi)
-3. [Katalog Deliverable Komprehensif (Folder 01 s/d 06)](#3-katalog-deliverable-komprehensif-folder-01-sd-06)
+3. [Katalog Deliverable Komprehensif (Folder 01 s/d 10)](#3-katalog-deliverable-komprehensif-folder-01-sd-10)
    - 3.1 [01_PERENCANAAN_PROYEK (Project Management Plan)](#31-01_perencanaan_proyek-project-management-plan)
    - 3.2 [02_REQUIREMENT_SPECIFICATION_SRS (Software Requirements Specification)](#32-02_requirement_specification_srs-software-requirements-specification)
    - 3.3 [03_USE_CASE_DAN_UML_DIAGRAMS (Visual Modeling & Behavior)](#33-03_use_case_dan_uml_diagrams-visual-modeling--behavior)
    - 3.4 [04_ENTITY_RELATIONSHIP_DIAGRAM_ERD (Data Design & Dictionary)](#34-04_entity_relationship_diagram_erd-data-design--dictionary)
    - 3.5 [05_WIREFRAME_DAN_MOCKUP_UIUX (Design System & Visual Catalog)](#35-05_wireframe_dan_mockup_uiux-design-system--visual-catalog)
    - 3.6 [06_SOFTWARE_ARCHITECTURE_DOCUMENT_SAD (4+1 Architectural Views)](#36-06_software_architecture_document_sad-41-architectural-views)
+   - 3.7 [07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Paper IEEE)](#37-07_publikasi_ilmiah-proposal-tugas-akhir--paper-ieee)
+   - 3.8 [08_RUNBOOK_HARI_H s/d 10_PANDUAN_PENGGUNA](#38-08_runbook_hari_h-sd-10_panduan_pengguna)
 4. [Matriks Keterhubungan Antar Dokumen (Document Traceability Matrix)](#4-matriks-keterhubungan-antar-dokumen-document-traceability-matrix)
 5. [Riwayat Versi & Log Perubahan Dokumen](#5-riwayat-versi--log-perubahan-dokumen)
 6. [Petunjuk Pemanfaatan Dokumentasi Berdasarkan Peran Stakeholder](#6-petunjuk-pemanfaatan-dokumentasi-berdasarkan-peran-stakeholder)
@@ -36,7 +38,7 @@ Sistem Informasi Pemilihan Umum Raya Mahasiswa Terintegrasi (**Smart Pemira**) P
 
 Seluruh rangkaian dokumentasi ini disusun secara sistematis untuk memenuhi dua tujuan utama:
 1. **Standar Rekayasa Industri & Akademik**: Memenuhi kaidah formal *Software Engineering Body of Knowledge* (SWEBOK), IEEE Std 830-1998, ISO/IEC/IEEE 29148:2018, dan Kruchten 4+1 View Model sebagai landasan pengujian tugas akhir akademik.
-2. **Kepatuhan Regulasi & Asas LUBER JURDIL**: Menjamin asas Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil sesuai amanat Pasal 27 UUD IKM Poltek CWE melalui implementasi doktrin kriptografis **Zero-Knowledge Ballot Isolation**, rantai integritas **SHA-256 Hash Chaining**, tanda tangan digital **Ed25519 (RFC 8032)**, serta sistem desain **Neo-Editorial Botanical**.
+2. **Kepatuhan Regulasi & Asas LUBER JURDIL**: Menjamin asas Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil sesuai amanat Pasal 27 UUD IKM Poltek CWE melalui implementasi doktrin kriptografis **Zero-Knowledge Ballot Isolation**, rantai integritas **SHA-256 Hash Chaining**, tanda tangan digital **Ed25519 (RFC 8032)**, serta sistem desain **Editorial Botanical Hibrida** (Linen + Field + Poppy).
 
 ---
 
@@ -61,18 +63,21 @@ Dokumentasi/
 │   └── 02_DIAGRAM_UML_LENGKAP.md                           # Class, Sequence (4x), Activity (2x), State (3x), Deployment
 │
 ├── 04_ENTITY_RELATIONSHIP_DIAGRAM_ERD/                      # [Fase 4: Perancangan Data & Kamus Basis Data]
-│   └── ERD_DAN_KAMUS_DATA_ZERO_KNOWLEDGE.md                # CDM, PDM, Diagram ERD Mermaid, Kamus Data 11 Entitas
+│   ├── ERD_DAN_KAMUS_DATA_ZERO_KNOWLEDGE.md                # CDM, PDM, Diagram ERD Mermaid, Kamus Data 13 Entitas
+│   ├── ERD_SMART_PEMIRA_POLTEK_CWE.drawio                  # Diagram ERD Native Draw.io
+│   └── schema_erd.sql                                      # DDL SQL Skema 13 Entitas
 │
 ├── 05_WIREFRAME_DAN_MOCKUP_UIUX/                             # [Fase 5: Desain Antarmuka & Interaksi Visual]
-│   ├── assets/                                             # 50 Berkas Screenshot Kunci Produksi (.png)
-│   └── DESAIN_ANTARMUKA_WIREFRAME_DAN_MOCKUP.md            # Desain Neo-Editorial Botanical, Dual-Theme, Mockup Catalog
+│   ├── assets/                                             # Aset Screenshot Kunci Produksi (.png)
+│   └── DESAIN_ANTARMUKA_WIREFRAME_DAN_MOCKUP.md            # Desain Editorial Botanical Hibrida (Linen + Field + Poppy)
 │
 ├── 06_SOFTWARE_ARCHITECTURE_DOCUMENT_SAD/                   # [Fase 6: Arsitektur Sistem & Spesifikasi Keamanan]
 │   └── DOKUMEN_ARSITEKTUR_PERANGKAT_LUNAK_SAD.md            # Kruchten 4+1 View, Kriptografi, STRIDE & Dual-Mode DB
 │
-├── 07_PUBLIKASI_ILMIAH/                                     # [Fase 7: Diseminasi Akademik & Publikasi IEEE]
+├── 07_PUBLIKASI_ILMIAH/                                     # [Fase 7: Diseminasi Akademik, Proposal & Publikasi IEEE]
+│   ├── PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md                # Proposal Tugas Akhir Sem 3 (Pemrograman Database Terapan)
 │   ├── PAPER_IEEE_SMART_PEMIRA.md                           # Manuskrip Ilmiah Konferensi IEEE 2-Kolom
-│   └── REFERENCES.bib                                       # Bibliografi BibTeX Standar Akademik (22 Referensi)
+│   └── REFERENCES.bib                                       # Bibliografi BibTeX Standar IEEE (Terverifikasi)
 │
 ├── 08_RUNBOOK_HARI_H/                                       # [Fase 8: Operasional Lapangan & Tanggap Darurat]
 │   └── SOP_OPERASIONAL_HARI_H.md                            # SOP Hari-H, Contingency Plan & Checklist Panitia
@@ -86,7 +91,7 @@ Dokumentasi/
 
 ---
 
-## 3. Katalog Deliverable Komprehensif (Folder 01 s/d 06)
+## 3. Katalog Deliverable Komprehensif (Folder 01 s/d 10)
 
 ### 3.1 01_PERENCANAAN_PROYEK (Project Management Plan)
 * [**01_PROJECT_CHARTER_DAN_MANAJEMEN_PROYEK.md**](01_PERENCANAAN_PROYEK/01_PROJECT_CHARTER_DAN_MANAJEMEN_PROYEK.md):
@@ -140,8 +145,8 @@ Dokumentasi/
 * [**ERD_DAN_KAMUS_DATA_ZERO_KNOWLEDGE.md**](04_ENTITY_RELATIONSHIP_DIAGRAM_ERD/ERD_DAN_KAMUS_DATA_ZERO_KNOWLEDGE.md):
   * **Conceptual Data Model (CDM) & Physical Data Model (PDM)** dengan pemisahan domain logis.
   * **Diagram ERD Mermaid.js & Matriks Kardinalitas** yang menegaskan secara visual ketiadaan relasi *foreign key* antara `Voter` dan `BallotBox`.
-  * **Kamus Data Komprehensif (Data Dictionary)** mencakup 12 entitas basis data:
-    1. `StudyProgram`: Master data program studi dan warna aksen surat suara.
+  * **Kamus Data Komprehensif (Data Dictionary)** mencakup **13 entitas** basis data:
+    1. `StudyProgram`: Master data 5 program studi (`TPTP`, `TPHP`, `MANLOG`, `BD`, `TRPL`) dan warna aksen surat suara botani *muted*.
     2. `Tps`: TPS virtual 100% online per prodi yang memelihara rantai hash mandiri.
     3. `Voter`: Daftar pemilih tetap dengan kolom transien `pendingTokenHash`.
     4. `VotingToken`: Token bilik suara ephemeral (TTL 10 menit) dan sesi re-vote model Estonia.
@@ -153,6 +158,7 @@ Dokumentasi/
     10. `ElectionSetting`: Konfigurasi singleton, kontrol pembekuan darurat, dan gembok sidang pleno.
     11. `ElectionArchive`: Kapsul arsip segel digital penutupan periode pemira.
     12. `Operator`: Akun pengguna multi-peran (RBAC) dengan proteksi sandi scrypt dan 2FA TOTP.
+    13. `RateLimitBucket`: Penyimpanan *rate-limiter* dan lockout persisten lintas instance serverless.
   * Bukti matematis ketiadaan jembatan rekonstruksi identitas dan analisis entropi token 6-karakter CSPRNG.
   * Prosedur integritas transaksional atomik (ACID) dan kueri rekapitulasi *latest-ballot-wins*.
 
@@ -160,14 +166,10 @@ Dokumentasi/
 
 ### 3.5 05_WIREFRAME_DAN_MOCKUP_UIUX (Design System & Visual Catalog)
 * [**DESAIN_ANTARMUKA_WIREFRAME_DAN_MOCKUP.md**](05_WIREFRAME_DAN_MOCKUP_UIUX/DESAIN_ANTARMUKA_WIREFRAME_DAN_MOCKUP.md):
-  * Filosofi desain **Neo-Editorial Botanical** dan manifesto anti-AI slop (tanpa gradien ungu-biru, tanpa latar putih buta, tanpa bayangan blur kabur).
-  * Arsitektur **Dual-Environment Theme**: Warm Light Mode (*Warm Oat Milk* `#F6F4EE`) untuk bilik dan meja registrasi vs High-Craft Dark Mode (*Obsidian Forest* `#0D1512`) untuk live monitor Panwaslu dan layar sidang pleno.
-  * Sistem identitas warna **Multi-Ballot Color-Coding** untuk 5 prodi (BKS/TPTP Terracotta `#D95338`, TPHP Ochre `#D9822B`, MANLOG Cobalt `#2B50AA`, BD Olive `#0F766E`, TRPL Plum `#6D28D9`), BEM Tropic Green (`#1B7F4E`), DPM Tropic Jade (`#0F766E`), dan Kotak Kosong Slate Ink (`#3F4743`).
-  * Hierarki tipografi presisi: `Bricolage Grotesque`, `Geist Sans`, dan `Geist Mono` (`tabular-nums`).
-  * Desain komponen hybrid: *Tactile Neo-Brutalism* (tombol tinggi 56px di bilik Kiosk) vs *Bento Editorial* (dasbor PPUR, KPUM, Panwaslu).
-  * Gambar struktur *wireframe layout* untuk 4 modul operasional utama.
-  * **Katalog Mockup Visual Lengkap (50 Aset Screenshot Produksi)** yang menyematkan seluruh 50 berkas tangkapan layar di subfolder `assets/` tanpa aset tertinggal, disertai ulasan interaksi mendalam, token desain, state mikro, aturan yuridis, dan penanganan skenario khusus.
-  * Evaluasi kepatuhan aksesibilitas web **WCAG 2.1 Level AAA** (rasio kontras teks $13.8:1$, touch target minimum 56px, dan navigasi penuh keyboard).
+  * Filosofi desain **Editorial Botanical Hibrida** (Linen `#F1EBE0`, Lembar `#FBF7F0`, Garis `#D7CEC0`, Tinta `#1E1B18`, Redam `#554E45`, Field `#22301F`, Poppy `#D9472B`/`#A8341F`) dan manifesto anti-AI slop.
+  * Tema terang konsisten di seluruh modul (termasuk Live Audit Monitor Panwaslu), dengan **elevasi hibrida**: *flat editorial* (`1px` border, tanpa bayangan) untuk operator/publik/verifikasi, dan *tactile* ringan (`border-[1.5px]` + `shadow-[2px_2px_0px_#1E1B18]`, tap target ≥ 48px) khusus bilik suara mobile `/pemilih`.
+  * Sistem identitas warna **Multi-Ballot Botani Muted** teruji WCAG 2.1 AA (≥ 5.47:1): DPM Field Olive (`#22301F`), PRESMA/BEM Palm Leaf (`#3A5236`), HIMA TPTP Spiced Terracotta (`#A8341F`), TPHP Harvest Ochre (`#8C5A1B`), MANLOG Deep Slate Blue (`#2E4A6B`), BD Pine Teal (`#245550`), TRPL Botanical Plum (`#5D3A6A`), dan Suara Kosong Warm Charcoal (`#4A433C`), dilengkapi helper kontras otomatis `textOn()`.
+  * Tipografi *self-hosted* `.woff2`: `Bricolage Grotesque`, `Plus Jakarta Sans`, `Playfair Display 600` (wordmark), serta *system monospace* (`tabular-nums`) khusus token 6-karakter, kode struk 12-karakter, dan hash SHA-256.
 
 ---
 
@@ -186,15 +188,15 @@ Dokumentasi/
 
 ---
 
-### 3.7 07_PUBLIKASI_ILMIAH (Diseminasi Akademik & Paper Konferensi IEEE)
-* [**PAPER_IEEE_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PAPER_IEEE_SMART_PEMIRA.md):
-  * Naskah lengkap manuskrip ilmiah standar IEEE Conference dua kolom berjudul:
-    *"Dual-Layer Zero-Knowledge Ballot Architecture with Ephemeral Hash-Chaining and Ed25519 Multi-Signature Verification for High-Integrity Campus Elections"*.
-  * Struktur 6 bab formal: Pendahuluan & Trilemma E-Voting, Legal-to-Code Framework (UUD IKM), Desain Kriptografi (CSPRNG, SHA-256 Chains, Ed25519 Multisig, Time Jitter), Evaluasi Eksperimental & Pengujian Beban Sintetis (300 pemilih simultan, P95 < 280 ms, zero fork), Diskusi Komparatif (Helios, Belenios, Estonia), serta Kesimpulan & Riset Masa Depan.
-* [**REFERENCES.bib**](07_PUBLIKASI_ILMIAH/REFERENCES.bib):
-  * Bibliografi akademis 22 referensi primer (Chaum, Adida, Bernstein, Springall, Rivest, Benaloh, Cortier, Crockford, RFC 8032, FIPS 180-4, NIST SP 800-90A, STRIDE).
-* **Generator Paper Word (`scripts/generate-paper.ts`)**:
-  * Skrip otomasi `npm run generate:paper` yang mengompilasi naskah menjadi berkas Word siap kirim (`Paper_IEEE_Smart_Pemira_PoltekCWE.docx`) berformat dua kolom standar IEEE.
+### 3.7 07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Paper IEEE)
+* [**PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md): Proposal Tugas Akhir Semester 3 mata kuliah **Pemrograman Database Terapan** (Dosen Pengampu: Ahmad Rizal, S.T., M.M.S.I.; tim 6 mahasiswa TRPL Poltek CWE) dengan format rapi A4 4-3-3-3 cm & tabel/sitasi IEEE, dilengkapi ERD visual PNG (`erd-smart-pemira-zk.png`), logo resmi (`logo-poltek-cwe.png`), galeri 22 gambar modul, dan dikompilasi ke `Proposal_Tugas_Akhir_Smart_Pemira_PoltekCWE.docx` via `npm run generate:proposal`.
+* [**PAPER_IEEE_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PAPER_IEEE_SMART_PEMIRA.md): Manuskrip ilmiah konferensi IEEE dua kolom (*Dual-Layer Zero-Knowledge Ballot Architecture with Ephemeral Hash-Chaining and Ed25519 Multi-Signature Verification for High-Integrity Campus Elections*), dikompilasi ke `Paper_IEEE_Smart_Pemira_PoltekCWE.docx` via `npm run generate:paper`.
+* [**REFERENCES.bib**](07_PUBLIKASI_ILMIAH/REFERENCES.bib): Bibliografi BibTeX terverifikasi (siap impor Zotero/Mendeley/EndNote) memuat paper primer `Journal-Ref/` serta standar IEEE/ACM/IETF/NIST.
+
+### 3.8 08_RUNBOOK_HARI_H s/d 10_PANDUAN_PENGGUNA
+* [**SOP_OPERASIONAL_HARI_H.md**](08_RUNBOOK_HARI_H/SOP_OPERASIONAL_HARI_H.md): SOP operasional Hari-H, checklist pra-pembukaan, PPUR *TPS scoping*, pemulihan luring, dan prosedur tanggap darurat (*Emergency Freeze*).
+* [**DOKUMEN_PENGUJIAN_QA_DAN_UAT.md**](09_DOKUMENTASI_PENGUJIAN_QA/DOKUMEN_PENGUJIAN_QA_DAN_UAT.md): Rencana dan hasil pengujian kualitas (10 unit test suite / 89 tes Vitest di `tests/unit/`, uji beban `scripts/load-test.ts` & `tests/load/k6-ballot-submit.js`, pemetaan `KF`/`KNF` ke `TP` standar IEEE 829-2008, dan 10 skenario UAT Black-Box).
+* [**PANDUAN_PENGGUNA_SMART_PEMIRA.md**](10_PANDUAN_PENGGUNA_USER_MANUAL/PANDUAN_PENGGUNA_SMART_PEMIRA.md): Panduan pemilih 100% BYOD (`/pemilih`, mode latihan, re-vote Estonia, `/cek-struk`, `/verifikasi`) dan panduan operator RBAC 5 peran.
 
 ---
 
@@ -223,6 +225,7 @@ Matriks berikut menunjukkan bagaimana setiap modul dalam sistem Smart Pemira mem
 | **0.5.0** | 2026-09-10 | Tim ITPO & KPUM | Penyusunan draf SRS standar IEEE 830, pemodelan use case, dan perancangan skema relasi basis data dasar. | Review Internal |
 | **0.9.0** | 2026-10-22 | Tim ITPO & Panwaslu | Integrasi model Zero-Knowledge Ballot Isolation, pemisahan 5 rantai TPS virtual, dan perancangan tema ganda Neo-Editorial Botanical. | Uji Coba Alpha |
 | **1.0.0** | 2026-11-06 | Tim ITPO (Agent 1 & Agent 2) | **Rilis Master Dokumentasi Lengkap**: Finalisasi 6 modul dokumen, penyatuan 50 aset tangkapan layar produksi, pembuktian formal kriptografi Ed25519/TOTP/SHA-256, dan validasi kepatuhan yuridis UUD IKM. | **Disahkan (Approved)** |
+| **2.0.0** | 2026-12-30 | Tim ITPO Poltek CWE | **Sinkronisasi Produksi & Audit A1–B6**: Pembaruan katalog 10 folder, penambahan entitas `RateLimitBucket` (13 entitas), pensiun `/api/kiosk/*` (`410 Gone`) → 100% BYOD `/pemilih`, tema Editorial Botanical Hibrida (Linen + Field + Poppy), pemetaan `KF`/`KNF` & IEEE 829-2008 (89 tes Vitest), ERD visual PNG (`erd-smart-pemira-zk.png`), serta Proposal Tugas Akhir Semester 3 mata kuliah Pemrograman Database Terapan (6 mahasiswa, jadwal 8 minggu, tanpa RAB). | **Rilis Aktif** |
 
 ---
 

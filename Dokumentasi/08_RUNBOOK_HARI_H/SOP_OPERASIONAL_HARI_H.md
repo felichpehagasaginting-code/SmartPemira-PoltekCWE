@@ -9,7 +9,7 @@
 | **Klasifikasi** | Dokumen Operasional & Keandalan Lapangan (*Confidential - Panitia Pemira*) |
 | **Otoritas Penerbit** | KPUM, Panwaslu, dan Divisi ITPO Smart Pemira Poltek CWE |
 | **Target Lingkungan** | Produksi (*Vercel Edge Platform + Turso Cloud Distributed LibSQL*) |
-| **Status Uji** | Lolos Audit Keamanan & Smoke Test Kriptografis (November 2026) |
+| **Status Uji** | Lolos Audit Hardening A1–B6 & 89 Unit Test Vitest (Desember 2026) |
 
 ---
 
@@ -57,7 +57,7 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
 | :--- | :--- | :--- |
 | **KPUM (Ketua & Komisioner)** | `kpum` | Membuka dan menutup gerbang voting, memimpin sidang pleno, menandatangani Berita Acara Model C-KWE via Ed25519. |
 | **Panwaslu (Pengawas Pemilu)** | `panwaslu` | Memantau keutuhan 5 rantai hash secara *real-time* via SSE, menerima laporan sengketa, dan memegang hak intervensi *Emergency Freeze*. |
-| **PPUR (Registrasi & Verifikasi)** | `ppur` | Memverifikasi KTM/KRS fisik mahasiswa, mencocokkan status DPT, dan menerbitkan Token 6 karakter + QR code. |
+| **PPUR (Registrasi & Verifikasi)** | `ppur` | Memverifikasi KTM/KRS fisik mahasiswa, mencocokkan status DPT, dan menerbitkan/mencabut Token 6 karakter + QR code (terikat ketat pada TPS penugasannya via *server-side TPS scoping*). |
 | **ITPO (Technical & SRE)** | `itpo` | Menjaga stabilitas infrastruktur cloud, mengawasi kuota rate limiter, mengeksekusi backup per jam, dan troubleshooting. |
 | **Saksi Paslon** | `saksi01` | Mengawasi transparansi bilik tanpa mengakses database internal; menandatangani Berita Acara Pleno. |
 
@@ -85,7 +85,8 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
    - `emergencyFreeze` = **NONAKTIF**.
    - `plenoUnlocked` = **TERKUNCI**.
    - **Verifikasi Data Paslon & Foto BLOB**: Buka tab **Kandidat**, pastikan seluruh paslon (DPM, PRESMA, HIMA) terdaftar lengkap; unggah/perbarui foto potret resmi via tombol **Kelola & Foto** (otomatis terkompresi WebP 3:4 ke Turso BLOB).
-   - **Hardening Keamanan**: Pastikan seluruh operator (`kpum`, `ppur`, `panwaslu`, `itpo`, `saksi01`) telah mengganti sandi default via tombol **SANDI**, mengaktifkan **2FA TOTP**, menyetel `PEMIRA_BA_PRIVATE_KEY_PEM` di Vercel (verifikasi `crypto.baKeySource: "env"` pada `/api/health`), dan memastikan `NEXT_PUBLIC_DEMO_MODE` tidak aktif di produksi.
+   - **Hardening Keamanan**: Pastikan seluruh operator (`kpum`, `ppur`, `panwaslu`, `itpo`, `saksi01`) telah mengganti sandi default via tombol **Sandi**, mengaktifkan **2FA TOTP**, menyetel `PEMIRA_BA_PRIVATE_KEY_PEM` dan `PEMIRA_TRUSTED_PROXY_HOPS` di Vercel (verifikasi `crypto.baKeySource: "env"` pada `/api/health`), dan memastikan `NEXT_PUBLIC_DEMO_MODE` tidak aktif di produksi.
+   - **Verifikasi Deprekasi Kiosk & Uji Otomatis**: Pastikan `npm test` (89/89 uji unit lulus) dan endpoint `/api/kiosk/*` mengembalikan `410 Gone` karena pemungutan berjalan 100% BYOD di `/pemilih`.
    - **Backup Otomatis**: Pastikan GitHub Actions `.github/workflows/backup-scheduled.yml` aktif untuk pencadangan berkala otomatis selama hari pemungutan suara.
 
 ---
@@ -152,12 +153,12 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
    - KPUM menekan tombol **"BUKA BRANKAS SIDANG PLENO"** (memanggil `POST /api/tally/unlock`).
    - Endpoint `/api/tally` dan `/api/operator/pleno` terbuka.
    - Hasil akumulasi suara tiap prodi (DPM, BEM, HIMA) dihitung secara atomik langsung dari tabel `BallotBox`.
-4. **Pukul 16.30 WIB — Penandatanganan Berita Acara Model C-KWE via Ed25519 Multisig**:
-   - Ketua KPUM, Ketua Panwaslu, dan Saksi Paslon memasukkan passphrase kunci privat masing-masing di panel Pleno.
-   - Tanda tangan digital Ed25519 digabungkan ke dalam payload Berita Acara.
-5. **Ekspor & Cetak Berita Acara Resmi**:
-   - Tekan tombol **"UNDUH BERITA ACARA RESMI (PDF)"**.
-   - Dokumen PDF Model C-KWE dicetak dan diarsipkan sebagai arsip legal kemahasiswaan Politeknik CWE.
+4. **Pukul 16.30 WIB — Penandatanganan Berita Acara Model C-KWE via WebCrypto Ed25519 Multisig**:
+   - Ketua KPUM, Ketua Panwaslu, Perwakilan DPM, dan Saksi Paslon membubuhkan tanda tangan kolektif **Ed25519 Multi-Signature** langsung melalui **WebCrypto API** di peramban masing-masing (kunci privat tidak pernah dikirimkan ke server).
+   - Tanda tangan digital Ed25519 terverifikasi dan tersimpan ke `ElectionSetting.baSignaturesJson` hingga kuorum terpenuhi.
+5. **Ekspor, Cetak & Verifikasi Publik Berita Acara Resmi**:
+   - Tekan tombol **"Unduh Berita Acara Resmi (PDF)"**.
+   - Verifikasi publik dapat dilakukan siapa saja melalui `/verifikasi` (atau `/verify`) dan cek struk mandiri di `/cek-struk`.
 
 ---
 
@@ -166,7 +167,7 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
 ### Kasus A: Wi-Fi Kampus Putus atau Jaringan Seluler Lemah
 - **Gejala**: Halaman pemilih mengalami loading lama atau muncul banner "Koneksi Bermasalah".
 - **Mitigasi**:
-  1. Smart Pemira telah dilengkapi **Service Worker PWA** (`public/sw.js`) yang menyimpan aset offline.
+  1. Smart Pemira telah dilengkapi **Service Worker PWA** (`public/sw.js`) dan halaman cadangan **`/offline`** yang menjaga aset statis tetap terbaca saat koneksi terputus sementara.
   2. Draf pilihan disimpan aman di `localStorage` pemilih (`loadDraft`). Pemilih tidak akan kehilangan pilihan saat koneksi putus-nyambung.
   3. Mahasiswa diarahkan berpindah ke hotspot cadangan panitia di Posko PPUR atau menggunakan jaringan data seluler pribadi.
   4. Tombol kirim suara memiliki perlindungan *debounce* anti-klik ganda sehingga tidak ada transaksi berulang.
@@ -193,7 +194,7 @@ Setiap personel panitia memiliki kredensial terisolasi berbasis peran (*Role-Bas
 - **Gejala**: Muncul pesan "Terlalu banyak pengiriman" pada beberapa gawai pemilih sekaligus.
 - **Penyebab**: NAT IP kampus membagi satu IP publik untuk ratusan mahasiswa.
 - **Solusi Rekayasa**:
-  - Rate limiter telah dimigrasikan ke model `campusNatLimit`:
+  - Rate limiter telah dimigrasikan ke model **`campusNatLimit`** yang persisten di tabel **`RateLimitBucket`** (lintas instance serverless) dengan pengenalan IP tepercaya via `PEMIRA_TRUSTED_PROXY_HOPS`:
     - Batas agregat IP dinaikkan menjadi **300 request/menit**.
     - Pembatasan per-token ketat maksimal **6 request/menit**.
   - Masalah false 429 telah tereliminasi 100%.

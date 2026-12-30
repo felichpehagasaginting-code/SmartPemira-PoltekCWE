@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Judul Dokumen** | Jadwal Induk Proyek, Analisis Jalur Kritis (CPM), dan Linimasa Linier |
 | **Kode Dokumen** | `DOC-PLAN-003` |
-| **Versi Dokumen** | `1.0.0` (Definitif / Release Baseline) |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — Editorial Botanical Hibrida & BYOD `/pemilih`) |
 | **Durasi Proyek** | 5 Bulan Kalender (20 Minggu Kerja Terstruktur) |
 | **Periode Pelaksanaan** | 01 Agustus 2026 s/d 20 Desember 2026 |
 | **Metodologi Manajemen** | Critical Path Method (CPM) & Agile-Scrum Hybrid |
@@ -33,8 +33,8 @@ Pengembangan sistem **Smart Pemira Poltek CWE** dirancang dalam siklus waktu **5
 Linimasa proyek dibagi menjadi 6 fase terpadu:
 * **Fase 1 (Minggu 1 - 3)**: Inisiasi Tata Kelola, Harmonisasi Regulasi Yuridis & Pengesahan Charter.
 * **Fase 2 (Minggu 3 - 6)**: Analisis Rekayasa Kebutuhan, Spesifikasi Kriptografi & Penyusunan Dokumen SRS.
-* **Fase 3 (Minggu 6 - 9)**: Perancangan Arsitektur Sistem 4+1 View, Pemodelan UML, ERD Basis Data & Desain UI/UX Neo-Editorial.
-* **Fase 4 (Minggu 9 - 15)**: Konstruksi Kode Produksi (Core Kripto, Meja PPUR, Bilik Kiosk, Pleno Vault, Berita Acara Ed25519, dan Audit Panwaslu).
+* **Fase 3 (Minggu 6 - 9)**: Perancangan Arsitektur Sistem 4+1 View, Pemodelan UML, ERD Basis Data 13 Entitas & Desain UI/UX Editorial Botanical Hibrida.
+* **Fase 4 (Minggu 9 - 15)**: Konstruksi Kode Produksi (Core Kripto, Meja PPUR, Bilik BYOD `/pemilih`, Pleno Vault, Berita Acara Multi-Sig Ed25519, dan Audit Panwaslu).
 * **Fase 5 (Minggu 15 - 18)**: Pengujian Unit/Integrasi, Stress Testing, Audit Keamanan Siber & Gladi Resik Skala Penuh (UAT).
 * **Fase 6 (Minggu 18 - 20)**: Instalasi Jaringan LAN TPS Kampus, Bimtek Operator, Hari-H Pemira, Sidang Pleno & Handover.
 
@@ -77,11 +77,11 @@ Metode Jalur Kritis (*Critical Path Method / CPM*) digunakan untuk mengidentifik
 | **C** | `ACT-03` | Analisis Kebutuhan & Penyusunan Dokumen SRS | `ACT-01` | 3 | 2 | 5 | 2 | 5 | 0 | **CRITICAL** |
 | **D** | `ACT-04` | Perumusan Formula Matematis Kriptografi | `ACT-03` | 2 | 5 | 7 | 5 | 7 | 0 | **CRITICAL** |
 | **E** | `ACT-05` | Perancangan Model UML & Basis Data (ERD) | `ACT-03` | 2 | 5 | 7 | 7 | 9 | 2 | Non-Kritis |
-| **F** | `ACT-06` | Perancangan Desain Sistem UI/UX Neo-Editorial | `ACT-03` | 3 | 5 | 8 | 6 | 9 | 1 | Non-Kritis |
+| **F** | `ACT-06` | Perancangan Desain Sistem UI/UX Editorial Botanical | `ACT-03` | 3 | 5 | 8 | 6 | 9 | 1 | Non-Kritis |
 | **G** | `ACT-07` | Penyusunan Dokumen Arsitektur Sistem (SAD) | `ACT-04`, `ACT-05` | 2 | 7 | 9 | 7 | 9 | 0 | **CRITICAL** |
 | **H** | `ACT-08` | Konstruksi Core Kripto (Token, Chaining, Ed25519) | `ACT-07` | 3 | 9 | 12 | 9 | 12 | 0 | **CRITICAL** |
 | **I** | `ACT-09` | Implementasi Modul Meja PPUR & Manajemen DPT | `ACT-07`, `ACT-06` | 2 | 9 | 11 | 10 | 12 | 1 | Non-Kritis |
-| **J** | `ACT-10` | Implementasi Modul Kiosk Bilik Suara & Multi-Ballot | `ACT-08`, `ACT-06` | 3 | 12 | 15 | 12 | 15 | 0 | **CRITICAL** |
+| **J** | `ACT-10` | Implementasi Modul Bilik BYOD `/pemilih` & Multi-Ballot | `ACT-08`, `ACT-06` | 3 | 12 | 15 | 12 | 15 | 0 | **CRITICAL** |
 | **K** | `ACT-11` | Implementasi Modul Pleno Vault Lock & Tallying | `ACT-08` | 2 | 12 | 14 | 13 | 15 | 1 | Non-Kritis |
 | **L** | `ACT-12` | Implementasi Modul Berita Acara & Monitor Panwaslu | `ACT-08`, `ACT-06` | 3 | 12 | 15 | 12 | 15 | 0 | **CRITICAL** |
 | **M** | `ACT-13` | Pengujian Unit & Integrasi Transaksi Atomik | `ACT-10`, `ACT-11`, `ACT-12` | 1 | 15 | 16 | 15 | 16 | 0 | **CRITICAL** |
@@ -125,7 +125,7 @@ gantt
 
     section Fase 3: Desain & Arsitektur
     Pemodelan UML & Basis Data ERD         :act05, after act03, 2w
-    Desain Antarmuka UI/UX Neo-Editorial   :act06, after act03, 3w
+    Desain Antarmuka UI/UX Editorial Botani:act06, after act03, 3w
     Penyusunan Dokumen Arsitektur (SAD)    :crit, act07, after act04, 2w
 
     section Fase 4: Konstruksi Kode
@@ -172,15 +172,14 @@ Implementasi teknis pada Fase 4 (Konstruksi Kode) dieksekusi menggunakan siklus 
    - Halaman Meja PPUR: Parser CSV DPT, pencarian instan nama/NIM.
    - Slip token cetak modal (printer thermal mini 58mm).
    - Pengujian siklus status pemilih: `BELUM_MEMILIH` $\to$ `DALAM_ANTREAN`.
-3. **Sprint 3 (Minggu 13 - 14) — Fullscreen Kiosk Experience**:
-   - Layar input token alfanumerik keypad sentuh.
-   - Wizard 3 surat suara (Presma, DPM, HIMA) dengan validasi prodi ketat di server.
-   - Penanganan otomatis calon tunggal vs kotak kosong (UUD IKM Pasal 9 ayat 3).
-   - Layar konfirmasi review dan transaksi atomik commit.
+3. **Sprint 3 (Minggu 13 - 14) — Bilik Suara BYOD `/pemilih`**:
+   - Gerbang token 6 karakter, pemindai QR kamera, dan Mode Latihan.
+   - Wizard 3 surat suara (DPM, Presma/BEM, HIMA) dengan validasi prodi ketat di server.
+   - Penanganan otomatis calon tunggal vs kotak kosong (UUD IKM Pasal 9 ayat 3), *re-vote* Estonia, dan struk digital.
 4. **Sprint 4 (Minggu 14 - 15) — Tallying, Audit & Vault Security**:
-   - Middleware penguncian gembok pleno HTTP `423 Locked`.
-   - Modul tanda tangan asimetris Ed25519 dokumen Berita Acara (`ba-signing.ts`).
-   - Dashboard monitor Panwaslu mode gelap sinematik (`.theme-pleno-dark`).
+   - Middleware penguncian gembok pleno HTTP `423 Locked` & `RateLimitBucket` persisten.
+   - Modul tanda tangan asimetris & Multi-Signature WebCrypto Ed25519 dokumen Berita Acara (`ba-signing.ts`).
+   - Dashboard monitor Panwaslu bertema terang editorial (*Linen* `#F1EBE0`) & `snapshot-hub.ts`.
 
 ---
 

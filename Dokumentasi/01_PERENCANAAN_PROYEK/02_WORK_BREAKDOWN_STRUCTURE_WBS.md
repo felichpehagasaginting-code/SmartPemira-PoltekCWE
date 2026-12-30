@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Judul Dokumen** | Work Breakdown Structure (WBS) & Kamus Paket Kerja (WBS Dictionary) |
 | **Kode Dokumen** | `DOC-PLAN-002` |
-| **Versi Dokumen** | `1.0.0` (Definitif / Release Baseline) |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — 13 Entitas, Editorial Botanical Hibrida & 100% BYOD) |
 | **Klasifikasi Standar** | Standar PMBOK (Project Management Body of Knowledge) & IEEE 1058 |
 | **Penyusun** | Tim Informasi dan Teknologi Pemira Online (ITPO) Poltek CWE |
 | **Target Proyek** | Dekomposisi 4-Level Sistem E-Voting Smart Pemira |
@@ -64,7 +64,7 @@ graph TD
 
     L2_4 --> L3_41["1.4.1 Core Kripto & Auth"]
     L2_4 --> L3_42["1.4.2 Meja PPUR & DPT"]
-    L2_4 --> L3_43["1.4.3 Bilik Kiosk Multi-Ballot"]
+    L2_4 --> L3_43["1.4.3 Bilik BYOD Multi-Ballot"]
     L2_4 --> L3_44["1.4.4 Pleno Vault & Tallying"]
     L2_4 --> L3_45["1.4.5 Panwaslu & Sengketa"]
 
@@ -117,15 +117,15 @@ Struktur hierarki 4-level diuraikan secara komprehensif sebagai berikut:
     * 1.3.1.4 Perancangan Activity, State Machine & Deployment Diagram (Level 4)
   * 1.3.2 Pemodelan Basis Data Konseptual & Fisik (Level 3)
     * 1.3.2.1 Perancangan Conceptual & Physical Data Model (CDM/PDM) (Level 4)
-    * 1.3.2.2 Penyusunan Kamus Data Lengkap 11 Tabel Prisma (Level 4)
+    * 1.3.2.2 Penyusunan Kamus Data Lengkap 13 Tabel Prisma (Level 4)
   * 1.3.3 Desain Sistem Antarmuka UI/UX Anti-AI Slop (Level 3)
-    * 1.3.3.1 Perancangan Sistem Desain Neo-Editorial Botanical & Token CSS (Level 4)
-    * 1.3.3.2 Desain Komponen Tactile Neo-Brutalism Kiosk Bilik Suara (Level 4)
-    * 1.3.3.3 Desain Bento Grid Dashboard PPUR, KPUM & Pleno Dark Mode (Level 4)
-    * 1.3.3.4 Color-Coding Multi-Ballot 5 Program Studi Kampus (Level 4)
+    * 1.3.3.1 Perancangan Sistem Desain Editorial Botanical Hibrida & Token CSS (Level 4)
+    * 1.3.3.2 Desain Komponen Taktil Ringan Bilik Suara BYOD `/pemilih` (Level 4)
+    * 1.3.3.3 Desain Editorial Bento Dashboard PPUR, KPUM & Monitor Panwaslu Light Mode (Level 4)
+    * 1.3.3.4 Color-Coding Multi-Ballot Muted Botanical 5 Program Studi (WCAG AA) (Level 4)
 * **1.4 Konstruksi & Implementasi Kode (Level 2)**
   * 1.4.1 Fondasi Infrastruktur & Layanan Kriptografi (Level 3)
-    * 1.4.1.1 Setup Repositori Next.js 15, TypeScript, Tailwind & Prisma (Level 4)
+    * 1.4.1.1 Setup Repositori Next.js 16, TypeScript, Tailwind CSS v4 & Prisma (Level 4)
     * 1.4.1.2 Implementasi CSPRNG Token Generator & Hash Matcher (Level 4)
     * 1.4.1.3 Implementasi SHA-256 Ballot Chaining Engine & Verifier (Level 4)
     * 1.4.1.4 Implementasi Ed25519 Keypair Generator & BA Signer (Level 4)
@@ -134,18 +134,18 @@ Struktur hierarki 4-level diuraikan secara komprehensif sebagai berikut:
     * 1.4.2.1 Parser Impor CSV Mahasiswa BAAK & Validasi Duplikasi (Level 4)
     * 1.4.2.2 Pencarian Real-Time DPT, Filter Prodi & Status Check-in (Level 4)
     * 1.4.2.3 Mesin Penerbit Slip Token Bilik (TTL 10 Menit) (Level 4)
-  * 1.4.3 Modul Kiosk Bilik Suara (Level 3)
-    * 1.4.3.1 Gerbang Masuk Token & Keypad Sentuh Responsif (Level 4)
-    * 1.4.3.2 Wizard Multi-Surat Suara (Presma, DPM, HIMA) dengan Filter Prodi (Level 4)
-    * 1.4.3.3 Kartu Kandidat Tactile & Dinamika Calon Tunggal Kotak Kosong (Level 4)
-    * 1.4.3.4 Dialog Review Pilihan, Transaksi Atomik 6-Langkah & Layar Sukses (Level 4)
+  * 1.4.3 Modul Bilik Suara BYOD (`/pemilih`) (Level 3)
+    * 1.4.3.1 Gerbang Masuk Token, Pemindai QR & Mode Latihan (Level 4)
+    * 1.4.3.2 Wizard Multi-Surat Suara (DPM, Presma, HIMA) dengan Filter Prodi (Level 4)
+    * 1.4.3.3 Kartu Kandidat Taktil Ringan, Suara Kosong & Re-vote Estonia (Level 4)
+    * 1.4.3.4 Dialog Review Pilihan, Transaksi Atomik 6-Langkah & Struk Digital (Level 4)
   * 1.4.4 Modul Pleno Vault & Rekapitulasi Suara (Level 3)
     * 1.4.4.1 Middleware Pleno Vault Lock (HTTP 423 Locked) (Level 4)
     * 1.4.4.2 Dialog Otorisasi Pembukaan Pleno Bersama KPUM, Panwaslu & Saksi (Level 4)
     * 1.4.4.3 Mesin Tallying Rekapitulasi Suara & Resolusi Calon Tunggal (Level 4)
-    * 1.4.4.4 Generator Berita Acara Model C-KWE PDF & QR Verification Seal (Level 4)
+    * 1.4.4.4 Generator Berita Acara Model C-KWE PDF, Multi-Signature WebCrypto Ed25519 & QR Seal (Level 4)
   * 1.4.5 Modul Pengawasan Panwaslu & Audit Log (Level 3)
-    * 1.4.5.1 Live Audit Monitor Proyektor Dark Mode (Turnout, Laju Kedatangan) (Level 4)
+    * 1.4.5.1 Live Audit Monitor Editorial Terang (Turnout, 5 Rantai Hash, Status Sistem) (Level 4)
     * 1.4.5.2 Feed Audit Log Tamper-Evident & Append-Only (Level 4)
     * 1.4.5.3 Sistem Pengaduan Sengketa Daring & Modul Eksekusi Sanksi Suara (Level 4)
 * **1.5 Pengujian, Audit Keamanan & UAT (Level 2)**
@@ -198,12 +198,12 @@ Berikut adalah kamus paket kerja detail untuk seluruh 57 unit kerja Level 4 yang
 | **1.3.1.3** | Perancangan Sequence Diagram | Merancang diagram interaksi untuk 4 alur kritis: PPUR Token, Kiosk Transaksi Atomik, Pleno BA, dan Sengketa. | Software Architect | Keempat sequence diagram tersusun terperinci dengan nomor urut aksi dan penanganan skenario alternatif. |
 | **1.3.1.4** | Perancangan Activity, State & Deployment | Memodelkan alur aktivitas operasional, mesin status token/voter/vault, dan topologi deployment Dual-Mode. | Software Architect | Tersedia 2 Activity Diagrams, 3 State Machine Diagrams, dan 1 Deployment Diagram yang siap diimplementasikan. |
 | **1.3.2.1** | Perancangan CDM & PDM Basis Data | Menyusun model data konseptual dan fisik yang mengisolasi tabel identitas dari tabel rekam jejak suara. | Database Architect | CDM dan PDM diverifikasi tidak memiliki jembatan relasi identitas; timestamp jitter microsecond diterapkan. |
-| **1.3.2.2** | Penyusunan Kamus Data 11 Tabel | Mendefinisikan seluruh atribut, tipe data, kunci primer/unik, dan batasan nullability pada 11 model Prisma. | Database Architect | Kamus data 11 entitas (StudyProgram, Tps, Voter, Token, Ballot, Candidate, Audit, Incident, Setting, Archive, Operator) tuntas. |
-| **1.3.3.1** | Desain Sistem Neo-Editorial Botanical | Menyusun variabel token CSS, palet warna bertema sawit, tipografi display/sans/mono, dan prinsip Anti-AI Slop. | UI/UX Lead | File `DESIGN.md` selesai memuat token `--bg-canvas` (#F6F4EE), `--text-primary` (#141E19), `--accent-primary` (#1B7F4E). |
-| **1.3.3.2** | Desain Komponen Tactile Neo-Brutalism | Merancang tombol sentuh Kiosk dengan border tebal 2px, sudut lengkung 14px, dan hard offset shadow 4px. | UI/UX Lead | Komponen tombol sentuh ergonomis (min 56x56px), umpan balik sentuhan responsif, bebas distorsi visual. |
-| **1.3.3.3** | Desain Bento Grid Dashboard & Dark Mode | Merancang dashboard meja PPUR, admin KPUM, dan layar monitor Panwaslu bertema gelap sinematik (Obsidian Forest). | UI/UX Lead | Dashboard mengutamakan tabular-nums, whitespace proporsional, dan kontras tinggi WCAG AA. |
-| **1.3.3.4** | Color-Coding Multi-Ballot 5 Prodi | Menetapkan warna aksen dan soft tint surat suara: BEM, DPM, TPTP, TPHP, MANLOG, BD, TRPL, dan Kotak Kosong. | UI/UX Lead | Palet warna 5 program studi terkalibrasi harmonis dan kontras jelas terhadap teks hitam deep espresso. |
-| **1.4.1.1** | Setup Repositori & Environment | Menginisialisasi repositori Next.js 15, TypeScript, Tailwind CSS, Prisma ORM, ESLint, dan Vitest suite. | DevOps Specialist | Repositori terkonfigurasi rapi, build tanpa error, dev server berjalan lancar di port 3000. |
+| **1.3.2.2** | Penyusunan Kamus Data 13 Tabel | Mendefinisikan seluruh atribut, tipe data, kunci primer/unik, dan batasan nullability pada 13 model Prisma. | Database Architect | Kamus data 13 entitas (`StudyProgram`, `Tps`, `Voter`, `VotingToken`, `BallotBox`, `Candidate`, `CandidatePhoto`, `AuditLog`, `ElectionIncident`, `ElectionSetting`, `ElectionArchive`, `Operator`, `RateLimitBucket`) tuntas. |
+| **1.3.3.1** | Desain Sistem Editorial Botanical Hibrida | Menyusun variabel token CSS, palet Linen+Field+Poppy, 3 font self-hosted `.woff2`, dan prinsip Anti-AI Slop. | UI/UX Lead | File `DESIGN.md` memuat token Linen (`#F1EBE0`), Lembar (`#FBF7F0`), Tinta (`#1E1B18`), Field (`#22301F`), dan Poppy (`#D9472B`/`#A8341F`). |
+| **1.3.3.2** | Desain Komponen Bilik BYOD `/pemilih` | Merancang tombol sentuh bilik suara dengan border taktil ringan `1.5px`, shadow `2px`, dan target sentuh ergonomis. | UI/UX Lead | Komponen tombol sentuh ergonomis (min 44–56px), lolos kontras WCAG AA via helper `textOn()`, bebas distorsi visual. |
+| **1.3.3.3** | Desain Editorial Dashboard & Monitor | Merancang dashboard meja PPUR, admin KPUM, dan layar monitor Panwaslu bertema terang editorial (*Linen* `#F1EBE0`). | UI/UX Lead | Dashboard mengutamakan `tabular-nums`, batas tipis `1px #D7CEC0`, whitespace proporsional, dan kontras tinggi WCAG AA. |
+| **1.3.3.4** | Color-Coding Multi-Ballot 5 Prodi | Menetapkan palet muted botanical WCAG AA ($\ge 5.47:1$) untuk DPM, BEM, TPTP, TPHP, MANLOG, BD, TRPL, dan Suara Kosong. | UI/UX Lead | Seluruh 8 pasangan warna surat suara terkalibrasi harmonis dan lulus verifikasi kontras WCAG AA. |
+| **1.4.1.1** | Setup Repositori & Environment | Menginisialisasi repositori Next.js 16, TypeScript, Tailwind CSS v4, Prisma ORM, ESLint, dan Vitest suite (10 suite / 89 uji). | DevOps Specialist | Repositori terkonfigurasi rapi, build tanpa error, seluruh 89 unit test Vitest lulus 100%. |
 | **1.4.1.2** | CSPRNG Token Generator & Matcher | Mengembangkan modul pembangkit token acak 6 digit bebas karakter ambigu (0/O/1/I) dengan timingSafeEqual. | Backend Engineer | Modul `token-generator.ts` menghasilkan entropi kriptografis tinggi dan diverifikasi lulus unit testing. |
 | **1.4.1.3** | SHA-256 Ballot Chaining Engine | Mengimplementasikan fungsi pembuatan hash berantai per TPS dan verifikasi keutuhan rantai blok suara. | Cryptography Specialist | Fungsi `computeBallotHash()` dan `verifyChain()` mampu mendeteksi manipulasi data pada level baris database. |
 | **1.4.1.4** | Ed25519 Keypair Generator & Signer | Mengembangkan generator kunci asimetris Ed25519 dan fungsi penandatanganan dokumen kanonikal Berita Acara. | Cryptography Specialist | Berkas kunci privat tersimpan terenkripsi; fungsi sign menghasilkan signature base64 dan fungsi verify valid 100%. |
@@ -219,7 +219,7 @@ Berikut adalah kamus paket kerja detail untuk seluruh 57 unit kerja Level 4 yang
 | **1.4.4.2** | Dialog Otorisasi Pleno Unlocking | Membangun antarmuka pembukaan gembok digital yang meminta sandi Ketua KPUM dan persetujuan Panwaslu/Saksi. | Frontend Engineer | Gembok pleno terbuka transparan di hadapan saksi; audit log mencatat waktu pembukaan secara permanen. |
 | **1.4.4.3** | Mesin Tallying & Resolusi Tunggal | Mengembangkan algoritma rekapitulasi suara instan, perhitungan persentase sah, dan penentuan ambang 50%. | Backend Engineer | Perhitungan suara tuntas <5 detik; penentuan status TERPILIH vs MANDAT KEMBALI berjalan akurat secara matematis. |
 | **1.4.4.4** | Generator Berita Acara PDF & QR Seal | Membangun penyusun dokumen resmi Berita Acara Model C-KWE PDF bertanda tangan Ed25519 dan stempel QR. | Fullstack Engineer | Dokumen PDF ter-render rapi memuat seluruh data rekapitulasi; QR code dapat diverifikasi mandiri oleh publik. |
-| **1.4.5.1** | Live Audit Monitor Proyektor Dark | Membangun dashboard Panwaslu mode gelap (Obsidian Forest) visualisasi turnout, laju pemilih, dan status bilik. | Frontend Engineer | Tampilan sinematik di proyektor tanpa lag; menyajikan metrik operasional tanpa membocorkan suara pemilih. |
+| **1.4.5.1** | Live Audit Monitor Editorial Terang | Membangun dashboard Panwaslu bertema terang editorial (*Linen* `#F1EBE0`) untuk visualisasi turnout, 5 rantai hash, dan status sistem. | Frontend Engineer | Tampilan kontras tinggi di proyektor ruang terang maupun perangkat pribadi tanpa membocorkan pilihan suara pemilih. |
 | **1.4.5.2** | Feed Audit Log Append-Only | Membangun panel streaming kejadian sistem secara real-time via Server-Sent Events tanpa celah pengubahan data. | Fullstack Engineer | Setiap transaksi masuk tercatat instan; struktur audit trail tamper-evident memenuhi kaidah forensic audit. |
 | **1.4.5.3** | Portal Sengketa & Sanksi Suara | Membangun form laporan sengketa online (unggah bukti) dan modul penyesuaian sanksi pemotongan suara resmi. | Fullstack Engineer | Nomor tiket sengketa diterbitkan unik; alur verifikasi Panwaslu hingga putusan terekam transparan. |
 | **1.5.1.1** | Pengujian Unit Transaksi Atomik | Mengembangkan skenario uji otomatis Vitest untuk memverifikasi isolasi Zero-Knowledge dan transaksi commit/rollback. | QA Engineer | 100% tes transaksi atomik lolos; pembuktian ketiadaan relasi identitas pemilih vs pilihan suara terverifikasi. |

@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Judul Dokumen** | Diagram Use Case Sistem, Identifikasi Aktor, dan 12 Narasi Skenario Terinci |
 | **Kode Dokumen** | `DOC-UML-001` |
-| **Versi Dokumen** | `1.0.0` (Master Release Baseline) |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — BYOD `/pemilih`, Multi-Sig WebCrypto Ed25519 & Monitor Editorial Terang) |
 | **Klasifikasi Standar** | Standar Unified Modeling Language (UML 2.5) & RUP Specification |
 | **Penyusun** | Tim Informasi dan Teknologi Pemira Online (ITPO) Poltek CWE |
 
@@ -189,25 +189,21 @@ graph LR
 
 ---
 
-### 4.3 UC-03: Otentikasi Masuk Bilik Suara Kiosk via Token
-* **ID & Nama**: `UC-03` — Otentikasi Masuk Bilik Suara Kiosk via Token.
+### 4.3 UC-03: Otentikasi Masuk Bilik Suara BYOD (`/pemilih`) via Token atau QR
+* **ID & Nama**: `UC-03` — Otentikasi Masuk Bilik Suara BYOD (`/pemilih`) via Token atau QR.
 * **Aktor**: Pemilih (Mahasiswa) [Primer].
-* **Deskripsi**: Pemilih memasukkan 6 karakter kode token dari slip meja PPUR ke dalam terminal Kiosk layar penuh untuk membuka hak akses bilik suara.
+* **Deskripsi**: Pemilih memasukkan 6 karakter kode token atau memindai kode QR dari slip meja PPUR melalui peramban gawai masing-masing (`/pemilih`) untuk membuka sesi surat suara.
 * **Prekondisi**:
-  1. Terminal Kiosk berjalan dalam mode layar penuh terkunci (*fullscreen kiosk*).
-  2. Layar berada pada posisi gerbang token (*Token Gate Screen*).
+  1. Pemilih membuka alamat `/pemilih` pada peramban smartphone/laptop (mode BYOD 100% online; endpoint lama `/api/kiosk/*` berstatus `410 Gone`).
+  2. Tahapan pemungutan suara berstatus `votingOpen = TRUE` dan `emergencyFreeze = FALSE`.
 * **Alur Utama (Happy Path)**:
-  1. Pemilih berdiri di bilik Kiosk dan melihat layar masukan token berupa 6 kotak karakter dan papan tombol sentuh (*tactile on-screen keypad*).
-  2. Pemilih menyentuh tombol karakter pada keypad virtual memasukkan 6 digit token miliknya.
-  3. Sistem memvalidasi masukan secara instan:
-     - Mengubah masukan menjadi huruf kapital.
-     - Menghitung SHA-256 dari token (`hashToken(input)`).
-     - Mengirimkan kueri verifikasi ke endpoint backend.
-  4. Backend memverifikasi keberadaan token pada tabel `voting_tokens`:
-     - Memastikan status token adalah `ACTIVE`.
-     - Memastikan `expiresAt` belum terlampaui.
-  5. Backend mengembalikan status otentikasi valid bersama data profil surat suara yang berhak diakses (kategori BEM, DPM, dan HIMA sesuai `studyProgramId` token).
-  6. Layar Kiosk menampilkan pesan sambutan dan otomatis bertransisi mulus ke Tahap 1: Surat Suara Presma & Wapresma.
+  1. Pemilih membuka gerbang token `/pemilih` (tersedia pula **Mode Latihan** untuk simulasi tanpa menyentuh database).
+  2. Pemilih mengetikkan 6 karakter token atau menekan tombol **Pindai QR** menggunakan kamera perangkat.
+  3. Sistem memvalidasi masukan secara instan (mendeteksi karakter ambigu `0/O` dan `1/I`) lalu mengirim permintaan ke `POST /api/pemilih/validate`.
+  4. Backend menghitung `SHA-256(token)` dan memverifikasi keberadaan token pada tabel `VotingToken`:
+     - Memastikan status token adalah `ACTIVE` (belum kedaluwarsa 10 menit), atau `USED` dengan `lockedAt IS NULL` (eligible untuk *re-vote* Estonia).
+  5. Backend mengembalikan status otentikasi valid bersama daftar surat suara yang berhak diakses (DPM, BEM/Presma, dan HIMA sesuai `studyProgramId` token).
+  6. Layar `/pemilih` bertransisi ke Tahap 1: Surat Suara Pimpinan DPM.
 * **Alur Alternatif**:
   * **4a. Kode Token Salah / Tidak Ditemukan**: Layar Kiosk menggetarkan kotak input (*shake animation*), menampilkan pesan merah *"Kode Token Tidak Valid"*, dan mengosongkan kotak input setelah 2 detik.
   * **4b. Token Telah Kedaluwarsa (Expired)**: Sistem menampilkan pesan *"Token Anda Telah Kedaluwarsa (> 10 Menit). Silakan Kembali ke Meja Registrasi PPUR"*.
@@ -225,19 +221,17 @@ graph LR
   1. Sesi Kiosk berhasil dibuka melalui UC-03.
   2. Seluruh kandidat terverifikasi telah dimuat ke dalam memori peramban.
 * **Alur Utama (Happy Path)**:
-  1. **Tahap 1 — Surat Suara Presma-Wapresma (Aksen Tropic Green `#1B7F4E`)**:
-     - Layar menyajikan kartu kandidat calon presiden & wakil presiden mahasiswa (Nomor urut, foto resolusi tinggi, nama lengkap, dan tombol ringkasan visi-misi).
-     - Pemilih mengetuk salah satu kartu kandidat atau opsi "Suara Kosong".
-     - Kartu terpilih memunculkan garis tepi hijau tebal `3px solid #1B7F4E` dan lencana **"✓ PILIHAN ANDA"**.
-     - Pemilih menekan tombol **"Lanjut: Surat Suara DPM →"**.
-  2. **Tahap 2 — Surat Suara Pimpinan DPM (Aksen Tropic Jade `#0F766E`)**:
-     - Layar menyajikan kandidat formatur Dewan Perwakilan Mahasiswa (Ketua Umum, Wakil Ketua I, Wakil Ketua II).
-     - Pemilih memilih salah satu kartu kandidat dan menekan tombol **"Lanjut: Surat Suara HIMA →"**.
-  3. **Tahap 3 — Surat Suara HIMA Program Studi (Warna Spesifik Prodi)**:
-     - Sistem secara otomatis hanya menampilkan pasangan calon Himpunan Mahasiswa Program Studi yang cocok dengan `studyProgramId` token pemilih (misal: aksen Terracotta untuk Prodi Perkebunan TPTP).
-     - Apabila prodi tersebut hanya memiliki calon tunggal, sistem otomatis menyajikan kartu penantang **"KOTAK KOSONG"** (Pasal 9 ayat 3 UUD IKM).
-     - Pemilih mengetuk kartu paslon pilihannya atau kartu Kotak Kosong.
-     - Pemilih menekan tombol **"Tinjau Pilihan Suara →"**.
+  1. **Tahap 1 — Surat Suara Pimpinan DPM (Aksen *Field* `#22301F` / tint `#E4E8DF`)**:
+     - Layar menyajikan kartu kandidat formatur Dewan Perwakilan Mahasiswa (Ketua Umum, Wakil Ketua I, Wakil Ketua II) beserta opsi **Suara Kosong** (`#4A433C`).
+     - Pemilih mengetuk kartu pilihan; kartu terpilih menampilkan penanda tegas dan tombol lanjut aktif.
+     - Pemilih menekan tombol **"Lanjut ke Surat Suara BEM →"**.
+  2. **Tahap 2 — Surat Suara Presma & Wapresma BEM (Aksen *Canopy* `#3A5236` / tint `#E6ECE3`)**:
+     - Layar menyajikan kartu pasangan calon Presiden & Wakil Presiden Mahasiswa beserta ringkasan visi-misi dan opsi **Suara Kosong**.
+     - Pemilih memilih salah satu kartu lalu menekan **"Lanjut ke Surat Suara HIMA →"**.
+  3. **Tahap 3 — Surat Suara HIMA Program Studi (Palet Muted Botanical Prodi)**:
+     - Sistem secara ketat di sisi server hanya mengirim kandidat HIMA yang cocok dengan `studyProgramId` token pemilih (TPTP `#A8341F`, TPHP `#8C5A1B`, MANLOG `#2E4A6B`, BD `#245550`, TRPL `#5D3A6A`).
+     - Apabila prodi hanya memiliki calon tunggal, sistem otomatis menyajikan kartu penantang **"KOTAK KOSONG"** (Pasal 9 ayat 3 UUD IKM).
+     - Pemilih menentukan pilihannya lalu menekan **"Tinjau Pilihan Suara →"**.
 * **Alur Alternatif**:
   * **1a. Pemilih Ingin Membaca Detail Visi-Misi**: Pemilih menekan tombol "Lihat Visi Misi", sistem membuka modal pop-up yang menyajikan daftar program kerja unggulan tanpa meninggalkan halaman pemilihan.
   * **2a. Pemilih Belum Memilih Calon pada Kategori Aktif**: Pemilih menekan tombol lanjut tanpa memilih salah satu kartu; sistem menampilkan peringatan *"Silakan tentukan pilihan Anda atau pilih opsi Suara Kosong sebelum melanjutkan"*.
@@ -260,17 +254,16 @@ graph LR
      - Pilihan Surat Suara 3 (Ketua HIMA Prodi / Kotak Kosong).
   2. Sistem menampilkan teks penegasan: *"Pastikan pilihan Anda sudah benar. Pilihan suara tidak dapat diubah setelah tombol kirim ditekan."*
   3. Pemilih menekan tombol sentuh besar **"KIRIM SUARA SEKARANG"**.
-  4. Sistem Kiosk mengirimkan payload enkripsi ke endpoint backend `/api/vote/submit`.
+  4. Peramban pemilih mengirimkan payload tervalidasi ke endpoint backend `POST /api/pemilih/submit`.
   5. Backend menjalankan **Transaksi Basis Data Atomik 6-Langkah (DB Transaction)**:
-     - *Langkah 1*: Memverifikasi status token `ACTIVE` dan belum melewati TTL.
-     - *Langkah 2*: Menjalankan *Server-Side Assertion* kesesuaian prodi pemilih terhadap kandidat HIMA.
-     - *Langkah 3*: Menghitung `ballot_hash` berantai SHA-256 dan menyimpan 3 surat suara ke tabel `ballot_boxes` dengan *timestamp jitter* acak.
-     - *Langkah 4*: Memperbarui status token menjadi `USED` dan mencatat `usedAt`.
-     - *Langkah 5*: Memperbarui data pemilih di tabel `voters` menjadi `hasVoted = TRUE`, `status = 'SUDAH_MEMILIH'`, dan mengosongkan `pendingTokenHash`.
-     - *Langkah 6*: Menulis entri log kejadian anonim ke tabel `audit_logs` (tanpa mencantumkan paslon yang dipilih).
-  6. Backend melakukan *Commit Transaction* dan mengembalikan respon sukses beserta kode struk digital acak (*Receipt Code*).
-  7. Layar Kiosk menampilkan halaman sukses bersuasana tenang dengan ucapan terima kasih dan animasi konfirmasi selama 3 detik.
-  8. Sistem Kiosk menghapus seluruh data sesi di memori lokal dan kembali otomatis ke layar masukan token awal (UC-03).
+     - *Langkah 1*: Memverifikasi status token `ACTIVE` (belum melewati TTL) atau `USED` dengan `lockedAt IS NULL` (*re-vote* Estonia).
+     - *Langkah 2*: Menjalankan *Server-Side Assertion* kesesuaian prodi pemilih terhadap kandidat HIMA dan validasi skema Zod (`readJson`).
+     - *Langkah 3*: Menghitung `ballotHash` berantai SHA-256 dan menyimpan 3 surat suara (DPM, PRESMA, HIMA) ke tabel `BallotBox` dengan *timestamp jitter* acak dan `voteVersion` terbaru.
+     - *Langkah 4*: Memperbarui status token menjadi `USED`, mencatat `usedAt`, dan menaikkan `revoteCount` jika merupakan revisi pilihan.
+     - *Langkah 5*: Memperbarui data pemilih di tabel `Voter` menjadi `hasVoted = TRUE`, `status = 'SUDAH_MEMILIH'`, dan mengosongkan `pendingTokenHash = NULL`.
+     - *Langkah 6*: Menulis entri log kejadian anonim ke tabel `AuditLog` (tanpa mencantumkan paslon yang dipilih).
+  6. Backend melakukan *Commit Transaction* dan mengembalikan respon sukses beserta **Kode Struk Digital 12-Karakter Crockford Base32** (`receiptCode`).
+  7. Layar `/pemilih` menampilkan halaman struk dengan tombol salin struk, opsi **Kunci Suaraku (Final)** untuk menutup hak *re-vote*, serta tautan verifikasi mandiri di `/cek-struk` dan `/verifikasi`.
 * **Alur Alternatif**:
   * **1a. Pemilih Ingin Mengubah Salah Satu Pilihan**: Pemilih menekan tombol *"← Ubah Pilihan"*, modal tertutup dan pemilih kembali ke surat suara yang bersangkutan.
   * **5a. Kegagalan Transaksi Database (Jaringan Terputus / Rollback)**: Terjadi gangguan jaringan lokal saat transaksi berlangsung; transaksi di-*rollback* utuh oleh database engine. Layar menampilkan pesan *"Terjadi kendala transmisi, suara Anda belum tersimpan. Silakan coba tekan tombol kirim kembali."* Token tetap berstatus `ACTIVE`.
@@ -358,11 +351,9 @@ graph LR
      - Rincian angka partisipasi pemilih, suara sah, suara kotak kosong, dan suara rusak/abstain.
      - Lima nilai *Head Hash SHA-256* dari masing-masing TPS program studi.
   2. Sistem menandatangani dokumen kanonikal menggunakan kunci privat sistem berbasis algoritma asimetris **Ed25519 (RFC 8032)**.
-  3. Tanda tangan digital base64 disimpan permanen ke dalam tabel `ElectionSetting`.
-  4. Saksi paslon dan Panwaslu meninjau draf dokumen pada layar portal masing-masing dan membubuhkan persetujuan digital / tanda tangan elektronik para pihak.
-  5. Sistem me-render dokumen resmi ke dalam format **PDF Berita Acara Model C-KWE**.
-  6. Sistem menyematkan kode QR stempel kriptografis (*QR Cryptographic Seal*) pada halaman tanda tangan dokumen PDF.
-  7. Dokumen PDF dicetak untuk arsip fisik basah dan salinan digitalnya dipublikasikan ke portal publik.
+  3. Tanda tangan digital base64 disimpan permanen ke dalam tabel `ElectionSetting` (`baSignatureEd25519`).
+  4. Komisioner KPUM, Panwaslu, Saksi Paslon, dan perwakilan DPM membubuhkan tanda tangan kolektif **Multi-Signature Ed25519** langsung melalui **WebCrypto API** di peramban masing-masing (kunci privat tidak pernah dikirimkan ke server); hasil kolektif disimpan pada `ElectionSetting.baSignaturesJson` hingga kuorum terpenuhi.
+  5. Sistem me-render dokumen resmi ke dalam format **PDF Berita Acara Model C-KWE** dan menyematkan QR Code verifikasi menuju `/verifikasi` / `/verify`.
 * **Alur Alternatif**:
   * **4a. Saksi Mengajukan Catatan Keberatan**: Saksi mengetikkan nota keberatan pada kolom form yang disediakan sistem; teks keberatan secara otomatis disisipkan pada Lampiran Khusus Berita Acara Model C-KWE sebelum ditandatangani.
 * **Postkondisi**: Berita Acara resmi berkekuatan hukum diterbitkan, keaslian dokumen dapat diuji publik via verifikasi kunci publik Ed25519.
@@ -372,12 +363,12 @@ graph LR
 ### 4.10 UC-10: Pemantauan Live Audit Trail & Turnout Real-Time
 * **ID & Nama**: `UC-10` — Pemantauan Live Audit Trail & Turnout Real-Time.
 * **Aktor**: Panwaslu (Pengawas) [Primer].
-* **Deskripsi**: Panwaslu mengawasi jalannya pemira secara real-time melalui dashboard proyektor bertema gelap yang menyajikan indikator operasional tanpa membuka pilihan suara pemilih.
+* **Deskripsi**: Panwaslu mengawasi jalannya pemira secara real-time melalui dashboard proyektor bertema terang editorial (*Linen* `#F1EBE0` & *Lembar* `#FBF7F0`) yang menyajikan indikator operasional tanpa membuka pilihan suara pemilih.
 * **Prekondisi**:
-  1. Komisioner Panwaslu login ke portal `/panwaslu` dengan akun peran `PANWASLU`.
+  1. Komisioner Panwaslu login di gerbang utama `/` dengan akun peran `PANWASLU` dan membuka tab **Monitor Panwaslu & Pleno**.
   2. Jam pemungutan suara sedang berlangsung.
 * **Alur Utama (Happy Path)**:
-  1. Panwaslu mengaktifkan mode proyektor layar penuh dengan tema *Obsidian Forest* (`.theme-pleno-dark`).
+  1. Panwaslu membuka panel **Monitor Panwaslu & Pleno** yang menyajikan antarmuka editorial terang berkejelasan tinggi di layar proyektor ruang terang maupun perangkat pribadi.
   2. Sistem menampilkan 4 kartu Bento KPI utama:
      - *Total Pemilih Terdaftar (DPT)*.
      - *Total Suara Masuk (Voted Count)*.

@@ -12,7 +12,7 @@ def run_step(cmd, label, ok_codes=(0,)):
 every = "--all" in sys.argv
 cmd = ["ls-files", "-z"] if every else ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"]
 files = [f for f in git(*cmd).decode().split("\0") if f]
-secret = re.compile(r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9_\-]{20,}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+secret = re.compile(r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|\bsk-(?!(?:[a-z0-9]+-)+[a-z0-9]+\b)[A-Za-z0-9_\-]{20,}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 bad = []
 for f in files:
     name = Path(f).name

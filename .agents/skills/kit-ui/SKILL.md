@@ -11,7 +11,19 @@ For novel interactions with no codebase precedent, sketch 2-3 competing layouts/
 - Purple-blue gradients, glassmorphism, glow blobs
 - Hero + three identical icon cards; every block a rounded card with the same shadow
 - All-caps eyebrow labels, one highlighted word in headlines, emoji as icons
-- Fade-up on every section; fake stats, testimonials or logos
+- Fake stats, testimonials or logos
+- Motion slop: parallax without a reason, letter-by-letter headline reveals, autoplaying loops that ignore `prefers-reduced-motion`
+
+## Motion (by project type)
+- Landing / portfolio: scroll storytelling with GSAP/ScrollTrigger by default (pin, scrub, stagger sections). Justify the library per project; no animation framework for a static page.
+- Tool / dashboard: micro-interactions only (hover, focus, state transitions, 150-250ms).
+- Content / docs: near none; readability wins.
+
+## Quality gates (test, don't assume)
+- Animate `transform` and `opacity` only; layout properties cause jank.
+- 60fps on a mid-range phone; check with DevTools performance trace, not by eye.
+- `prefers-reduced-motion` must be tested and must disable or simplify motion.
+- Never trap or hijack scrolling; content stays reachable with keyboard and wheel.
 
 ## Layout
 - Mobile first at 375px, then 768px and 1440px. Desktop must use the width, not a stretched phone column.
@@ -37,5 +49,8 @@ Apply all 10 when designing flows, screens and interactions:
 8. Aesthetic & minimalist design: remove clutter; every element must serve the screen's main job.
 9. Error recovery: explain what went wrong in plain language and give a direct way to fix it.
 10. Help & documentation: place brief hints, inline examples or empty-state guidance right where needed.
+
+## Verify visually
+Take screenshots at 375px and 1440px of the running artifact and inspect them; "looks right" without a screenshot is not verification. If no browser is available, say so under `Belum diverifikasi`.
 
 When upgrading an existing UI or auditing accessibility/UX, escalate to global `redesign-existing-projects` or `web-design-guidelines`.

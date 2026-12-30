@@ -13,1038 +13,1168 @@ import {
   PageBreak,
   Footer,
   PageNumber,
+  NumberFormat,
   ShadingType,
   VerticalAlign,
+  ImageRun,
+  TableLayoutType,
 } from "docx";
 import * as fs from "fs";
 import * as path from "path";
 
-// Ukuran margin standar skripsi Indonesia (4-3-3-3 cm dalam twips):
-// 1 cm = 567 twips.
-// Kiri: 4 cm = 2268 twips
-// Atas: 3 cm = 1701 twips
-// Kanan: 3 cm = 1701 twips
-// Bawah: 3 cm = 1701 twips
-const MARGINS = {
-  top: 1701,
-  left: 2268,
-  right: 1701,
-  bottom: 1701,
-};
+// =============================================================================
+// GENERATOR PROPOSAL TUGAS AKHIR SEMESTER 3 — PEMROGRAMAN DATABASE TERAPAN
+// Prodi TRPL Politeknik Kelapa Sawit Citra Widya Edukasi (2026)
+// Dosen Pengampu: Ahmad Rizal, S.T., M.M.S.I.
+// Standar Format: A4, Margin 4-3-3-3 cm, Times New Roman 12 pt, IEEE Tables/Refs
+// =============================================================================
 
-const BORDER_STYLE_NONE = {
+const PAGE_A4 = { width: 11906, height: 16838 };
+const MARGINS = { top: 1701, left: 2268, right: 1701, bottom: 1701 }; // 3-4-3-3 cm
+const FONT = "Times New Roman";
+
+const NO_BORDER = {
   top: { style: BorderStyle.NONE, size: 0, color: "auto" },
   bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
   left: { style: BorderStyle.NONE, size: 0, color: "auto" },
   right: { style: BorderStyle.NONE, size: 0, color: "auto" },
 };
 
-const BORDER_STYLE_SOLID = {
-  top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-  bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-  left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-  right: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+const GRID_BORDER = {
+  top: { style: BorderStyle.SINGLE, size: 4, color: "444444" },
+  bottom: { style: BorderStyle.SINGLE, size: 4, color: "444444" },
+  left: { style: BorderStyle.SINGLE, size: 4, color: "444444" },
+  right: { style: BorderStyle.SINGLE, size: 4, color: "444444" },
 };
 
-// Helper teks paragraf isi (standar 12pt Times New Roman, Justified, 1.5 spasi, first-line indent)
-function bodyP(text: string, indent: boolean = true): Paragraph {
-  return new Paragraph({
-    alignment: AlignmentType.JUSTIFIED,
-    indent: indent ? { firstLine: 720 } : undefined, // 0.5 inci indent
-    spacing: { line: 360, lineRule: "auto", after: 120 },
-    children: [
-      new TextRun({
-        text,
-        font: "Times New Roman",
-        size: 24, // 12pt (24 half-points)
-        color: "000000",
-      }),
-    ],
-  });
-}
+type RunSpec = { text: string; bold?: boolean; italic?: boolean; mono?: boolean };
 
-// Helper teks paragraf dengan format campuran (bold / normal)
-function formattedP(
-  runs: { text: string; bold?: boolean; italic?: boolean }[],
-  indent: boolean = true
+function pRuns(
+  runs: RunSpec[],
+  opts?: {
+    align?: (typeof AlignmentType)[keyof typeof AlignmentType];
+    indent?: boolean;
+    line?: number;
+    before?: number;
+    after?: number;
+    size?: number;
+    leftIndent?: number;
+    hanging?: number;
+    keepNext?: boolean;
+  }
 ): Paragraph {
+  const indentObj =
+    opts?.hanging !== undefined
+      ? { left: opts.leftIndent ?? opts.hanging, hanging: opts.hanging }
+      : opts?.leftIndent !== undefined
+        ? { left: opts.leftIndent }
+        : opts?.indent
+          ? { firstLine: 720 }
+          : undefined;
+
   return new Paragraph({
-    alignment: AlignmentType.JUSTIFIED,
-    indent: indent ? { firstLine: 720 } : undefined,
-    spacing: { line: 360, lineRule: "auto", after: 120 },
+    alignment: opts?.align ?? AlignmentType.JUSTIFIED,
+    indent: indentObj,
+    keepNext: opts?.keepNext,
+    spacing: {
+      line: opts?.line ?? 360,
+      lineRule: "auto",
+      before: opts?.before ?? 0,
+      after: opts?.after ?? 120,
+    },
     children: runs.map(
       (r) =>
         new TextRun({
           text: r.text,
           bold: r.bold ?? false,
           italics: r.italic ?? false,
-          font: "Times New Roman",
-          size: 24,
+          font: r.mono ? "Courier New" : FONT,
+          size: opts?.size ?? (r.mono ? 20 : 24),
           color: "000000",
         })
     ),
   });
 }
 
-// Helper Heading 1 (BAB)
-function heading1(title: string): Paragraph {
+function body(text: string, indent = true): Paragraph {
+  return pRuns([{ text }], { indent });
+}
+
+function chapterHeading(title: string, pageBreakBefore = false): Paragraph {
+  const lines = title.split("\n");
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 240, after: 240, line: 360 },
+    pageBreakBefore,
     heading: HeadingLevel.HEADING_1,
-    children: [
-      new TextRun({
-        text: title,
-        bold: true,
-        font: "Times New Roman",
-        size: 28, // 14pt
-        color: "000000",
-      }),
-    ],
+    spacing: { before: 120, after: 220, line: 360, lineRule: "auto" },
+    children: lines.map(
+      (line, idx) =>
+        new TextRun({
+          text: line,
+          break: idx > 0 ? 1 : undefined,
+          bold: true,
+          font: FONT,
+          size: 28,
+          color: "000000",
+        })
+    ),
   });
 }
 
-// Helper Heading 2 (Sub-bab)
-function heading2(title: string): Paragraph {
+function subHeading(title: string): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.LEFT,
-    spacing: { before: 200, after: 120, line: 360 },
     heading: HeadingLevel.HEADING_2,
-    children: [
-      new TextRun({
-        text: title,
-        bold: true,
-        font: "Times New Roman",
-        size: 24, // 12pt
-        color: "000000",
-      }),
-    ],
+    spacing: { before: 200, after: 100, line: 360, lineRule: "auto" },
+    keepNext: true,
+    children: [new TextRun({ text: title, bold: true, font: FONT, size: 24, color: "000000" })],
   });
 }
 
-// Helper Heading 3 (Sub-sub-bab)
-function heading3(title: string): Paragraph {
+function subSubHeading(title: string): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.LEFT,
-    spacing: { before: 160, after: 80, line: 360 },
     heading: HeadingLevel.HEADING_3,
-    children: [
-      new TextRun({
-        text: title,
-        bold: true,
-        italics: true,
-        font: "Times New Roman",
-        size: 24, // 12pt
-        color: "000000",
-      }),
-    ],
+    spacing: { before: 140, after: 60, line: 320, lineRule: "auto" },
+    keepNext: true,
+    children: [new TextRun({ text: title, bold: true, font: FONT, size: 22, color: "000000" })],
   });
 }
 
-// Helper Poin Berbutir / Bernomor
-function listP(num: string, text: string): Paragraph {
+function numberedItem(num: string, runs: RunSpec[], after = 80): Paragraph {
+  return pRuns([{ text: `${num} `, bold: true }, ...runs], {
+    leftIndent: 420,
+    hanging: 420,
+    after,
+    line: 320,
+  });
+}
+
+function tableCaption(num: number, title: string): Paragraph {
   return new Paragraph({
-    alignment: AlignmentType.JUSTIFIED,
-    indent: { left: 720, hanging: 360 },
-    spacing: { line: 360, lineRule: "auto", after: 100 },
+    alignment: AlignmentType.LEFT,
+    spacing: { before: 160, after: 60, line: 240, lineRule: "auto" },
+    keepNext: true,
     children: [
-      new TextRun({
-        text: `${num} `,
-        bold: true,
-        font: "Times New Roman",
-        size: 24,
-        color: "000000",
+      new TextRun({ text: `Tabel ${num}. `, bold: true, font: FONT, size: 18, color: "000000" }),
+      new TextRun({ text: title, font: FONT, size: 18, color: "000000" }),
+    ],
+  });
+}
+
+function figureCaption(num: number, title: string, spaceAfter = 140): Paragraph {
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 60, after: spaceAfter, line: 230, lineRule: "auto" },
+    children: [
+      new TextRun({ text: `Gambar ${num}. `, bold: true, font: FONT, size: 18, color: "000000" }),
+      new TextRun({ text: title, font: FONT, size: 18, color: "000000" }),
+    ],
+  });
+}
+
+function figureNotes(num: number, notes: string[]): Paragraph[] {
+  return [
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: { before: 20, after: 40, line: 230, lineRule: "auto" },
+      keepNext: true,
+      children: [new TextRun({ text: `Keterangan Gambar ${num}:`, bold: true, font: FONT, size: 19, color: "000000" })],
+    }),
+    ...notes.map((n, idx) =>
+      pRuns([{ text: `${idx + 1}. `, bold: true }, { text: n }], {
+        size: 19,
+        line: 240,
+        leftIndent: 320,
+        hanging: 320,
+        after: 40,
+      })
+    ),
+  ];
+}
+
+function makeIeeeTable(
+  headers: string[],
+  rows: string[][],
+  colWidthsPct?: number[],
+  alignments?: (typeof AlignmentType)[keyof typeof AlignmentType][],
+  fontSize = 17
+): Table {
+  const pcts = colWidthsPct ?? headers.map(() => Math.floor(100 / headers.length));
+
+  const headerRow = new TableRow({
+    tableHeader: true,
+    children: headers.map((h, i) =>
+      new TableCell({
+        width: { size: pcts[i], type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        shading: { fill: "F2F2F2", type: ShadingType.CLEAR },
+        margins: { top: 65, bottom: 65, left: 85, right: 85 },
+        borders: {
+          top: { style: BorderStyle.SINGLE, size: 10, color: "000000" },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+          left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+          right: { style: BorderStyle.NONE, size: 0, color: "auto" },
+        },
+        children: [
+          new Paragraph({
+            alignment: alignments?.[i] ?? AlignmentType.LEFT,
+            spacing: { line: 220, after: 0 },
+            children: [new TextRun({ text: h, bold: true, font: FONT, size: fontSize, color: "000000" })],
+          }),
+        ],
+      })
+    ),
+  });
+
+  const dataRows = rows.map((row, rowIdx) => {
+    const isLast = rowIdx === rows.length - 1;
+    return new TableRow({
+      cantSplit: true,
+      children: row.map((cellText, colIdx) =>
+        new TableCell({
+          width: { size: pcts[colIdx], type: WidthType.PERCENTAGE },
+          verticalAlign: VerticalAlign.TOP,
+          margins: { top: 55, bottom: 55, left: 85, right: 85 },
+          borders: {
+            top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            bottom: isLast
+              ? { style: BorderStyle.SINGLE, size: 10, color: "000000" }
+              : { style: BorderStyle.SINGLE, size: 2, color: "D0D0D0" },
+            left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            right: { style: BorderStyle.NONE, size: 0, color: "auto" },
+          },
+          children: [
+            new Paragraph({
+              alignment: alignments?.[colIdx] ?? AlignmentType.LEFT,
+              spacing: { line: 220, after: 0 },
+              children: [new TextRun({ text: cellText, font: FONT, size: fontSize, color: "000000" })],
+            }),
+          ],
+        })
+      ),
+    });
+  });
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    layout: TableLayoutType.FIXED,
+    rows: [headerRow, ...dataRows],
+  });
+}
+
+function makeSchedule8Weeks(): Table {
+  const activities: { no: string; phase: string; desc: string; weeks: number[] }[] = [
+    { no: "1", phase: "Analisis & Desain DB", desc: "Identifikasi aturan Pemira & pemetaan kebutuhan KF/KNF", weeks: [1] },
+    { no: "2", phase: "Analisis & Desain DB", desc: "Normalisasi, ERD 13 entitas Zero-Knowledge & kamus data", weeks: [1, 2] },
+    { no: "3", phase: "Implementasi Inti", desc: "Skema Prisma Dual-Mode (SQLite WAL / LibSQL) & seeding", weeks: [3] },
+    { no: "4", phase: "Implementasi Inti", desc: "Transaksi atomik ACID 6-langkah & SHA-256 hash chaining", weeks: [3, 4] },
+    { no: "5", phase: "Implementasi Inti", desc: "Query latest-ballot-wins, BLOB WebP & RateLimitBucket", weeks: [4, 5] },
+    { no: "6", phase: "Implementasi Inti", desc: "Integrasi antarmuka /pemilih, PPUR, KPUM & Panwaslu", weeks: [5] },
+    { no: "7", phase: "Pengujian Integritas", desc: "Uji unit Vitest (10 suite / 89 uji) & uji tamper rantai hash", weeks: [6, 7] },
+    { no: "8", phase: "Pengujian Integritas", desc: "Simulasi re-vote, verifikasi struk & evaluasi konkurensi", weeks: [7] },
+    { no: "9", phase: "Dokumentasi & Demo", desc: "Finalisasi laporan, tangkapan layar & presentasi akhir", weeks: [8] },
+  ];
+
+  const headerTop = new TableRow({
+    tableHeader: true,
+    children: [
+      new TableCell({
+        rowSpan: 2,
+        width: { size: 5, type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        shading: { fill: "EAEAEA", type: ShadingType.CLEAR },
+        borders: GRID_BORDER,
+        children: [pRuns([{ text: "No", bold: true }], { align: AlignmentType.CENTER, size: 16, line: 200, after: 0 })],
       }),
-      new TextRun({
-        text,
-        font: "Times New Roman",
-        size: 24,
-        color: "000000",
+      new TableCell({
+        rowSpan: 2,
+        width: { size: 55, type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        shading: { fill: "EAEAEA", type: ShadingType.CLEAR },
+        borders: GRID_BORDER,
+        children: [pRuns([{ text: "Tahap & Aktivitas Pengerjaan", bold: true }], { align: AlignmentType.CENTER, size: 16, line: 200, after: 0 })],
+      }),
+      new TableCell({
+        columnSpan: 8,
+        width: { size: 40, type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        shading: { fill: "EAEAEA", type: ShadingType.CLEAR },
+        borders: GRID_BORDER,
+        children: [pRuns([{ text: "Minggu Ke- (8 Minggu Pengerjaan)", bold: true }], { align: AlignmentType.CENTER, size: 16, line: 200, after: 0 })],
+      }),
+    ],
+  });
+
+  const headerSub = new TableRow({
+    tableHeader: true,
+    children: Array.from({ length: 8 }, (_, i) =>
+      new TableCell({
+        width: { size: 5, type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        shading: { fill: "F5F5F5", type: ShadingType.CLEAR },
+        borders: GRID_BORDER,
+        children: [pRuns([{ text: `M${i + 1}`, bold: true }], { align: AlignmentType.CENTER, size: 15, line: 200, after: 0 })],
+      })
+    ),
+  });
+
+  const bodyRows = activities.map(
+    (act) =>
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({
+            verticalAlign: VerticalAlign.CENTER,
+            borders: GRID_BORDER,
+            margins: { top: 45, bottom: 45, left: 40, right: 40 },
+            children: [pRuns([{ text: act.no }], { align: AlignmentType.CENTER, size: 16, line: 200, after: 0 })],
+          }),
+          new TableCell({
+            verticalAlign: VerticalAlign.CENTER,
+            borders: GRID_BORDER,
+            margins: { top: 45, bottom: 45, left: 70, right: 70 },
+            children: [
+              pRuns([{ text: `${act.phase}: `, bold: true }, { text: act.desc }], {
+                align: AlignmentType.LEFT,
+                size: 16,
+                line: 210,
+                after: 0,
+              }),
+            ],
+          }),
+          ...Array.from({ length: 8 }, (_, i) => {
+            const active = act.weeks.includes(i + 1);
+            return new TableCell({
+              verticalAlign: VerticalAlign.CENTER,
+              borders: GRID_BORDER,
+              shading: active ? { fill: "3A5236", type: ShadingType.CLEAR } : undefined,
+              children: [new Paragraph({ spacing: { line: 180, after: 0 }, children: [new TextRun({ text: "", size: 14 })] })],
+            });
+          }),
+        ],
+      })
+  );
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    layout: TableLayoutType.FIXED,
+    rows: [headerTop, headerSub, ...bodyRows],
+  });
+}
+
+function makeImageBlock(filePath: string, width: number, height: number, spaceBefore = 110): Paragraph {
+  const buf = fs.readFileSync(filePath);
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: spaceBefore, after: 40 },
+    keepNext: true,
+    children: [
+      new ImageRun({
+        type: "png",
+        data: buf,
+        transformation: { width, height },
       }),
     ],
   });
 }
 
-async function generate() {
-  console.log("📄 Menyusun naskah proposal akademis standar skripsi...");
+function makeCodeBox(lines: string[], fontSize = 14): Table {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        children: [
+          new TableCell({
+            borders: GRID_BORDER,
+            shading: { fill: "FAFAFA", type: ShadingType.CLEAR },
+            margins: { top: 80, bottom: 80, left: 120, right: 120 },
+            children: lines.map(
+              (line) =>
+                new Paragraph({
+                  alignment: AlignmentType.LEFT,
+                  spacing: { line: 205, after: 0 },
+                  children: [new TextRun({ text: line, font: "Courier New", size: fontSize, color: "000000" })],
+                })
+            ),
+          }),
+        ],
+      }),
+    ],
+  });
+}
 
+function makeFooter(): Footer {
+  return new Footer({
+    children: [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 22, color: "000000" })],
+      }),
+    ],
+  });
+}
+
+function makeTocEntry(label: string, hint: string, level = 0): Paragraph {
+  return new Paragraph({
+    alignment: AlignmentType.LEFT,
+    indent: level > 0 ? { left: level * 320 } : undefined,
+    spacing: { line: 250, after: 40 },
+    children: [
+      new TextRun({ text: `${label}  `, bold: level === 0, font: FONT, size: 21, color: "000000" }),
+      new TextRun({ text: `(${hint})`, font: FONT, size: 19, color: "555555" }),
+    ],
+  });
+}
+
+function ieeeRef(num: number, runs: RunSpec[]): Paragraph {
+  return pRuns([{ text: `[${num}]\t`, bold: false }, ...runs], {
+    size: 21,
+    line: 235,
+    leftIndent: 520,
+    hanging: 520,
+    after: 95,
+  });
+}
+
+const TEAM_MEMBERS: { no: string; name: string; nim: string; role: string }[] = [
+  { no: "1", name: "Felich Pehagasa Ginting", nim: "202515026", role: "Project Manager" },
+  { no: "2", name: "Evanuel Syaputra Saragih", nim: "202515022", role: "Anggota" },
+  { no: "3", name: "Sri Wahyuni", nim: "202515056", role: "Anggota" },
+  { no: "4", name: "Richo Dwi Putra Bukit", nim: "202515049", role: "Anggota" },
+  { no: "5", name: "Putri Abelia", nim: "202515043", role: "Anggota" },
+  { no: "6", name: "Rizky Fadhilah", nim: "202515051", role: "Anggota" },
+];
+
+async function generateProposal(): Promise<void> {
+  const rootDir = path.resolve(__dirname, "..");
+  const assetsDir = path.join(rootDir, "Dokumentasi", "05_WIREFRAME_DAN_MOCKUP_UIUX", "assets");
+  const asset = (name: string): string => {
+    const full = path.join(assetsDir, name);
+    if (!fs.existsSync(full)) {
+      throw new Error(`Berkas gambar tidak ditemukan: ${full}`);
+    }
+    return full;
+  };
+
+  // --- Verifikasi semua gambar yang akan disematkan ---
+  const imgLogo = asset("logo-poltek-cwe.png");
+  const imgErd = asset("erd-smart-pemira-zk.png");
+  const imgLogin = asset("pemira-v2-login.png");
+  const imgBoothMobile = asset("pemira-v2-booth-mobile.png");
+  const imgVerif = asset("pemira-v2-verifikasi.png");
+
+  const galleryItems: { file: string; w: number; h: number; title: string; note: string }[] = [
+    { file: "verify-online-03-ppur-slip-qr.png", w: 420, h: 263, title: "Meja Registrasi PPUR dan Slip Token Ephemeral QR", note: "Verifikasi pemilih DPT dan penerbitan token 6 karakter tanpa menyimpan teks asli di basis data." },
+    { file: "foto-07-bilik-dpm.png", w: 400, h: 281, title: "Bilik Suara — Surat Suara 1 (Pimpinan DPM)", note: "Menampilkan daftar calon lintas program studi (studyProgramId = NULL)." },
+    { file: "foto-09-bilik-bem.png", w: 400, h: 281, title: "Bilik Suara — Surat Suara 2 (Presma & Wapresma BEM)", note: "Menampilkan pasangan calon BEM beserta foto potret dari tabel BLOB CandidatePhoto." },
+    { file: "foto-10-bilik-hima.png", w: 400, h: 281, title: "Bilik Suara — Surat Suara 3 (HIMA Tersaring Prodi)", note: "Filter server-side berbasis VotingToken.studyProgramId agar hanya menampilkan calon himpunan pemilih." },
+    { file: "sk-02-kartu-suara-kosong.png", w: 170, h: 368, title: "Opsi Suara Kosong / Kotak Kosong pada Tampilan Seluler", note: "Dukungan aturan calon tunggal (isEmptyBox = true, candidateId = NULL pada BallotBox)." },
+    { file: "foto-11-review.png", w: 400, h: 281, title: "Layar Konfirmasi Pilihan Sebelum Transaksi Atomik", note: "Pemilih memeriksa ketiga pilihan sebelum dieksekusi dalam satu blok prisma.$transaction." },
+    { file: "foto-12-sukses.png", w: 400, h: 281, title: "Layar Sukses Pengiriman Suara dan Struk Digital 12 Karakter", note: "Menampilkan awalan ballotHash sebagai bukti pencatatan tanpa membuka pilihan kandidat." },
+    { file: "verify-online-11-terkunci-final.png", w: 170, h: 368, title: "Fitur Finalisasi Sukarela \"Kunci Suaraku\"", note: "Menetapkan kolom VotingToken.lockedAt untuk menutup akses re-vote model Estonia." },
+    { file: "verify-up-04-receipt-found.png", w: 430, h: 194, title: "Verifikasi Mandiri Struk Digital (/cek-struk)", note: "Pencarian prefiks ballotHash untuk memastikan blok suara tercatat sah di TPS virtual." },
+    { file: "verify-rbac-02-kpum-landing.png", w: 430, h: 194, title: "Dasbor KPUM — Kontrol Status Eleksi dan Pleno", note: "Antarmuka pengelolaan DPT, kandidat, status pemungutan, dan pembukaan kunci pleno." },
+    { file: "monitor-panwaslu-light-01-top.png", w: 420, h: 263, title: "Monitor Panwaslu (Tema Terang) — Ringkasan KPI", note: "Agregasi partisipasi pemilih, status token aktif, dan pemantauan kondisi sistem." },
+    { file: "verify-online-12-monitor-5rantai.png", w: 420, h: 263, title: "Monitor Panwaslu — Status Lima Rantai Hash SHA-256 Prodi", note: "Audit independen lima rantai Tps.lastChainHash (TPTP, TPHP, MANLOG, BD, TRPL)." },
+    { file: "monitor-panwaslu-light-03-vault.png", w: 420, h: 263, title: "Brankas Pleno Vault Lock (HTTP 423) Sebelum Pembukaan", note: "Rekapitulasi suara terkunci di server selama ElectionSetting.plenoUnlocked bernilai false." },
+    { file: "monitor-panwaslu-light-05-unlocked-results.png", w: 420, h: 263, title: "Hasil Rekapitulasi Pleno Terbuka (Latest-Ballot-Wins)", note: "Agregasi suara sah dari versi tertinggi voteVersion per token anonim pasca Pleno Unlock." },
+    { file: "verify-up-08-ba-qr.png", w: 430, h: 194, title: "Berita Acara Model C-KWE dan Stempel QR Verifikasi", note: "Teks kanonikal hasil pleno beserta tanda tangan digital Ed25519 dan kode QR publik." },
+    { file: "verify-up-01-operator-panel.png", w: 430, h: 194, title: "Panel Manajemen Operator RBAC", note: "Pengelolaan akun pada tabel Operator (scrypt password hash, role, scope TPS PPUR, 2FA TOTP)." },
+    { file: "verify-auth-01-login-log-card.png", w: 430, h: 194, title: "Kartu Log Aktivitas Login Append-Only", note: "Pembacaan AuditLog untuk peristiwa autentikasi petugas tanpa menyentuh tabel suara." },
+  ];
+
+  // Validasi semua file galeri ada sebelum menyusun dokumen
+  for (const g of galleryItems) {
+    asset(g.file);
+  }
+
+  // Ambil potongan skema asli dari prisma/schema.prisma agar 100% akurat
+  const schemaLines = fs.readFileSync(path.join(rootDir, "prisma", "schema.prisma"), "utf-8").split(/\r?\n/);
+  const extractModel = (modelName: string): string[] => {
+    const start = schemaLines.findIndex((l) => l.trim().startsWith(`model ${modelName} {`));
+    if (start === -1) return [];
+    const end = schemaLines.findIndex((l, idx) => idx > start && l.trim() === "}");
+    return schemaLines.slice(start, end + 1).filter((l) => !l.trim().startsWith("//"));
+  };
+  const ddlSnippet = [
+    ...extractModel("Tps"),
+    "",
+    ...extractModel("Voter"),
+    "",
+    ...extractModel("VotingToken"),
+    "",
+    ...extractModel("BallotBox"),
+    "",
+    ...extractModel("CandidatePhoto"),
+    "",
+    ...extractModel("RateLimitBucket"),
+  ];
+
+  const TITLE_UPPER =
+    "RANCANG BANGUN BASIS DATA ZERO-KNOWLEDGE DENGAN RANTAI HASH SHA-256 DAN TRANSAKSI ATOMIK ACID PADA SISTEM E-VOTING SMART PEMIRA POLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI";
+  const TITLE_NORMAL =
+    "Rancang Bangun Basis Data Zero-Knowledge dengan Rantai Hash SHA-256 dan Transaksi Atomik ACID pada Sistem E-Voting Smart Pemira Politeknik Kelapa Sawit Citra Widya Edukasi";
+
+  // ===========================================================================
+  // SECTION 1: SAMPUL & HALAMAN PERSETUJUAN SEDERHANA (TANPA NOMOR HALAMAN)
+  // ===========================================================================
+  const coverAndApproval: (Paragraph | Table)[] = [
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 120, after: 80 },
+      children: [new TextRun({ text: "PROPOSAL TUGAS AKHIR MATA KULIAH", bold: true, font: FONT, size: 30 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 200 },
+      children: [new TextRun({ text: "PEMROGRAMAN DATABASE TERAPAN (SEMESTER 3)", bold: true, font: FONT, size: 24 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 40, after: 220, line: 310 },
+      children: [new TextRun({ text: TITLE_UPPER, bold: true, font: FONT, size: 24 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 60, after: 220 },
+      children: [
+        new ImageRun({
+          type: "png",
+          data: fs.readFileSync(imgLogo),
+          transformation: { width: 112, height: 112 },
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 40, after: 40 },
+      children: [new TextRun({ text: "Dosen Pengampu :", font: FONT, size: 22 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 220 },
+      children: [new TextRun({ text: "Ahmad Rizal, S.T., M.M.S.I.", bold: true, font: FONT, size: 24 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 20, after: 80 },
+      children: [new TextRun({ text: "Disusun oleh Kelompok :", font: FONT, size: 22 })],
+    }),
+    makeIeeeTable(
+      ["No", "Nama Mahasiswa", "NIM", "Status"],
+      TEAM_MEMBERS.map((m) => [m.no, m.name, m.nim, m.role]),
+      [7, 45, 20, 28],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.CENTER],
+      19
+    ),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 480, after: 30, line: 260 },
+      children: [new TextRun({ text: "PROGRAM STUDI TEKNOLOGI REKAYASA PERANGKAT LUNAK", bold: true, font: FONT, size: 22 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 30, line: 260 },
+      children: [new TextRun({ text: "POLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI", bold: true, font: FONT, size: 22 })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 0, line: 260 },
+      children: [new TextRun({ text: "BEKASI — 2026", bold: true, font: FONT, size: 22 })],
+    }),
+
+    // --- HALAMAN PERSETUJUAN SEDERHANA ---
+    new Paragraph({ children: [new PageBreak()] }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 120, after: 320 },
+      children: [new TextRun({ text: "HALAMAN PERSETUJUAN", bold: true, font: FONT, size: 28 })],
+    }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        ["Judul Proyek", ":", TITLE_NORMAL],
+        ["Mata Kuliah", ":", "Pemrograman Database Terapan"],
+        ["Semester", ":", "3 (Tiga) — Program Studi TRPL"],
+        ["Dosen Pengampu", ":", "Ahmad Rizal, S.T., M.M.S.I."],
+        ["Jumlah Anggota", ":", "6 (Enam) Mahasiswa"],
+      ].map(
+        ([k, sep, v]) =>
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 26, type: WidthType.PERCENTAGE },
+                borders: NO_BORDER,
+                margins: { top: 60, bottom: 60, left: 0, right: 60 },
+                children: [pRuns([{ text: k, bold: true }], { align: AlignmentType.LEFT, line: 300, after: 0 })],
+              }),
+              new TableCell({
+                width: { size: 4, type: WidthType.PERCENTAGE },
+                borders: NO_BORDER,
+                margins: { top: 60, bottom: 60, left: 0, right: 40 },
+                children: [pRuns([{ text: sep }], { align: AlignmentType.CENTER, line: 300, after: 0 })],
+              }),
+              new TableCell({
+                width: { size: 70, type: WidthType.PERCENTAGE },
+                borders: NO_BORDER,
+                margins: { top: 60, bottom: 60, left: 0, right: 0 },
+                children: [pRuns([{ text: v }], { align: AlignmentType.JUSTIFIED, line: 300, after: 0 })],
+              }),
+            ],
+          })
+      ),
+    }),
+    pRuns([{ text: "Tim Penyusun:" }], { align: AlignmentType.LEFT, before: 240, after: 80 }),
+    makeIeeeTable(
+      ["No", "Nama Lengkap", "NIM", "Status"],
+      TEAM_MEMBERS.map((m) => [m.no, m.name, m.nim, m.role]),
+      [7, 45, 20, 28],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.CENTER],
+      18
+    ),
+    pRuns(
+      [
+        {
+          text: "Proposal tugas akhir mata kuliah ini diajukan sebagai rencana perancangan, implementasi, dan pengujian basis data proyek kelompok Semester 3.",
+        },
+      ],
+      { align: AlignmentType.CENTER, before: 360, after: 320 }
+    ),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: NO_BORDER,
+              children: [
+                pRuns([{ text: "Mengetahui," }], { align: AlignmentType.CENTER, after: 20 }),
+                pRuns([{ text: "Dosen Pengampu Mata Kuliah" }], { align: AlignmentType.CENTER, after: 860 }),
+                pRuns([{ text: "Ahmad Rizal, S.T., M.M.S.I.", bold: true }], { align: AlignmentType.CENTER, after: 20 }),
+                pRuns([{ text: "Pemrograman Database Terapan" }], { align: AlignmentType.CENTER, size: 20, after: 0 }),
+              ],
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: NO_BORDER,
+              children: [
+                pRuns([{ text: "Bekasi, Desember 2026" }], { align: AlignmentType.CENTER, after: 20 }),
+                pRuns([{ text: "Project Manager Kelompok" }], { align: AlignmentType.CENTER, after: 860 }),
+                pRuns([{ text: "Felich Pehagasa Ginting", bold: true }], { align: AlignmentType.CENTER, after: 20 }),
+                pRuns([{ text: "NIM. 202515026" }], { align: AlignmentType.CENTER, size: 20, after: 0 }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+  ];
+
+  // ===========================================================================
+  // SECTION 2: BAGIAN AWAL (ROMAWI KECIL i, ii, iii, ...) — HANYA ABSTRAK ID
+  // ===========================================================================
+  const frontMatter: (Paragraph | Table)[] = [
+    chapterHeading("ABSTRAK"),
+    pRuns([{ text: "Judul : ", bold: true }, { text: TITLE_NORMAL }], {
+      align: AlignmentType.LEFT,
+      line: 240,
+      after: 60,
+    }),
+    pRuns(
+      [
+        { text: "Mata Kuliah : ", bold: true },
+        { text: "Pemrograman Database Terapan (Semester 3) — Dosen Pengampu: Ahmad Rizal, S.T., M.M.S.I." },
+      ],
+      { align: AlignmentType.LEFT, line: 240, after: 160 }
+    ),
+    pRuns(
+      [
+        {
+          text: "Pemilihan Umum Raya Mahasiswa (Pemira) di Politeknik Kelapa Sawit Citra Widya Edukasi (Poltek CWE) membutuhkan perancangan basis data yang mampu mencatat penggunaan hak pilih tanpa membuka tautan antara identitas mahasiswa dan pilihan kandidat. Pada skema relasional konvensional, tabel suara umumnya menyimpan kunci asing voter_id atau nim sehingga administrator basis data berpotensi membaca pilihan pemilih. Proyek tugas akhir mata kuliah Pemrograman Database Terapan ini merancang dan mengimplementasikan basis data sistem e-voting Smart Pemira menggunakan 13 entitas Prisma dengan pola zero-knowledge ballot isolation yang meniadakan seluruh kunci asing antara tabel daftar pemilih (Voter) dan kotak suara (BallotBox) maupun token bilik (VotingToken). Konsistensi penulisan lintas tabel dijaga melalui transaksi atomik ACID 6-langkah yang menghapus kolom jembatan transien (pendingTokenHash = NULL) bersamaan dengan penulisan tiga surat suara dan pembaruan kepala rantai hash SHA-256 pada lima TPS virtual program studi. Proyek ini turut menerapkan kueri agregasi re-vote model Estonia (latest-ballot-wins berbasis voteVersion), penyimpanan biner BLOB WebP (CandidatePhoto), catatan audit append-only (AuditLog), tabel pembatas laju persisten (RateLimitBucket), serta dukungan Dual-Mode SQLite WAL lokal dan Turso LibSQL. Pengujian otomatis mencakup 10 suite Vitest (89 kasus uji) yang memverifikasi isolasi data, keutuhan transaksi, deteksi manipulasi rantai hash, dan kontrol akses.",
+        },
+      ],
+      { indent: true, line: 240, after: 160 }
+    ),
+    pRuns(
+      [
+        { text: "Kata kunci : ", bold: true },
+        { text: "basis data terapan, zero-knowledge, transaksi ACID, SHA-256 hash chaining, Prisma ORM, SQLite/LibSQL" },
+      ],
+      { align: AlignmentType.LEFT, line: 240, after: 0 }
+    ),
+
+    // KATA PENGANTAR
+    chapterHeading("KATA PENGANTAR", true),
+    body(
+      "Puji syukur kami panjatkan ke hadirat Tuhan Yang Maha Esa atas rahmat dan penyertaan-Nya sehingga proposal tugas akhir mata kuliah Pemrograman Database Terapan (Semester 3) ini dapat diselesaikan. Proposal ini memaparkan rancangan basis data, transaksi atomik, pengindeksan, kueri agregasi, dan rencana pengujian pada sistem e-voting Smart Pemira Poltek CWE."
+    ),
+    body("Ucapan terima kasih kami sampaikan kepada:"),
+    numberedItem("1.", [
+      { text: "Bapak Ahmad Rizal, S.T., M.M.S.I. ", bold: true },
+      { text: "selaku Dosen Pengampu mata kuliah Pemrograman Database Terapan atas materi, bimbingan, dan arahan selama perkuliahan Semester 3." },
+    ]),
+    numberedItem("2.", [
+      { text: "Orang tua dan keluarga seluruh anggota kelompok atas dukungan moral dan doa." },
+    ]),
+    numberedItem("3.", [
+      { text: "Rekan-rekan kelas Program Studi Teknologi Rekayasa Perangkat Lunak angkatan 2025 serta seluruh anggota tim yang telah bekerja sama menyusun rancangan basis data dan dokumentasi ini." },
+    ]),
+    body(
+      "Kami menyadari proposal ini masih memiliki keterbatasan. Masukan dan arahan dari dosen pengampu sangat diharapkan guna menyempurnakan implementasi akhir proyek mata kuliah ini."
+    ),
+    pRuns([{ text: "Bekasi, Desember 2026" }], { align: AlignmentType.RIGHT, before: 240, after: 20 }),
+    pRuns([{ text: "Hormat kami," }], { align: AlignmentType.RIGHT, after: 560 }),
+    pRuns([{ text: "Kelompok Smart Pemira (Project Manager)", bold: true }], { align: AlignmentType.RIGHT, after: 0 }),
+
+    // DAFTAR ISI
+    chapterHeading("DAFTAR ISI", true),
+    makeTocEntry("HALAMAN PERSETUJUAN", "—"),
+    makeTocEntry("ABSTRAK", "i"),
+    makeTocEntry("KATA PENGANTAR", "ii"),
+    makeTocEntry("DAFTAR ISI", "iii"),
+    makeTocEntry("DAFTAR GAMBAR", "iv"),
+    makeTocEntry("DAFTAR TABEL", "v"),
+    makeTocEntry("BAB I PENDAHULUAN", "Bab I"),
+    makeTocEntry("1.1 Latar Belakang", "Bab I", 1),
+    makeTocEntry("1.2 Rumusan Masalah dan Tujuan", "Bab I", 1),
+    makeTocEntry("1.3 Ruang Lingkup dan Batasan", "Bab I", 1),
+    makeTocEntry("BAB II LANDASAN TEORI", "Bab II"),
+    makeTocEntry("2.1 Basis Data Relasional, Normalisasi, dan Transaksi ACID", "Bab II", 1),
+    makeTocEntry("2.2 Arsitektur Zero-Knowledge Ballot dan Re-vote Estonia", "Bab II", 1),
+    makeTocEntry("2.3 Integritas SHA-256 Hash Chaining dan Dual-Mode SQLite/LibSQL", "Bab II", 1),
+    makeTocEntry("2.4 Ringkasan Studi Terdahulu", "Bab II", 1),
+    makeTocEntry("2.5 Perangkat dan Teknologi Pengembangan", "Bab II", 1),
+    makeTocEntry("BAB III PERANCANGAN BASIS DATA DAN SISTEM", "Bab III"),
+    makeTocEntry("3.1 Kebutuhan Fungsional dan Non-Fungsional Database", "Bab III", 1),
+    makeTocEntry("3.2 Entity Relationship Diagram (ERD) Zero-Knowledge", "Bab III", 1),
+    makeTocEntry("3.3 Kamus Data Ringkas, Constraint, dan Indexing", "Bab III", 1),
+    makeTocEntry("3.4 Transaksi Atomik ACID 6-Langkah dan Query Agregasi", "Bab III", 1),
+    makeTocEntry("3.5 Pratinjau Antarmuka Utama Sistem", "Bab III", 1),
+    makeTocEntry("BAB IV RENCANA PENGUJIAN DAN JADWAL PENGERJAAN", "Bab IV"),
+    makeTocEntry("4.1 Rencana dan Hasil Pengujian Database", "Bab IV", 1),
+    makeTocEntry("4.2 Jadwal Pengerjaan Kelompok (8 Minggu)", "Bab IV", 1),
+    makeTocEntry("4.3 Pembagian Tugas Tim Kelompok", "Bab IV", 1),
+    makeTocEntry("DAFTAR PUSTAKA", "Daftar Pustaka"),
+    makeTocEntry("LAMPIRAN 1 — Skema Basis Data Inti (prisma/schema.prisma)", "Lampiran 1"),
+    makeTocEntry("LAMPIRAN 2 — Galeri Tangkapan Layar Lengkap Modul Sistem", "Lampiran 2"),
+
+    // DAFTAR GAMBAR
+    chapterHeading("DAFTAR GAMBAR", true),
+    makeTocEntry("Gambar 1. Entity Relationship Diagram (ERD) Smart Pemira — 13 Entitas Zero-Knowledge", "Bab III"),
+    makeTocEntry("Gambar 2. Alur Transaksi Atomik ACID 6-Langkah dan Pembaruan Rantai Hash SHA-256", "Bab III"),
+    makeTocEntry("Gambar 3. Gerbang Masuk Petugas RBAC dan Portal Utama Smart Pemira (v2)", "Bab III"),
+    makeTocEntry("Gambar 4. Bilik Suara Mandiri BYOD (/pemilih) pada Layar Seluler 375 px (v2)", "Bab III"),
+    makeTocEntry("Gambar 5. Portal Verifikasi Publik Berita Acara Model C-KWE (/verifikasi, v2)", "Bab III"),
+    ...galleryItems.map((g, i) => makeTocEntry(`Gambar ${i + 6}. ${g.title}`, "Lampiran 2")),
+
+    // DAFTAR TABEL
+    chapterHeading("DAFTAR TABEL", true),
+    makeTocEntry("Tabel 1. Perbandingan Pendekatan Basis Data dan Integritas pada Studi Terdahulu", "Bab II"),
+    makeTocEntry("Tabel 2. Daftar Kebutuhan Fungsional Berbasis Basis Data (KF1–KF6)", "Bab III"),
+    makeTocEntry("Tabel 3. Daftar Kebutuhan Non-Fungsional Basis Data dan Keamanan (KNF1–KNF4)", "Bab III"),
+    makeTocEntry("Tabel 4. Kamus Data Ringkas 13 Entitas Prisma dan Strategi Isolasi Zero-Knowledge", "Bab III"),
+    makeTocEntry("Tabel 5. Ringkasan Constraint Unik, Foreign Key, dan Indeks Komposit", "Bab III"),
+    makeTocEntry("Tabel 6. Rencana dan Hasil Pengujian Database Otomatis (Vitest)", "Bab IV"),
+    makeTocEntry("Tabel 7. Jadwal Pengerjaan Proyek Kelompok (8 Minggu)", "Bab IV"),
+    makeTocEntry("Tabel 8. Susunan Tim Kelompok (6 Mahasiswa)", "Bab IV"),
+  ];
+
+  // ===========================================================================
+  // SECTION 3: ISI UTAMA (BAB I–IV, DAFTAR PUSTAKA, LAMPIRAN — ANGKA ARAB)
+  // ===========================================================================
+  const mainBody: (Paragraph | Table)[] = [
+    // --- BAB I ---
+    chapterHeading("BAB I\nPENDAHULUAN"),
+    subHeading("1.1 Latar Belakang"),
+    body(
+      "Pemilihan Umum Raya Mahasiswa (Pemira) di Politeknik Kelapa Sawit Citra Widya Edukasi (Poltek CWE) memilih tiga kategori kepemimpinan sekaligus, yaitu Dewan Perwakilan Mahasiswa (DPM), Presiden dan Wakil Presiden Badan Eksekutif Mahasiswa (BEM), serta Ketua Himpunan Mahasiswa (HIMA) pada lima program studi (TPTP, TPHP, MANLOG, BD, dan TRPL) [1]. Ketika proses pemungutan suara dipindahkan ke sistem digital, tantangan utama bukan sekadar membangun tampilan web, melainkan merancang basis data yang sanggup mencatat status hak pilih agar mahasiswa tidak memilih dua kali, sekaligus memastikan tidak ada relasi data yang membuka pilihan kandidat siapa pun — termasuk bagi administrator basis data."
+    ),
+    body(
+      "Pada implementasi basis data relasional konvensional, tabel hasil suara kerap menyimpan kunci asing voter_id atau nim secara langsung. Selain melanggar kerahasiaan suara, perubahan baris data pada tabel suara sulit diketahui apabila tidak terdapat rantai integritas. Melalui mata kuliah Pemrograman Database Terapan (Semester 3), studi kasus ini menjadi penerapan langsung materi pemodelan ERD, pemisahan domain tabel (zero-knowledge isolation), transaksi atomik ACID lintas tabel [2], perancangan constraint unik dan indeks [3], kueri agregasi bersyarat untuk re-vote model Estonia dan aturan calon tunggal (>50%) [1], [4], serta pengelolaan media biner BLOB dan mesin basis data ganda (SQLite WAL lokal dan Turso LibSQL)."
+    ),
+    pRuns(
+      [
+        {
+          text: "Berdasarkan kebutuhan tersebut, kelompok kami menyusun proyek tugas akhir berupa perancangan dan implementasi basis data sistem e-voting ",
+        },
+        { text: "Smart Pemira", bold: true },
+        { text: " dengan " },
+        { text: "13 entitas Prisma", bold: true },
+        { text: ", transaksi atomik 6-langkah, rantai hash linier " },
+        { text: "SHA-256", bold: true },
+        { text: " per program studi [5], serta catatan audit " },
+        { text: "append-only", italic: true },
+        { text: "." },
+      ],
+      { indent: true }
+    ),
+
+    subHeading("1.2 Rumusan Masalah dan Tujuan"),
+    body("Rumusan masalah yang dijawab melalui proyek ini:", false),
+    numberedItem("1.", [
+      { text: "Bagaimana merancang skema basis data relasional yang mencegah suara ganda sekaligus memutus total relasi antara identitas pemilih (" },
+      { text: "Voter", mono: true },
+      { text: ") dan kotak suara (" },
+      { text: "BallotBox", mono: true },
+      { text: ")?" },
+    ]),
+    numberedItem("2.", [
+      { text: "Bagaimana menjaga konsistensi pembaruan token, suara, status pemilih, kepala rantai hash, dan log audit dalam satu operasi atomik ACID bebas kondisi balapan?" },
+    ]),
+    numberedItem("3.", [
+      { text: "Bagaimana menyusun kueri agregasi yang tepat untuk mekanisme re-vote (latest-ballot-wins) serta aturan calon tunggal melawan Kotak Kosong (>50%)?" },
+    ]),
+    numberedItem("4.", [
+      { text: "Bagaimana memverifikasi keutuhan isi basis data secara matematis tanpa memerlukan infrastruktur blockchain yang berat?" },
+    ]),
+
+    body("Tujuan proyek tugas akhir ini adalah:", false),
+    numberedItem("1.", [
+      { text: "Menghasilkan ERD dan kamus data 13 entitas berbasis isolasi zero-knowledge sesuai aturan Pemira Poltek CWE." },
+    ]),
+    numberedItem("2.", [
+      { text: "Mengimplementasikan transaksi atomik ACID 6-langkah, constraint unik, indeks komposit, penyimpanan BLOB WebP (CandidatePhoto), serta pembatas laju persisten (RateLimitBucket)." },
+    ]),
+    numberedItem("3.", [
+      { text: "Menerapkan kueri agregasi latest-ballot-wins dan verifikasi rantai hash SHA-256 pada lima TPS virtual program studi." },
+    ]),
+    numberedItem("4.", [
+      { text: "Memvalidasi fungsionalitas dan integritas data menggunakan 10 suite pengujian otomatis Vitest (89 kasus uji)." },
+    ]),
+
+    subHeading("1.3 Ruang Lingkup dan Batasan"),
+    numberedItem("1.", [
+      { text: "Fokus utama proyek adalah perancangan, pemrograman, dan pengujian basis data pada aplikasi Smart Pemira (3 kategori surat suara, 5 program studi, 5 peran operator RBAC)." },
+    ]),
+    numberedItem("2.", [
+      { text: "Antarmuka web, autentikasi dua faktor TOTP (RFC 6238), dan tanda tangan Berita Acara Model C-KWE berbasis Ed25519 (RFC 8032) diimplementasikan secukupnya sebagai lapisan pendukung sistem." },
+    ]),
+    numberedItem("3.", [
+      { text: "Sesuai skala tugas akhir mata kuliah semester 3, dokumen ini berfokus pada aspek perangkat lunak dan basis data tanpa mencakup pengadaan perangkat keras produksi maupun anggaran belanja kampus." },
+    ]),
+    numberedItem("4.", [
+      { text: "Pengujian dilakukan menggunakan data simulasi terstruktur pada lingkungan SQLite lokal dan Turso LibSQL uji." },
+    ]),
+
+    // --- BAB II ---
+    chapterHeading("BAB II\nLANDASAN TEORI", true),
+    subHeading("2.1 Basis Data Relasional, Normalisasi, dan Transaksi ACID"),
+    body(
+      "Basis data relasional menata data dalam tabel yang dihubungkan melalui kunci utama (primary key), kunci asing (foreign key), constraint unik, dan indeks untuk menjaga integritas referensial serta kecepatan kueri [2]. Pada sistem dengan pembaruan konkuren lintas tabel, keandalan penyimpanan bertumpu pada empat sifat transaksi ACID: Atomicity (semua perintah berhasil bersama atau di-rollback utuh), Consistency (seluruh aturan dan constraint tetap valid), Isolation (transaksi paralel tidak saling merusak), dan Durability (data hasil commit bertahan permanen) [2], [3]. Di Prisma ORM, operasi ini dijalankan menggunakan blok prisma.$transaction."
+    ),
+
+    subHeading("2.2 Arsitektur Zero-Knowledge Ballot dan Re-vote Estonia"),
+    body(
+      "Kerahasiaan pilihan diatur oleh asas LUBER JURDIL dalam UUD IKM Poltek CWE [1]. Untuk mencegah pengelola basis data memetakan NIM ke pilihan kandidat, tabel identitas pemilih (Voter) diisolasi penuh dari tabel kotak suara (BallotBox) dan token (VotingToken). Masuk bilik memakai token 6 karakter berbasis CSPRNG [6] (alfabet Crockford Base32, ruang kunci 32^6 = 1.073.741.824 kombinasi, masa berlaku 10 menit), sementara basis data hanya menyimpan hash SHA-256-nya (tokenHash). Untuk meredam paksaan, sistem menerapkan re-vote model Estonia seperti dianalisis Springall et al. [4]: selama pemungutan dibuka, pemilih boleh mengganti pilihan dan rekapitulasi hanya menghitung baris dengan voteVersion tertinggi per token (latest-ballot-wins)."
+    ),
+
+    subHeading("2.3 Integritas SHA-256 Hash Chaining dan Dual-Mode SQLite/LibSQL"),
+    body(
+      "Manipulasi baris basis data secara diam-diam dapat dideteksi menggunakan rantai hash linier SHA-256 (NIST FIPS PUB 180-4) [5]. Tiap baris BallotBox pada TPS virtual prodi p menyimpan ballotHash yang diturunkan dari hash blok sebelumnya (H_{i-1}), UUID acak, kategori, kandidat atau kotak kosong, waktu teracak (temporal jitter 30–180 detik), serta garam unik prodi (Tps.chainSalt). Satu perubahan bit merusak seluruh blok berikutnya pada pengecekan linier O(N)."
+    ),
+    body(
+      "Sistem memakai strategi Dual-Mode Database: SQLite lokal dengan Write-Ahead Logging (WAL) untuk pengembangan dan uji jaringan lokal, serta Turso LibSQL (@libsql/client) untuk lingkungan cloud daring. Sebagai lapisan keamanan tambahan pada tabel tata kelola, tanda tangan digital Ed25519 (RFC 8032) [7] mengesahkan Berita Acara Model C-KWE dan TOTP (RFC 6238) [8] melindungi akun operator."
+    ),
+
+    subHeading("2.4 Ringkasan Studi Terdahulu"),
+    tableCaption(1, "Perbandingan Pendekatan Basis Data dan Integritas pada Studi Terdahulu"),
+    makeIeeeTable(
+      ["Studi & Tahun", "Pendekatan Data", "Kelebihan", "Keterbatasan", "Penerapan di Smart Pemira"],
+      [
+        ["Oprea et al. (2023) [9]", "Blockchain Ethereum", "Buku besar tak terubah", "Biaya gas & beban node tinggi", "Rantai hash SHA-256 ringan di tabel SQL"],
+        ["Chaabane et al. (2022) [10]", "Blockchain PoA (Raspberry Pi)", "Hemat energi di lab", "Perlu klaster hardware khusus", "Dual-mode SQLite WAL / Turso LibSQL"],
+        ["Balogun & Ayegbusi (2026) [11]", "Web PHP + MySQL", "Ringan & cepat untuk kampus", "Tabel terpusat tanpa zero-knowledge", "Isolasi 0:0 Voter–BallotBox + hash chain"],
+        ["Singh (2026) [12]", "Blind sig. & permissioned ledger", "Verifikasi end-to-end", "Komputasi klien & ledger kompleks", "Klien web ringan + struk 12 karakter"],
+      ],
+      [19, 19, 18, 22, 22]
+    ),
+
+    subHeading("2.5 Perangkat dan Teknologi Pengembangan"),
+    numberedItem("1.", [{ text: "Basis Data & ORM: ", bold: true }, { text: "Prisma ORM 6.11.1, SQLite (WAL), Turso LibSQL (@libsql/client & @prisma/adapter-libsql)." }]),
+    numberedItem("2.", [{ text: "Kerangka Aplikasi & Validasi: ", bold: true }, { text: "Next.js 16 (App Router), React 19, TypeScript 5, Zod 4 (readJson), Tailwind CSS v4." }]),
+    numberedItem("3.", [{ text: "Kriptografi & Media Biner: ", bold: true }, { text: "node:crypto (CSPRNG, SHA-256, scrypt, AES-256-GCM, Ed25519), WebCrypto API, dan sharp (kompresi WebP 3:4 ke BLOB)." }]),
+    numberedItem("4.", [{ text: "Pengujian & Dokumen: ", bold: true }, { text: "Vitest 5 (10 suite / 89 uji), pdf-lib, dan qrcode." }]),
+
+    // --- BAB III ---
+    chapterHeading("BAB III\nPERANCANGAN BASIS DATA DAN SISTEM", true),
+    subHeading("3.1 Kebutuhan Fungsional dan Non-Fungsional Database"),
+    tableCaption(2, "Daftar Kebutuhan Fungsional Berbasis Basis Data (KF1–KF6)"),
+    makeIeeeTable(
+      ["Kode", "Modul", "Kebutuhan Fungsional Basis Data"],
+      [
+        ["KF1", "DPT & Kandidat", "Impor CSV anti-duplikasi NIM (unique), CRUD paslon DPM/BEM/HIMA, serta penyimpanan BLOB WebP 3:4 di CandidatePhoto."],
+        ["KF2", "Token & Scoping", "Penerbitan token CSPRNG 6 karakter (tokenHash unik, TTL 10 mnt) dan isolasi wilayah TPS bagi operator PPUR."],
+        ["KF3", "Suara Anonim & Re-vote", "Penulisan 3 surat suara dalam satu $transaction, penaikan voteVersion, dan Kunci Suaraku (lockedAt)."],
+        ["KF4", "Rantai Hash & Audit", "Pembaruan Tps.lastChainHash berantai SHA-256 per prodi serta pencatatan AuditLog append-only bebas nama kandidat."],
+        ["KF5", "Vault Lock & Pleno", "Kunci endpoint hasil (HTTP 423) hingga plenoUnlocked = true, agregasi latest-ballot-wins, dan aturan calon tunggal (>50%)."],
+        ["KF6", "Arsip & Rate Limit", "Penyimpanan multi-sig Ed25519 (ElectionSetting), kapsul arsip (ElectionArchive), sengketa (ElectionIncident), dan RateLimitBucket."],
+      ],
+      [9, 22, 69],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.LEFT]
+    ),
+    tableCaption(3, "Daftar Kebutuhan Non-Fungsional Basis Data dan Keamanan (KNF1–KNF4)"),
+    makeIeeeTable(
+      ["Kode", "Kategori", "Target Spesifikasi"],
+      [
+        ["KNF1", "Isolasi Zero-Knowledge", "0 kolom voterId/nim pada BallotBox & VotingToken; pendingTokenHash wajib di-NULL-kan saat transaksi commit."],
+        ["KNF2", "Integritas & ACID", "Transaksi atomik bebas race condition, 0 hash-chain fork, validasi Zod readJson pada seluruh mutasi API."],
+        ["KNF3", "Indeks & Kinerja", "Indeks komposit pada VotingToken, BallotBox, AuditLog, dan ElectionIncident agar kueri tetap responsif."],
+        ["KNF4", "Keamanan Akses", "Sandi di-hash scrypt, secret 2FA TOTP terenkripsi AES-256-GCM, serta rute lama /api/kiosk/* mengembalikan HTTP 410 Gone."],
+      ],
+      [9, 24, 67],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.LEFT]
+    ),
+
+    subHeading("3.2 Entity Relationship Diagram (ERD) Zero-Knowledge"),
+    body(
+      "Gambar 1 menampilkan rancangan Entity Relationship Diagram (ERD) lengkap untuk 13 entitas nyata pada prisma/schema.prisma beserta notasi kardinalitas Crow's Foot dan batas pemisah Zero-Knowledge Barrier (0:0) yang melarang relasi kunci asing dari Voter ke VotingToken maupun BallotBox."
+    ),
+    makeImageBlock(imgErd, 464, 294, 80),
+    figureCaption(1, "Entity Relationship Diagram (ERD) Smart Pemira — 13 Entitas Prisma & Isolasi Zero-Knowledge", 80),
+    ...figureNotes(1, [
+      "Sisi kiri (biru) menampung domain master (StudyProgram, Tps), identitas pemilih (Voter), dan akun petugas (Operator).",
+      "Sisi kanan (terakota/hijau) menampung kredensial anonim (VotingToken), kotak suara berantai hash (BallotBox), kandidat, serta BLOB foto (CandidatePhoto).",
+      "Lima entitas baris bawah (AuditLog, ElectionIncident, ElectionSetting, ElectionArchive, RateLimitBucket) berdiri independen tanpa FK ke pilihan kandidat maupun NIM pemilih.",
+    ]),
+
+    subHeading("3.3 Kamus Data Ringkas, Constraint, dan Indexing"),
+    tableCaption(4, "Kamus Data Ringkas 13 Entitas Prisma dan Strategi Isolasi Zero-Knowledge"),
+    makeIeeeTable(
+      ["No", "Entitas", "Domain", "Atribut Kunci & Fungsi Utama", "Isolasi ZK"],
+      [
+        ["1", "StudyProgram", "Master", "id (PK), name, colorPrimary, colorTint — 5 prodi kampus", "Bebas suara"],
+        ["2", "Tps", "Master", "id (PK), chainSalt (UK), lastChainHash — 5 rantai hash virtual", "Bebas identitas"],
+        ["3", "Voter", "Identitas", "id (PK), nim (UK), studyProgramId, tpsId, status, pendingTokenHash (tmp)", "0:0 ke BallotBox"],
+        ["4", "VotingToken", "Kredensial", "id (PK), tokenHash (UK), status, expiresAt, lockedAt, revoteCount", "0 voterId/nim"],
+        ["5", "BallotBox", "Kotak Suara", "id (UUIDv4), category, candidateId?, isEmptyBox, tokenId?, voteVersion, ballotHash", "0 voterId/nim"],
+        ["6", "Candidate", "Master", "id (PK), category, studyProgramId?, number, presidentName, isEmptyBox", "Bebas identitas"],
+        ["7", "CandidatePhoto", "Media BLOB", "id (PK), candidateId (FK), role, mimeType, data (Bytes WebP 3:4)", "Bebas identitas"],
+        ["8", "AuditLog", "Pengawasan", "id (PK), event, detail, tpsId?, createdAt — log append-only", "Bebas pilihan"],
+        ["9", "ElectionIncident", "Pengawasan", "id (PK), ticketNumber (UK), reporterNim, status, verdict", "Bebas pilihan"],
+        ["10", "ElectionSetting", "Tata Kelola", "id='main', votingOpen, emergencyFreeze, plenoUnlocked, baSignaturesJson", "Singleton"],
+        ["11", "ElectionArchive", "Arsip", "id (PK), archiveCode (UK), summaryJson, canonical, signatureEd25519", "Read-only"],
+        ["12", "Operator", "Keamanan", "id (PK), username (UK), passwordHash (scrypt), role, tpsId?, totpSecret", "0:0 ke BallotBox"],
+        ["13", "RateLimitBucket", "Keamanan", "key (PK), count, windowStart, lockedUntil, lockCount", "Persisten"],
+      ],
+      [5, 17, 13, 49, 16],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.LEFT, AlignmentType.LEFT, AlignmentType.CENTER],
+      16
+    ),
+
+    tableCaption(5, "Ringkasan Constraint Unik, Foreign Key, dan Indeks Komposit"),
+    makeIeeeTable(
+      ["Tipe Constraint / Indeks", "Entitas & Kolom", "Tujuan Teknis"],
+      [
+        ["Unique (@@unique / @unique)", "Voter.nim, Tps.chainSalt, VotingToken.tokenHash, Operator.username", "Cegah duplikasi DPT, salt, hash token & akun"],
+        ["Composite Unique + Cascade", "CandidatePhoto(candidateId, role) ON DELETE CASCADE", "1 foto/peran/paslon; bersih otomatis saat hapus"],
+        ["Unique Arsip & Tiket", "ElectionIncident.ticketNumber, ElectionArchive.archiveCode", "Penomoran unik tiket sengketa & kapsul arsip"],
+        ["Composite Index (TTL)", "VotingToken(status, expiresAt)", "Percepat kedaluwarsa & validasi token aktif"],
+        ["Composite Index (Tally)", "BallotBox(tpsId, createdAt), BallotBox(tokenId, voteVersion)", "Percepat audit rantai & query latest-ballot-wins"],
+        ["Index Audit & Sengketa", "AuditLog(event, createdAt), ElectionIncident(status, createdAt)", "Percepat filter log Panwaslu & antrean tiket"],
+      ],
+      [25, 42, 33],
+      [AlignmentType.LEFT, AlignmentType.LEFT, AlignmentType.LEFT],
+      16
+    ),
+
+    subHeading("3.4 Transaksi Atomik ACID 6-Langkah dan Query Agregasi"),
+    body(
+      "Alur pengiriman suara dieksekusi di dalam satu transaksi atomik (prisma.$transaction) agar kegagalan pada satu langkah membatalkan seluruh perubahan (rollback). Gambar 2 merangkum enam langkah transaksi tersebut."
+    ),
+    makeCodeBox([
+      "================== TRANSAKSI ATOMIK 6-LANGKAH (prisma.$transaction) ==================",
+      "1. Cek VotingToken.tokenHash (ACTIVE & belum expired, atau eligible re-vote)",
+      "2. Validasi Zod readJson + assertion kesesuaian HIMA dengan VotingToken.studyProgramId",
+      "3. Hitung SHA-256 chain per Tps + temporal jitter acak (30-180 detik)",
+      "4. INSERT 3 baris BallotBox (DPM, PRESMA, HIMA) tanpa voterId + UPDATE Tps.lastChainHash",
+      "5. UPDATE VotingToken (USED, revoteCount++) & Voter (pendingTokenHash=NULL, hasVoted=true)",
+      "6. INSERT AuditLog (BALLOT_SUBMITTED, bebas nama calon) -> return struk 12 karakter",
+      "======================================================================================",
+      "Tally Pleno (plenoUnlocked=true): GROUP BY tokenId -> ambil MAX(voteVersion) per kategori",
+      "Calon Tunggal vs Kotak Kosong   : > 50% = TERPILIH | <= 50% = MANDAT -> MUSMA",
+    ]),
+    figureCaption(2, "Alur Transaksi Atomik ACID 6-Langkah dan Pembaruan Rantai Hash SHA-256", 100),
+
+    subHeading("3.5 Pratinjau Antarmuka Utama Sistem"),
+    body(
+      "Gambar 3 hingga Gambar 5 menampilkan antarmuka terbaru (v2, Editorial Botanical Hibrida) yang memanfaatkan langsung basis data Smart Pemira. Seluruh 17 tangkapan layar modul pendukung lainnya disajikan lengkap pada Lampiran 2."
+    ),
+    makeImageBlock(imgLogin, 440, 275, 70),
+    figureCaption(3, "Gerbang Masuk Petugas RBAC dan Portal Utama Smart Pemira (v2)", 90),
+    makeImageBlock(imgBoothMobile, 172, 372, 70),
+    figureCaption(4, "Bilik Suara Mandiri BYOD (/pemilih) pada Layar Seluler 375 px (v2)", 90),
+    makeImageBlock(imgVerif, 440, 275, 70),
+    figureCaption(5, "Portal Verifikasi Publik Berita Acara Model C-KWE (/verifikasi, v2)", 90),
+
+    // --- BAB IV ---
+    chapterHeading("BAB IV\nRENCANA PENGUJIAN DAN JADWAL PENGERJAAN", true),
+    subHeading("4.1 Rencana dan Hasil Pengujian Database"),
+    body(
+      "Pengujian berfokus pada pembuktian integritas basis data, transaksi atomik, dan isolasi keamanan melalui 10 file pengujian otomatis Vitest di folder tests/unit/ dengan total 89 kasus uji yang tercatat lulus pada verifikasi terakhir proyek (Tabel 6)."
+    ),
+    tableCaption(6, "Rencana dan Hasil Pengujian Database Otomatis (10 Suite / 89 Kasus Uji Vitest)"),
+    makeIeeeTable(
+      ["Kode", "Berkas Uji", "Fokus Verifikasi Basis Data", "Status"],
+      [
+        ["UJ-01", "token.test.ts", "Entropi CSPRNG 6-karakter, alfabet Crockford, digest SHA-256 unik", "Lulus"],
+        ["UJ-02", "ballot-service.test.ts", "Transaksi atomik, re-vote latest-ballot-wins, Kunci Suaraku, filter prodi", "Lulus"],
+        ["UJ-03", "hash-chain.test.ts", "Pembentukan rantai SHA-256 & deteksi manipulasi satu blok data", "Lulus"],
+        ["UJ-04", "receipt.test.ts", "Pencarian prefiks struk 12 karakter pada kolom ballotHash", "Lulus"],
+        ["UJ-05", "rate-limit.test.ts", "Sliding window & exponential lockout persisten pada RateLimitBucket", "Lulus"],
+        ["UJ-06", "totp.test.ts", "Enkripsi AES-256-GCM & hash scrypt kode cadangan pada Operator", "Lulus"],
+        ["UJ-07", "ba-signing & multisig.test.ts", "Teks kanonikal & verifikasi multi-signature Ed25519 Berita Acara", "Lulus"],
+        ["UJ-08", "panwaslu-triage & alerts.test.ts", "Hak akses & penyimpanan tiket sengketa ElectionIncident", "Lulus"],
+      ],
+      [9, 29, 52, 10],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.LEFT, AlignmentType.CENTER],
+      16
+    ),
+
+    subHeading("4.2 Jadwal Pengerjaan Kelompok (8 Minggu)"),
+    body(
+      "Pengerjaan proyek kelompok dirancang dalam empat fase selama 8 minggu (satu rentang proyek akhir semester 3) sebagaimana dirangkum pada Tabel 7."
+    ),
+    tableCaption(7, "Jadwal Pengerjaan Proyek Kelompok (8 Minggu)"),
+    makeSchedule8Weeks(),
+    pRuns(
+      [{ text: "Keterangan: Sel terarsir menunjukkan minggu aktif pengerjaan setiap aktivitas.", italic: true }],
+      { size: 17, line: 220, before: 45, after: 140 }
+    ),
+
+    subHeading("4.3 Pembagian Tugas Tim Kelompok"),
+    body(
+      "Kelompok terdiri dari enam mahasiswa Program Studi TRPL Poltek CWE dengan satu Project Manager dan lima Anggota; pembagian tugas teknis per modul dapat diperinci kembali selama pelaksanaan proyek (Tabel 8)."
+    ),
+    tableCaption(8, "Susunan Tim Kelompok (6 Mahasiswa)"),
+    makeIeeeTable(
+      ["No", "Nama Mahasiswa", "NIM", "Status"],
+      TEAM_MEMBERS.map((m) => [m.no, m.name, m.nim, m.role]),
+      [7, 45, 20, 28],
+      [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.CENTER],
+      17
+    ),
+
+    // --- DAFTAR PUSTAKA (IEEE, 12 sumber tepat yang disitasi [1]–[12]) ---
+    chapterHeading("DAFTAR PUSTAKA", true),
+    ieeeRef(1, [
+      { text: "Dewan Perwakilan Mahasiswa Poltek CWE, " },
+      { text: "UUD IKM Poltek CWE dan Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024 tentang Pemira Online", italic: true },
+      { text: ". Bekasi, Indonesia: DPM Poltek CWE, 2024." },
+    ]),
+    ieeeRef(2, [
+      { text: "A. Silberschatz, H. F. Korth, and S. Sudarshan, " },
+      { text: "Database System Concepts", italic: true },
+      { text: ", 7th ed. New York, NY, USA: McGraw-Hill, 2020." },
+    ]),
+    ieeeRef(3, [
+      { text: "M. Kleppmann, " },
+      { text: "Designing Data-Intensive Applications", italic: true },
+      { text: ". Sebastopol, CA, USA: O'Reilly Media, 2017." },
+    ]),
+    ieeeRef(4, [
+      { text: 'D. Springall et al., "Security Analysis of the Estonian Internet Voting System," in ' },
+      { text: "Proc. ACM SIGSAC Conf. Comput. Commun. Security (CCS)", italic: true },
+      { text: ", Scottsdale, AZ, USA, 2014, pp. 703–715." },
+    ]),
+    ieeeRef(5, [
+      { text: 'National Institute of Standards and Technology, "Secure Hash Standard (SHS)," U.S. Dept. Commerce, FIPS PUB 180-4, Aug. 2015.' },
+    ]),
+    ieeeRef(6, [
+      { text: 'E. Barker and J. Kelsey, "Recommendation for Random Number Generation Using Deterministic Random Bit Generators," NIST SP 800-90A Rev. 1, Jun. 2015.' },
+    ]),
+    ieeeRef(7, [
+      { text: 'S. Josefsson and I. Liusvaara, "Edwards-Curve Digital Signature Algorithm (EdDSA)," IETF, RFC 8032, Jan. 2017.' },
+    ]),
+    ieeeRef(8, [
+      { text: 'D. M\'Raihi, S. Machani, M. Pei, and J. Rydell, "TOTP: Time-Based One-Time Password Algorithm," IETF, RFC 6238, May 2011.' },
+    ]),
+    ieeeRef(9, [
+      { text: 'S.-V. Oprea, A. Bâra, A.-I. Andreescu, and M. P. Cristescu, "Conceptual Architecture of a Blockchain Solution for E-Voting in Elections at the University Level," ' },
+      { text: "IEEE Access", italic: true },
+      { text: ", vol. 11, pp. 18461–18474, Feb. 2023." },
+    ]),
+    ieeeRef(10, [
+      { text: 'F. Chaabane, J. Ktari, T. Frikha, and H. Hamam, "Low Power Blockchained E-Vote Platform for University Environment," ' },
+      { text: "Future Internet", italic: true },
+      { text: ", vol. 14, no. 9, Art. no. 269, Sep. 2022." },
+    ]),
+    ieeeRef(11, [
+      { text: 'A. B. Balogun and O. A. Ayegbusi, "Web-Based E-Voting System for Student Union Elections: A Case Study of NAPES at Federal Polytechnic Ilaro," ' },
+      { text: "Int. J. Appl. Sci. Eng. Rev. (IJASER)", italic: true },
+      { text: ", vol. 7, no. 2, pp. 68–85, Mar.–Apr. 2026." },
+    ]),
+    ieeeRef(12, [
+      { text: 'P. K. Singh, "D-Voting: An End-to-End Verifiable Electronic Voting System Using Blind Signatures, Homomorphic Encryption and a Permissioned Audit Ledger," Dept. Comput. Technol., SRM Inst. Sci. Technol., Tech. Rep., 2026.' },
+    ]),
+
+    // --- LAMPIRAN 1: POTONGAN SKEMA PRISMA ASLI ---
+    chapterHeading("LAMPIRAN", true),
+    subHeading("Lampiran 1. Potongan Skema Basis Data Inti (prisma/schema.prisma)"),
+    body(
+      "Berikut adalah definisi model inti langsung dari berkas prisma/schema.prisma (komentar panjang diringkas) untuk memperlihatkan absennya kolom identitas pada VotingToken dan BallotBox, penyimpanan biner BLOB pada CandidatePhoto, serta pembatas laju persisten pada RateLimitBucket.",
+      false
+    ),
+    makeCodeBox(ddlSnippet, 13),
+
+    // --- LAMPIRAN 2: GALERI TANGKAPAN LAYAR LENGKAP ---
+    new Paragraph({ children: [new PageBreak()] }),
+    subHeading("Lampiran 2. Galeri Tangkapan Layar Lengkap Modul Sistem"),
+    body(
+      "Melengkapi Gambar 3–5 pada Bab III (build terbaru v2), galeri berikut mendokumentasikan seluruh alur kerja modul Smart Pemira — mulai dari penerbitan token PPUR, tiga surat suara bilik, Kotak Kosong, review, struk digital, Kunci Suaraku, hingga pengawasan Panwaslu, Pleno Vault Lock, Berita Acara C-KWE, dan manajemen operator RBAC (tangkapan tema terang editorial).",
+      false
+    ),
+    ...galleryItems.flatMap((g, idx) => [
+      makeImageBlock(asset(g.file), g.w, g.h, 80),
+      figureCaption(idx + 6, `${g.title}. ${g.note}`, 90),
+    ]),
+  ];
+
+  // ===========================================================================
+  // KONSTRUKSI DOKUMEN (3 SECTIONS: SAMPUL/PERSETUJUAN | ROMAWI | ARAB)
+  // ===========================================================================
   const doc = new Document({
-    styles: {
-      default: {
-        document: {
-          run: {
-            font: "Times New Roman",
-            size: 24,
-            color: "000000",
-          },
-          paragraph: {
-            spacing: { line: 360, lineRule: "auto" },
-          },
-        },
-      },
-    },
+    creator: "Kelompok Smart Pemira — Prodi TRPL Poltek CWE",
+    title: `Proposal Tugas Akhir Mata Kuliah — ${TITLE_NORMAL}`,
+    description: "Proposal Tugas Akhir Semester 3, Mata Kuliah Pemrograman Database Terapan (Ahmad Rizal, S.T., M.M.S.I.)",
     sections: [
-      // ==========================================
-      // SECTION 1: COVER PROPOSAL (HITAM PUTIH AKADEMIS)
-      // ==========================================
       {
-        properties: {
-          page: {
-            margin: MARGINS,
-          },
-        },
-        children: [
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 200, after: 100 },
-            children: [
-              new TextRun({
-                text: "PROPOSAL TUGAS AKHIR / SKRIPSI",
-                bold: true,
-                font: "Times New Roman",
-                size: 28, // 14pt
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 200, after: 200 },
-            children: [
-              new TextRun({
-                text: "RANCANG BANGUN SISTEM E-VOTING PEMILIHAN UMUM RAYA MAHASISWA BERBASIS ZERO-KNOWLEDGE BALLOT ISOLATION DAN KRIPTOGRAFI HASH CHAINING",
-                bold: true,
-                font: "Times New Roman",
-                size: 32, // 16pt
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 100, after: 800 },
-            children: [
-              new TextRun({
-                text: "Studi Kasus: Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi",
-                bold: true,
-                italics: true,
-                font: "Times New Roman",
-                size: 26, // 13pt
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 600, after: 600 },
-            children: [
-              new TextRun({
-                text: "Diajukan sebagai salah satu syarat untuk menyelesaikan pendidikan\nProgram Sarjana Terapan (D4) Program Studi Teknologi Rekayasa Perangkat Lunak\nJurusan Komputasi dan Keteknikan Pertanian",
-                font: "Times New Roman",
-                size: 24, // 12pt
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 600, after: 100 },
-            children: [
-              new TextRun({
-                text: "Disusun Oleh:",
-                font: "Times New Roman",
-                size: 24,
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 100, after: 50 },
-            children: [
-              new TextRun({
-                text: "FELICH PEHAGASA GINTING",
-                bold: true,
-                font: "Times New Roman",
-                size: 28,
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 50, after: 800 },
-            children: [
-              new TextRun({
-                text: "NIM: 202515026",
-                font: "Times New Roman",
-                size: 24,
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 1000, after: 100 },
-            children: [
-              new TextRun({
-                text: "PROGRAM STUDI SARJANA TERAPAN\nTEKNOLOGI REKAYASA PERANGKAT LUNAK\nPOLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI\nBEKASI\n2026",
-                bold: true,
-                font: "Times New Roman",
-                size: 28, // 14pt
-                color: "000000",
-              }),
-            ],
-          }),
-          new Paragraph({
-            children: [new PageBreak()],
-          }),
-        ],
+        properties: { page: { size: PAGE_A4, margin: MARGINS } },
+        children: coverAndApproval,
       },
-
-      // ==========================================
-      // SECTION 2: ISI UTAMA PROPOSAL
-      // ==========================================
       {
         properties: {
           page: {
+            size: PAGE_A4,
             margin: MARGINS,
+            pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN },
           },
         },
-        footers: {
-          default: new Footer({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                children: [
-                  new TextRun({
-                    children: [PageNumber.CURRENT],
-                    font: "Times New Roman",
-                    size: 20,
-                  }),
-                ],
-              }),
-            ],
-          }),
+        footers: { default: makeFooter() },
+        children: frontMatter,
+      },
+      {
+        properties: {
+          page: {
+            size: PAGE_A4,
+            margin: MARGINS,
+            pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL },
+          },
         },
-        children: [
-          // ------------------------------------------
-          // BAB I: PENDAHULUAN
-          // ------------------------------------------
-          heading1("BAB I\nPENDAHULUAN"),
-
-          heading2("1.1 Latar Belakang Masalah"),
-          bodyP(
-            "Pemilihan Umum Raya (Pemira) di lingkungan perguruan tinggi merupakan instrumen tertinggi perwujudan kedaulatan mahasiswa dalam memilih representasi kepemimpinan eksekutif dan legislatif. Pada Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi (IKM Poltek CWE), suksesi kepemimpinan mahasiswa diatur secara sah dan berdaulat dalam Undang-Undang Dasar IKM Poltek CWE serta Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024 tentang Peraturan Penyelenggaraan Pemilihan Umum Raya (RUU Pemira). Regulasi konstitusional ini mengamanatkan terselenggaranya pesta demokrasi kampus yang berasaskan Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil (LUBER JURDIL) guna menghasilkan pemimpin berintegritas tinggi yang mampu merepresentasikan aspirasi seluruh sivitas akademika mahasiswa."
-          ),
-          bodyP(
-            "Secara historis, pelaksanaan Pemira di lingkungan kampus Poltek CWE diselenggarakan menggunakan metode pemungutan suara konvensional berbasis kertas (paper-based voting). Meskipun metode konvensional dinilai akrab dan mudah dipahami oleh mahasiswa awam, implementasi empirisnya di lapangan menunjukkan sejumlah kendala fundamental yang mendesak untuk diselesaikan. Pertama, pembiayaan pengadaan logistik kertas suara untuk tiga kategori surat suara secara serentak (Presiden Mahasiswa, Dewan Perwakilan Mahasiswa, dan Himpunan Mahasiswa Program Studi) menimbulkan beban anggaran kemahasiswaan yang substansial serta bertolak belakang dengan visi green campus dan keberlanjutan lingkungan. Kedua, proses penghitungan suara secara manual di Tempat Pemungutan Suara (TPS) memakan waktu berjam-jam hingga larut malam, sarat dengan potensi kesalahan manusia (human error), dan kerap memicu ketegangan fisik serta friksi antarsaksi pasangan calon akibat perbedaan interpretasi coblosan kertas suara rusak atau tidak sah."
-          ),
-          bodyP(
-            "Sebagai respons atas permasalahan logistik dan efisiensi tersebut, Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024 Pasal 1 dan Pasal 3 secara eksplisit mengamanatkan pembentukan Tim Informasi dan Teknologi Pemira Online (Tim ITPO) untuk mengembangkan dan mengoperasikan sistem pemilihan berbasis teknologi digital (e-voting). Namun, penerapan teknologi e-voting di lingkungan kampus menghadapi tantangan teoretis dan teknis yang sangat pelik, yakni paradoks privasi pemilih (the voter-ballot privacy paradox). Pada banyak implementasi sistem voting elektronik konvensional berbasis web di perguruan tinggi, sistem mencatat nomor identitas mahasiswa (NIM) atau foreign key pemilih secara langsung ke dalam tabel penyimpanan surat suara dengan tujuan mencegah pemilih menggunakan hak suaranya lebih dari satu kali (double voting). Pencatatan identitas pada surat suara ini secara fatal menghancurkan asas 'Rahasia' dalam pemilu, sebab administrator sistem, teknisi basis data (DBA), maupun peretas dapat dengan mudah menelusuri pilihan politik setiap mahasiswa secara personal."
-          ),
-          bodyP(
-            "Sebaliknya, apabila sistem e-voting dirancang murni anonim tanpa mengaitkan surat suara ke identitas pemilih, timbul risiko integritas data yang tidak kalah berbahayanya: sistem menjadi rentan terhadap injeksi suara fiktif, serangan penolakan layanan (Denial of Service), serangan manipulasi basis data internal, serta ketiadaan jejak audit (audit trail) yang dapat dipertanggungjawabkan apabila terjadi sengketa hasil pemilihan. Selain isu kerahasiaan, sistem e-voting kampus dituntut mampu mengeksekusi aturan hukum pemilihan yang sangat spesifik sebagaimana tercantum dalam konstitusi IKM Poltek CWE, antara lain: (1) skenario Calon Tunggal melawan entitas 'Kotak Kosong' yang wajib memperoleh suara sah mutlak lebih dari 50% untuk dinyatakan terpilih, dengan konsekuensi hukum 'Mandat Kembali ke Musyawarah Mahasiswa' apabila tidak mencapai ambang batas (UUD IKM Pasal 9 ayat 3 dan 4); (2) pemisahan hak pilih multi-ballot berdasarkan program studi secara ketat di sisi server (server-side assertion) guna mencegah kebocoran paslon lintas program studi (Budidaya Perkebunan Kelapa Sawit, Teknologi Pengolahan Sawit, Manajemen Logistik, Bisnis Digital, dan Teknologi Rekayasa Perangkat Lunak); serta (3) pencegahan manipulasi suara dini melalui mekanisme penguncian rekapitulasi hingga sidang pleno resmi dibuka oleh Komisi Pemilihan Umum Mahasiswa (KPUM)."
-          ),
-          bodyP(
-            "Guna menjawab tantangan integritas, kerahasiaan, dan kepatuhan hukum tersebut, penelitian tugas akhir ini mengusulkan sebuah solusi rekayasa perangkat lunak bertajuk 'Smart Pemira (Sistem Informasi Pemilihan Umum Raya Terintegrasi)'. Smart Pemira dirancang dengan mengintegrasikan arsitektur Zero-Knowledge Ballot Isolation, rantai hash kriptografis SHA-256 (cryptographic hash chaining) per TPS virtual, otentikasi token sementara sekali pakai (single-use ephemeral CSPRNG token) berdurasi pendek, sistem penguncian pleno (Pleno Vault Lock), pengamanan otentikasi operator berbasis Two-Factor Authentication (2FA TOTP RFC 6238), dan penandatanganan dokumen Berita Acara Model C-KWE secara kanonikal berbasis algoritma asimetris Ed25519 (RFC 8032). Sistem ini juga menerapkan pola arsitektur basis data Dual-Mode (SQLite lokal untuk keandalan jaringan tertutup/on-premise LAN kampus dan Turso LibSQL Cloud untuk skalabilitas produksi serverless di Vercel)."
-          ),
-
-          heading2("1.2 Rumusan Masalah"),
-          bodyP(
-            "Berdasarkan latar belakang masalah yang telah diuraikan, rumusan masalah dalam penelitian tugas akhir ini didefinisikan sebagai berikut:",
-            false
-          ),
-          listP(
-            "1.",
-            "Bagaimana merancang arsitektur basis data Zero-Knowledge Ballot Isolation yang memisahkan secara mutlak identitas pemilih (NIM) dari tabel rekaman surat suara (BallotBox), sehingga asas kerahasiaan pemilih terjamin 100% tanpa mengorbankan kemampuan sistem dalam mencegah penggunaan hak pilih ganda (double-voting)?"
-          ),
-          listP(
-            "2.",
-            "Bagaimana mengimplementasikan mekanisme audit kriptografi SHA-256 Hash Chaining yang bekerja secara atomik pada setiap transaksi pemungutan suara per TPS virtual guna mendeteksi manipulasi, penyisipan, atau penghapusan data suara pada level basis data (tamper-evident auditability)?"
-          ),
-          listP(
-            "3.",
-            "Bagaimana menerjemahkan aturan bisnis konstitusional IKM Poltek CWE ke dalam logika algoritma perangkat lunak, khususnya penanganan skenario Calon Tunggal vs Kotak Kosong (ambang batas > 50%), multi-ballot prodi filtering di level server, dan penguncian rekapitulasi suara (Pleno Vault Lock HTTP 423)?"
-          ),
-          listP(
-            "4.",
-            "Bagaimana membangun arsitektur keamanan akses operator berlapis menggunakan Role-Based Access Control (RBAC 5 peran), otentikasi dua faktor (2FA TOTP RFC 6238), dan penandatanganan Berita Acara Model C-KWE digital menggunakan kriptografi kunci publik Ed25519 (RFC 8032) yang dapat diverifikasi oleh publik?"
-          ),
-          listP(
-            "5.",
-            "Bagaimana kinerja dan keandalan sistem Smart Pemira ketika diuji terhadap beban transaksi pemungutan suara paralel secara simultan (concurrency test) serta diuji dalam skenario deployment cloud serverless menggunakan Turso LibSQL dan Vercel?"
-          ),
-
-          heading2("1.3 Batasan Masalah"),
-          bodyP(
-            "Agar ruang lingkup penelitian tetap terfokus, terukur, dan mendalam, batasan masalah dalam penelitian ini ditentukan sebagai berikut:",
-            false
-          ),
-          listP(
-            "a.",
-            "Studi kasus dan pengujian sistem difokuskan pada lingkungan Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi (IKM Poltek CWE), Bekasi."
-          ),
-          listP(
-            "b.",
-            "Kerangka hukum dan regulasi yang dijadikan acuan mutlak adalah UUD IKM Poltek CWE dan Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024 (RUU Pemira)."
-          ),
-          listP(
-            "c.",
-            "Kategori pemilihan yang diakomodasi mencakup tiga tingkatan: (1) Pasangan Calon Presiden dan Wakil Presiden Mahasiswa (BEM), (2) Pimpinan Dewan Perwakilan Mahasiswa (DPM), dan (3) Ketua Himpunan Mahasiswa Program Studi (HIMA) untuk 5 prodi aktif: TPTP/BKS, TPHP, MANLOG, BD, dan TRPL."
-          ),
-          listP(
-            "d.",
-            "Metode pemungutan suara menerapkan sistem 100% daring (BYOD — Bring Your Own Device) melalui Portal Pemilih (/pemilih) berbasis Next.js 16 App Router dan Turso LibSQL Cloud dengan 5 TPS virtual per prodi, model ganti suara (re-vote) Estonia, serta opsi resmi Suara Kosong."
-          ),
-          listP(
-            "e.",
-            "Sistem tidak mencakup pemungutan suara melalui media biometrik sidik jari fisik, melainkan menggunakan verifikasi identitas resmi mahasiswa (KTM/KRS) di meja PPUR yang dilanjutkan dengan penerbitan token acak kriptografis (CSPRNG)."
-          ),
-
-          heading2("1.4 Tujuan Penelitian"),
-          heading3("1.4.1 Tujuan Umum"),
-          bodyP(
-            "Tujuan umum dari penelitian ini adalah merancang, membangun, dan menguji sistem informasi e-voting terintegrasi 'Smart Pemira' yang menjamin asas LUBER JURDIL, memutus keterlacakan pilihan suara terhadap identitas pemilih, menyediakan audit kriptografi independen, dan mematuhi seluruh instrumen hukum pemilihan mahasiswa Poltek CWE."
-          ),
-          heading3("1.4.2 Tujuan Khusus"),
-          bodyP(
-            "Adapun tujuan khusus yang hendak dicapai dalam penelitian ini adalah:",
-            false
-          ),
-          listP(
-            "1.",
-            "Membangun model relasional basis data Zero-Knowledge Ballot Isolation dengan mekanisme penerbitan token acak 6-karakter CSPRNG (bebas karakter ambigu) yang memiliki masa berlaku terbatas (TTL 10 menit) dan berstatus single-use."
-          ),
-          listP(
-            "2.",
-            "Mengembangkan modul cryptographic hash chaining berbasis SHA-256 dan time-jittering per TPS virtual yang menyambungkan setiap surat suara ke blok suara sebelumnya secara atomik dalam satu transaksi basis data."
-          ),
-          listP(
-            "3.",
-            "Mengimplementasikan modul pemrosesan aturan hukum pemilihan mencakup filter multi-ballot server-side untuk 5 program studi, kalkulasi persentase dan penentuan status Calon Tunggal vs Kotak Kosong (Pasal 9 ayat 3 & 4 UUD IKM), serta proteksi penguncian brankas pleno (Pleno Vault Lock HTTP 423)."
-          ),
-          listP(
-            "4.",
-            "Menerapkan sistem keamanan operator berlapis (RBAC 5 peran: ITPO, KPUM, PPUR, PANWASLU, SAKSI), autentikasi 2FA TOTP RFC 6238 terenkripsi AES-256-GCM dengan kode cadangan scrypt, serta modul penerbitan Berita Acara Model C-KWE bertanda tangan digital Ed25519 (RFC 8032) dengan verifikasi QR code."
-          ),
-          listP(
-            "5.",
-            "Mengevaluasi keandalan fungsional dan performa sistem melalui automated unit testing (10 test suite dengan 81 kasus uji Vitest), pengujian konkurensi (30 voting serentak), dan pengujian integrasi deployment cloud serverless (Turso LibSQL + Vercel)."
-          ),
-
-          heading2("1.5 Manfaat Penelitian"),
-          heading3("1.5.1 Manfaat Teoretis / Akademis"),
-          bodyP(
-            "1. Memberikan kontribusi ilmiah dalam bidang Rekayasa Perangkat Lunak (Software Engineering) dan Keamanan Siber (Cybersecurity), khususnya dalam perancangan arsitektur basis data Zero-Knowledge Isolation dan rantai hash audit mandiri pada aplikasi web modern tanpa memerlukan kompleksitas infrastruktur blockchain berbiaya tinggi."
-          ),
-          bodyP(
-            "2. Menyediakan rujukan metodologis mengenai teknik penerjemahan aturan hukum dan konstitusi organisasi (legal statutory framework) ke dalam aturan bisnis kode program yang deterministik, terukur, dan tahan uji (tamper-evident)."
-          ),
-          heading3("1.5.2 Manfaat Praktis"),
-          bodyP(
-            "1. Bagi Komisi Pemilihan Umum Mahasiswa (KPUM) & Panwaslu Poltek CWE: Meningkatkan efisiensi kerja penyelenggara pemilu, memangkas biaya pengadaan logistik kertas suara hingga 100%, mengotomasi rekapitulasi suara dalam hitungan detik pasca-pleno dibuka, memfasilitasi monitoring live turnout tanpa melanggar privasi, serta mengeliminasi sengketa manipulasi surat suara."
-          ),
-          bodyP(
-            "2. Bagi Mahasiswa Poltek CWE (Pemilih): Memberikan pengalaman pemungutan suara digital yang cepat, modern, ergonomis, bebas antrean panjang, serta memberikan jaminan psikologis dan teknis bahwa hak suara yang diberikan bersifat rahasia mutlak dan tidak dapat diintimidasi oleh pihak mana pun."
-          ),
-          bodyP(
-            "3. Bagi Institusi Politeknik Kelapa Sawit Citra Widya Edukasi: Mewujudkan transformasi digital tata kelola demokrasi kampus yang profesional, transparan, dan dapat menjadi contoh percontohan sistem e-voting kredibel bagi perguruan tinggi vokasi lainnya di Indonesia."
-          ),
-
-          new Paragraph({ children: [new PageBreak()] }),
-
-          // ------------------------------------------
-          // BAB II: TINJAUAN PUSTAKA & NOVELTY
-          // ------------------------------------------
-          heading1("BAB II\nTINJAUAN PUSTAKA DAN PENELITIAN TERDAHULU"),
-
-          heading2("2.1 Landasan Teori"),
-          heading3("2.1.1 Sistem Pemilihan Elektronik (E-Voting) dan Asas Demokrasi"),
-          bodyP(
-            "Sistem Pemilihan Elektronik (Electronic Voting / E-Voting) didefinisikan sebagai sistem pemilihan di mana proses pemberian suara, penyimpanan surat suara, dan penghitungan suara dilakukan dengan memanfaatkan teknologi informasi dan komunikasi (Sampigethaya & Poovendran, 2006). Standar internasional mensyaratkan sistem e-voting wajib memenuhi prinsip-prinsip fundamental demokrasi, yakni: ketepatan (accuracy), integritas data (integrity), kerahasiaan pilihan (ballot secrecy), kepemilikan hak pilih tunggal (one-person-one-vote / eligibility), ketersediaan (availability), dan auditabilitas independen (verifiability). Keberhasilan e-voting tidak semata-mata diukur dari kecepatannya dalam mengagregasi angka, melainkan dari tingkat kepercayaan publik (public trust) terhadap integritas sistem."
-          ),
-          heading3("2.1.2 Konsep Zero-Knowledge Architecture dan Blind Authentication"),
-          bodyP(
-            "Zero-Knowledge Architecture dalam konteks sistem basis data pemilu adalah pola perancangan di mana sistem mampu memvalidasi kelayakan seseorang untuk memberikan suara tanpa menyimpan korelasi apa pun antara entitas pemilih dan surat suara yang dihasilkan (Goldwasser et al., 1989). Pada penelitian ini, prinsip Zero-Knowledge diterapkan melalui pemisahan mutlak skema relasional: tabel Voter bertugas mencatat presensi mahasiswa di TPS (has_voted = TRUE), sedangkan tabel BallotBox bertugas menampung suara anonim. Jembatan sementara di antara kedua domain tersebut adalah VotingToken, yakni token sementara yang dihasilkan menggunakan algoritma Cryptographically Secure Pseudorandom Number Generator (CSPRNG) dengan masa aktif pendek (Time-To-Live / TTL 10 menit). Setelah pemilih menekan tombol submit di bilik suara, token tersebut langsung dimusnahkan (invalidated), dan suara disimpan ke kotak suara bersamaan dengan penambahan waktu acak (time-jitter) guna mencegah analisis korelasi waktu (traffic analysis attack)."
-          ),
-          heading3("2.1.3 Kriptografi Hashing SHA-256 dan Konstruksi Hash Chaining"),
-          bodyP(
-            "Secure Hash Algorithm 256-bit (SHA-256) merupakan fungsi hash satu arah berstandar FIPS 180-4 yang memetakan masukan data dengan panjang sembarang menjadi nilai digest berukuran 256 bit (32 byte) yang bersifat deterministik, resisten terhadap pre-image, dan bebas benturan (collision-resistant) (NIST, 2015). Dalam Smart Pemira, SHA-256 digunakan untuk membangun struktur rantai hash (hash chain) per TPS virtual prodi. Formula kalkulasi blok suara ke-n dirumuskan sebagai berikut:"
-          ),
-          formattedP(
-            [
-              { text: "Hash_n = SHA256( Hash_{n-1} || id_n || category_n || candidateId_n || isEmptyBox_n || timestamp_n || chainSalt )", bold: true, italic: true }
-            ],
-            false
-          ),
-          bodyP(
-            "Di mana Hash_{n-1} merupakan nilai hash dari surat suara sebelumnya, dan chainSalt merupakan garam unik kriptografis yang diisolasi per TPS prodi. Mekanisme chaining ini menghasilkan struktur data tamper-evident: perubahan atau penghapusan satu baris suara di basis data akan secara instan merusak seluruh rantai berikutnya, sehingga dapat dideteksi secara otomatis oleh modul verifikator Panwaslu."
-          ),
-          heading3("2.1.4 Otentikasi Operator: RBAC, 2FA TOTP (RFC 6238), dan Tanda Tangan Ed25519 (RFC 8032)"),
-          bodyP(
-            "Pengamanan akses operasional sistem pemilu membutuhkan arsitektur berlapis (defense-in-depth). Role-Based Access Control (RBAC) diterapkan untuk membatasi kewenangan 5 aktor (ITPO, KPUM, PPUR, PANWASLU, SAKSI) pada tingkat antarmuka dan API endpoint. Guna melindungi akun administrator dari ancaman pembajakan kredensial (credential stuffing / phishing), sistem mengintegrasikan Two-Factor Authentication berbasis Time-Based One-Time Password (TOTP) sesuai spesifikasi RFC 6238 (M'Raihi et al., 2011). Rahasia TOTP disimpan di basis data menggunakan enkripsi simetris tingkat tinggi AES-256-GCM. Untuk pengesahan dokumen hukum Berita Acara Model C-KWE, sistem menerapkan tanda tangan digital berbasis Edwards-curve Digital Signature Algorithm (Ed25519) berstandar RFC 8032 (Bernstein et al., 2012) yang menawarkan kecepatan verifikasi tinggi, kekebalan terhadap serangan side-channel, serta ukuran tanda tangan yang ringkas (64 byte)."
-          ),
-          heading3("2.1.5 Arsitektur Modern Web Framework: Next.js 16, Prisma ORM, dan LibSQL Engine"),
-          bodyP(
-            "Implementasi perangkat lunak menggunakan framework Next.js 16 berbasis App Router dan engine compiler Turbopack. Interaksi basis data dikelola melalui Prisma ORM 6 yang menyediakan type-safety penuh pada waktu kompilasi (compile-time type validation). Untuk mendukung portabilitas implementasi, sistem mengadopsi arsitektur basis data Dual-Mode melalui Prisma Driver Adapter (@prisma/adapter-libsql): pada mode offline/LAN kampus, sistem memanfaatkan basis data lokal SQLite terisolasi; sedangkan pada mode cloud production, sistem terhubung ke database terdistribusi Turso LibSQL yang menawarkan persistensi serverless berlatensi rendah dan kompatibilitas 100% terhadap dialek SQLite."
-          ),
-
-          heading2("2.2 Penelitian Terdahulu (Literature Review)"),
-          bodyP(
-            "Guna meletakkan posisi ilmiah penelitian ini dalam peta riset sistem e-voting yang telah ada, dilakukan telaah sistematis terhadap sejumlah penelitian terdahulu yang relevan sebagaimana disajikan pada Tabel 2.1."
-          ),
-
-          // TABEL PENELITIAN TERDAHULU (HITAM PUTIH AKADEMIS)
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            rows: [
-              new TableRow({
-                tableHeader: true,
-                children: [
-                  new TableCell({
-                    width: { size: 6, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "No", bold: true, font: "Times New Roman", size: 20 })],
-                      }),
-                    ],
-                  }),
-                  new TableCell({
-                    width: { size: 20, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "Peneliti & Tahun", bold: true, font: "Times New Roman", size: 20 })],
-                      }),
-                    ],
-                  }),
-                  new TableCell({
-                    width: { size: 24, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "Judul & Fokus Penelitian", bold: true, font: "Times New Roman", size: 20 })],
-                      }),
-                    ],
-                  }),
-                  new TableCell({
-                    width: { size: 25, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "Metode / Arsitektur", bold: true, font: "Times New Roman", size: 20 })],
-                      }),
-                    ],
-                  }),
-                  new TableCell({
-                    width: { size: 25, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [
-                      new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "Kelemahan / Research Gap", bold: true, font: "Times New Roman", size: 20 })],
-                      }),
-                    ],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "1", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Pratama & Nugroho (2021)", bold: true, size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Rancang Bangun E-Voting Pemilihan BEM Berbasis Web", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "PHP Native, MySQL, otentikasi login NIM dan password.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Identitas pemilih terikat langsung dengan data suara di database. Tidak ada pemisahan zero-knowledge dan tanpa audit kriptografi.", size: 18 })] })],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "2", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Hidayat et al. (2022)", bold: true, size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Sistem Pemilu Elektronik Mahasiswa Berbasis Blockchain Ethereum", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Solidity Smart Contract, Ethereum Testnet, Web3.js.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Biaya transaksi (gas fee) tinggi, throughput transaksi lambat (latensi penambangan blok >15 detik), serta sulit dioperasikan pada LAN kampus terisolasi.", size: 18 })] })],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "3", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Wahyudi & Santoso (2023)", bold: true, size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Penerapan Blind Signature pada Sistem Pemilihan Umum Kampus", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Kriptografi Kunci Asimetris RSA Blind Signature, Node.js.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Kompleksitas kalkulasi matematis kunci besar, tidak mengakomodasi aturan bisnis pemilihan khusus (calon tunggal & multi-ballot prodi), dan dokumen hasil tidak tersertifikasi digital.", size: 18 })] })],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "4", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Kusuma & Ramadhan (2024)", bold: true, size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Auditabilitas Pemilu Kampus Menggunakan SHA-256 Hash Chaining", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Python Flask, SQLite, satu rantai hash tunggal terpusat.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Satu rantai hash global menimbulkan bottleneck saat konkurensi TPS meningkat. Belum ada isolasi per-TPS, belum ada 2FA, dan rekapitulasi belum dikunci brankas pleno.", size: 18 })] })],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "5", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Smart Pemira (Penelitian Ini, 2026)", bold: true, size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Zero-Knowledge Ballot Isolation, Multi-Chain Hash SHA-256, Ed25519, 2FA, Dual-Mode Database.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Next.js 16, Prisma ORM 6, LibSQL/SQLite, CSPRNG Token TTL, Ed25519 Signing, Pleno Vault Lock 423.", size: 18 })] })],
-                  }),
-                  new TableCell({
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ children: [new TextRun({ text: "Menjawab seluruh kelemahan di atas: throughput tinggi tanpa gas fee, zero-knowledge mutlak, multi-chain per prodi, dan 100% patuh regulasi UUD IKM.", size: 18 })] })],
-                  }),
-                ],
-              }),
-            ],
-          }),
-
-          heading2("2.3 Kebaruan Penelitian (Novelty)"),
-          bodyP(
-            "Penelitian ini menawarkan lima poin kebaruan ilmiah dan rekayasa teknologi (novelty) yang membedakan Smart Pemira secara signifikan dari karya-karya sebelumnya:",
-            false
-          ),
-          listP(
-            "1.",
-            "Arsitektur Zero-Knowledge Ephemeral Token dengan Time-Jittering: Berbeda dari sistem e-voting kampus pada umumnya yang merekam ID pemilih pada surat suara, sistem ini memutus relasi data pemilih dan surat suara secara arsitektural di level skema basis data. Pemilih diverifikasi di meja registrasi dan diberikan token CSPRNG sekali pakai ber-TTL 10 menit. Saat submit di bilik suara, waktu pencatatan suara diberi pengacakan mikro-detik/detik (time-jitter) untuk memutus korelasi analisis lalu lintas (traffic timing analysis) terhadap waktu presensi di meja PPUR."
-          ),
-          listP(
-            "2.",
-            "Multi-Chain SHA-256 Hash Chaining per TPS Virtual: Sebagai alternatif dari teknologi blockchain yang berat, mahal, dan berlatensi tinggi, Smart Pemira menerapkan rantai hash SHA-256 terisolasi per program studi/TPS virtual. Pendekatan ini menghasilkan performa throughput kilat (<50 milidetik per transaksi suara) tanpa biaya gas (zero-cost), dengan tetap mempertahankan derajat auditabilitas anti-manipulasi (tamper-evident immutable ledger) setara blockchain."
-          ),
-          listP(
-            "3.",
-            "Penerjemahan Logika Yuridis Konstitusi Kampus (Strict Juridical Logic Translation): Sistem ini secara otomatis mengakomodasi aturan bisnis pemilu yang kompleks sesuai amanat Pasal 9 ayat (3) dan (4) UUD IKM Poltek CWE. Jika terjadi skenario Calon Tunggal, sistem otomatis menginjeksi opsi 'Kotak Kosong' di antarmuka dan menerapkan kalkulasi batas kemenangan mutlak >50%. Jika perolehan <=50%, sistem secara deterministik mengeluarkan putusan sistemik 'MANDAT KEMBALI KE MUSYAWARAH MAHASISWA'. Selain itu, penyaringan hak pilih multi-ballot (Presma, DPM, HIMA) divalidasi ketat di sisi server (zero client leakage)."
-          ),
-          listP(
-            "4.",
-            "Kriptografi Pleno Vault Lock & Tanda Tangan Digital Kanonikal Ed25519: Hasil rekapitulasi suara dikunci secara mutlak pada tingkat protokol API (HTTP 423 Locked) selama masa pemungutan berlangsung guna mencegah kebocoran tren elektoral dini. Pasca-pembukaan kunci resmi oleh Ketua KPUM, sistem menghasilkan dokumen Berita Acara Model C-KWE yang ditandatangani secara kriptografis menggunakan algoritma Ed25519 (RFC 8032) dengan QR code verifikasi publik dua lapis (integritas SHA-256 dan otentisitas penandatangan Ed25519)."
-          ),
-          listP(
-            "5.",
-            "Arsitektur Basis Data Dual-Mode dan Antarmuka Ergonomis Berbasis Heuristik Nielsen: Sistem dirancang menggunakan pola adapter dual-mode pada lapisan basis data, memungkinkan eksekusi secara offline di LAN tertutup kampus (SQLite on-premise) demi kekebalan terhadap serangan siber eksternal pada hari-H pemilihan, sekaligus mendukung deployment produksi cloud serverless global (Turso LibSQL di Vercel). Antarmuka pengguna mengusung estetika Neo-Editorial Botanical (kanvas Warm Oat Milk #F6F4EE berpadu Tactile Neo-Brutalism pada bilik suara dan Bento Grid berdensitas tinggi pada terminal panitia) serta menerapkan 10 Prinsip Heuristik Usability Jakob Nielsen."
-          ),
-
-          new Paragraph({ children: [new PageBreak()] }),
-
-          // ------------------------------------------
-          // BAB III: METODOLOGI PENELITIAN
-          // ------------------------------------------
-          heading1("BAB III\nMETODOLOGI PENELITIAN DAN ARSITEKTUR SISTEM"),
-
-          heading2("3.1 Metode Pengembangan Sistem"),
-          bodyP(
-            "Penelitian ini menerapkan model pengembangan perangkat lunak Iterative-Incremental Agile yang dipandu oleh spesifikasi kebutuhan produk (Product Requirement Document / PRD) dan kepatuhan mutlak pada Lima Hukum Arsitektur Sistem (Five Non-Negotiable Architectural Laws). Setiap fase pengembangan dimulai dari perancangan skema data, pengkodean logika layanan, pengujian unit otomatis, hingga verifikasi terpadu sebelum beralih ke tahapan berikutnya."
-          ),
-
-          heading2("3.2 Analisis Kebutuhan Sistem"),
-          heading3("3.2.1 Kebutuhan Fungsional (Functional Requirements)"),
-          bodyP(
-            "Sistem Smart Pemira dikelompokkan ke dalam delapan modul fungsional utama:",
-            false
-          ),
-          listP(
-            "FR-01",
-            "Manajemen Konfigurasi & Tahapan: Pengaturan rentang waktu tahapan pemilu dan tombol darurat pembekuan operasional (Emergency Freeze)."
-          ),
-          listP(
-            "FR-02",
-            "Manajemen DPT: Import massal data mahasiswa dari berkas CSV/Excel, pencegahan NIM ganda, pencarian cepat case-insensitive berdasarkan NIM/Nama (dukungan Enter), dan pelacakan status pemilih (BELUM_MEMILIH, DALAM_ANTREAN, SUDAH_MEMILIH)."
-          ),
-          listP(
-            "FR-03",
-            "Manajemen Kandidat & Media BLOB: CRUD lengkap profil paslon Presma, DPM, dan HIMA, pengunggahan foto resmi berbasis BLOB (CandidatePhoto) dengan kompresi otomatis HTML5 Canvas (3:4 WebP), serta otomasi opsi Suara Kosong."
-          ),
-          listP(
-            "FR-04",
-            "Otentikasi & Penerbitan Token PPUR: Pencarian DPT case-insensitive berbasis NIM/Nama di meja registrasi dengan eksekusi Enter, pencocokan KTM, dan penerbitan token acak 6-karakter CSPRNG (TTL 10 menit)."
-          ),
-          listP(
-            "FR-05",
-            "Kiosk Bilik Suara: Antarmuka bilik suara digital layar penuh, wizard 3 tahapan surat suara terfilter program studi, keypad virtual, dan layar tinjau pilihan."
-          ),
-          listP(
-            "FR-06",
-            "Kotak Suara Digital & Rekapitulasi: Penyimpanan suara teracak, penguncian brankas hasil pleno (HTTP 423 Locked), dan otomasi kalkulasi kemenangan."
-          ),
-          listP(
-            "FR-07",
-            "Berita Acara Model C-KWE: Otomasi penyusunan dokumen digital hasil pemilu, penandatanganan digital Ed25519, dan ekspor dokumen PDF berstempel QR."
-          ),
-          listP(
-            "FR-08",
-            "Pengawasan Panwaslu & Audit Log: Live audit trail aliran pemilih, verifikasi keutuhan rantai hash SHA-256, pusat peringatan operasional otomatis (Alert Center), dan modul sengketa pemilu daring."
-          ),
-
-          heading3("3.2.2 Kebutuhan Non-Fungsional (Non-Functional Requirements)"),
-          bodyP(
-            "1. Keamanan: Seluruh transaksi suara terisolasi zero-knowledge; token sensitif di-hash SHA-256; password operator di-hash scrypt; cookie sesi dilindungi flag httpOnly + Secure di produksi; rahasia 2FA dienkripsi AES-256-GCM; kunci Ed25519 mendukung injeksi environment variable serverless (PEMIRA_BA_PRIVATE_KEY_PEM) serta Multi-Signature kuorum; rate-limiter persisten lintas instance (Upstash Redis / RateLimitBucket); integritas audit log append-only disertai structured JSON logging."
-          ),
-          bodyP(
-            "2. Kinerja, Caching & Efisiensi Cloud: Waktu respons pengiriman suara di bilik berada di bawah 500 milidetik; basis data dilengkapi composite indexes Prisma pada tabel BallotBox, Voter, VotingToken, dan AuditLog untuk memangkas rows-read Turso; antarmuka admin menggunakan In-Memory SWR Cache (perpindahan menu 0 ms), visibility-aware polling, serta pencadangan otomatis terjadwal via GitHub Actions."
-          ),
-          bodyP(
-            "3. Aksesibilitas, Ergonomi & 10 Heuristik Usability Jakob Nielsen (Nielsen, 1994): Memenuhi kepatuhan kontras warna WCAG AA; mendukung navigasi layar sentuh (touchscreen) dan keyboard fisik (pintasan '/' fokus pencarian dan 'Esc' bersihkan filter di meja PPUR, serta tombol 'Enter' di gerbang token); antarmuka mobile-responsive bebas pergeseran tata letak (zero Cumulative Layout Shift). Seluruh modul juga menerapkan 10 prinsip heuristik Nielsen, meliputi visibilitas status jaringan dan sinkronisasi real-time (NetworkStatusPill & LiveSyncBadge), pencegahan kesalahan kritis melalui dialog konfirmasi high-friction (AlertDialog ketik 'BUKA PLENO' untuk Pleno Unlock, konfirmasi Emergency Freeze, deteksi karakter ambigu token 0/O/1/I, serta pratinjau validasi CSV DPT), pemulihan kesalahan terarah (ErrorRetryCard), dan pusat bantuan kontekstual per peran (HelpGuideDialog)."
-          ),
-
-          heading2("3.3 Perancangan Arsitektur Basis Data Zero-Knowledge"),
-          bodyP(
-            "Untuk menegakkan Hukum 1 (Zero-Knowledge Ballot Isolation), basis data dirancang dengan memisahkan domain identitas pemilih dari domain kotak suara digital sebagaimana dijelaskan pada struktur model konseptual berikut:"
-          ),
-          bodyP(
-            "1. Domain Identitas Pemilih: Tabel 'Voter' menyimpan data mahasiswa (id, nim, name, angkatan, studyProgramId, tpsId, status, hasVoted, votedAt, pendingTokenHash). Tabel ini TIDAK memiliki relasi apa pun ke tabel BallotBox."
-          ),
-          bodyP(
-            "2. Domain Token Ephemeral: Tabel 'VotingToken' menyimpan token transaksi (id, tokenHash, tpsId, studyProgramId, status, issuedAt, expiresAt, usedAt, lockedAt, revoteCount). Token di-hash menggunakan SHA-256 dan hanya menyimpan metadata hak prodi untuk validasi server-side."
-          ),
-          bodyP(
-            "3. Domain Kotak Suara Digital: Tabel 'BallotBox' menyimpan suara anonim (id, category, candidateId, isEmptyBox, tpsId, tokenId, voteVersion, createdAt, ballotHash). Kolom candidateId dan tokenId berstatus opsional dan tidak dapat ditautkan ke identitas pemilih."
-          ),
-          bodyP(
-            "4. Domain Keamanan Operator: Tabel 'Operator' menyimpan akun petugas (username, passwordHash, role, fullName, tpsId, isActive, totpSecret, backupCodesJson) yang diikat dengan mekanisme otentikasi scrypt dan 2FA TOTP."
-          ),
-          bodyP(
-            "5. Domain Media Kandidat (BLOB Storage): Tabel 'CandidatePhoto' (id, candidateId, role, mimeType, data BLOB) berelasi 1:N dengan tabel 'Candidate' untuk menyimpan foto potret resmi hasil kompresi WebP 3:4 secara persisten di lingkungan serverless tanpa ketergantungan penyimpanan lokal."
-          ),
-
-          heading2("3.4 Transaksi Atomik Pemungutan Suara (Atomic Submission Flow)"),
-          bodyP(
-            "Penegakan integritas data pada saat pemilih menekan tombol submit di bilik suara diatur melalui transaksi atomik 6-langkah (Hukum 2):",
-            false
-          ),
-          listP("Langkah 1", "Sistem memvalidasi status token pada tabel VotingToken (wajib ACTIVE dan waktu saat ini < expiresAt)."),
-          listP("Langkah 2", "Sistem memvalidasi kecocokan payload surat suara HIMA yang dikirim dengan studyProgramId pada token pemilih (Server-Side Assertion)."),
-          listP("Langkah 3", "Sistem mengambil head hash terakhir dari tabel Tps (lastChainHash) dengan salt unik chainSalt."),
-          listP("Langkah 4", "Sistem menghitung ballotHash baru secara berantai menggunakan algoritma SHA-256 dan menyisipkan 3 rekaman surat suara ke tabel BallotBox dengan timestamp jitter."),
-          listP("Langkah 5", "Sistem memperbarui lastChainHash pada tabel Tps dengan nilai hash surat suara terbaru."),
-          listP("Langkah 6", "Sistem menandai token menjadi USED dan mencatat event VOTING_COMPLETED pada tabel AuditLog (append-only) tanpa mencatat pilihan calon."),
-
-          heading2("3.5 Rencana Pengujian (Testing Strategy)"),
-          bodyP(
-            "Strategi verifikasi kualitas perangkat lunak dilaksanakan melalui empat pilar pengujian:",
-            false
-          ),
-          listP(
-            "a.",
-            "Automated Unit Testing: Menguji seluruh fungsi kriptografi (token generator, time-jitter, hash chaining SHA-256, RFC 6238 TOTP, dan RFC 8032 Ed25519), triase sengketa, dan transaksi kotak suara menggunakan test harness Vitest 5 yang mencakup 10 test suite (81 kasus uji otomatis)."
-          ),
-          listP(
-            "b.",
-            "Concurrency & Parallel Stress Testing: Melakukan simulasi pengiriman suara paralel (30 token disubmit secara simultan) untuk menguji keandalan penanganan transaksi atomik dan keutuhan integritas rantai hash pada basis data."
-          ),
-          listP(
-            "c.",
-            "End-to-End Workflow Verification: Menguji alur operasional penuh dari meja registrasi PPUR, bilik Kiosk, pembukaan kunci pleno KPUM, hingga penandatanganan Berita Acara dan pelaporan sengketa Panwaslu."
-          ),
-          listP(
-            "d.",
-            "Cloud Deployment & Dual-Mode Verification: Menguji performa sistem pada platform serverless Next.js 16 di Vercel yang terhubung ke cloud database Turso LibSQL di kawasan Asia Tenggara (Singapore)."
-          ),
-
-          new Paragraph({ children: [new PageBreak()] }),
-
-          // ------------------------------------------
-          // BAB IV: RENCANA JADWAL PELAKSANAAN
-          // ------------------------------------------
-          heading1("BAB IV\nRENCANA JADWAL PELAKSANAAN PENELITIAN"),
-          bodyP(
-            "Pelaksanaan penelitian dan pengembangan sistem Smart Pemira direncanakan berlangsung selama 5 (lima) bulan dengan rincian jadwal kegiatan sebagaimana disajikan pada Tabel 4.1."
-          ),
-
-          // TABEL JADWAL PELAKSANAAN (HITAM PUTIH AKADEMIS)
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            rows: [
-              new TableRow({
-                tableHeader: true,
-                children: [
-                  new TableCell({
-                    width: { size: 8, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "No", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 42, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Tahapan Kegiatan", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 10, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bln 1", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 10, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bln 2", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 10, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bln 3", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 10, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bln 4", bold: true, size: 20 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 10, type: WidthType.PERCENTAGE },
-                    shading: { fill: "EEEEEE", type: ShadingType.CLEAR },
-                    borders: BORDER_STYLE_SOLID,
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bln 5", bold: true, size: 20 })] })],
-                  }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "1", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Studi Literatur & Analisis Landasan Yuridis (UUD IKM & RUU Pemira)", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "2", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Perancangan Skema Zero-Knowledge & Desain Antarmuka Hybrid", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "3", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Implementasi Modul Kriptografi (Hash Chain SHA-256, 2FA, Ed25519)", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "4", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Pengembangan Frontend Next.js 16 & Antarmuka Multi-Terminal", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "5", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Pengujian Konkurensi Paralel, Simulasi Pleno, & Migrasi Turso Cloud", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                ],
-              }),
-              new TableRow({
-                children: [
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "6", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ children: [new TextRun({ text: "Penyusunan Laporan Tugas Akhir & Dokumentasi Ilmiah Lengkap", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "", size: 18 })] })] }),
-                  new TableCell({ borders: BORDER_STYLE_SOLID, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "✓", bold: true, size: 18 })] })] }),
-                ],
-              }),
-            ],
-          }),
-
-          new Paragraph({ children: [new PageBreak()] }),
-
-          // ------------------------------------------
-          // DAFTAR PUSTAKA
-          // ------------------------------------------
-          heading1("DAFTAR PUSTAKA"),
-
-          bodyP(
-            "Bernstein, D. J., Duif, N., Lange, T., Schwabe, P., & Yang, B. Y. (2012). High-speed high-security signatures. Journal of Cryptographic Engineering, 2(2), 77-89. https://doi.org/10.1007/s13389-012-0027-1",
-            false
-          ),
-          bodyP(
-            "Dewan Perwakilan Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi. (2024). Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024 tentang Peraturan Penyelenggaraan Pemilihan Umum Raya Mahasiswa (RUU Pemira). Bekasi: DPM Poltek CWE.",
-            false
-          ),
-          bodyP(
-            "Goldwasser, S., Micali, S., & Rackoff, C. (1989). The knowledge complexity of interactive proof systems. SIAM Journal on Computing, 18(1), 186-208. https://doi.org/10.1137/0218012",
-            false
-          ),
-          bodyP(
-            "Hidayat, T., Mahardika, F., & Raharjo, S. (2022). Implementasi Smart Contract Ethereum pada Sistem E-Voting Pemilihan Ketua BEM Perguruan Tinggi. Jurnal Teknologi Informasi dan Ilmu Komputer (JTIIK), 9(4), 815-824. https://doi.org/10.25126/jtiik.2022944890",
-            false
-          ),
-          bodyP(
-            "Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi. (2023). Undang-Undang Dasar Ikatan Keluarga Mahasiswa Politeknik Kelapa Sawit Citra Widya Edukasi. Bekasi: IKM Poltek CWE.",
-            false
-          ),
-          bodyP(
-            "Kusuma, A. P., & Ramadhan, M. (2024). Auditabilitas Sistem Pemilihan Elektronik Kampus Menggunakan Hash Chaining Berbasis SHA-256. Jurnal Sistem Komputer dan Informatika (JSON), 5(3), 432-441. https://doi.org/10.30865/json.v5i3.7312",
-            false
-          ),
-          bodyP(
-            "M'Raihi, D., Machani, S., Pei, M., & Rydell, J. (2011). TOTP: Time-Based One-Time Password Algorithm. RFC 6238, Internet Engineering Task Force (IETF). https://doi.org/10.17487/RFC6238",
-            false
-          ),
-          bodyP(
-            "National Institute of Standards and Technology (NIST). (2015). Secure Hash Standard (SHS). Federal Information Processing Standards Publication (FIPS PUB 180-4). U.S. Department of Commerce.",
-            false
-          ),
-          bodyP(
-            "Nielsen, J. (1994). Usability Engineering. San Francisco, CA: Morgan Kaufmann.",
-            false
-          ),
-          bodyP(
-            "Nielsen, J., & Budiu, R. (2013). Mobile Usability. Berkeley, CA: New Riders.",
-            false
-          ),
-          bodyP(
-            "Pratama, R. A., & Nugroho, E. (2021). Pengembangan Sistem Informasi E-Voting Berbasis Web pada Pemilihan Mahasiswa. Jurnal Nasional Pendidikan Teknik Informatika (JANAPATI), 10(2), 112-121.",
-            false
-          ),
-          bodyP(
-            "Prisma Data Platform. (2024). Prisma Documentation: Driver Adapters for LibSQL and Turso Serverless SQLite. Diakses dari https://www.prisma.io/docs/orm/overview/databases/turso",
-            false
-          ),
-          bodyP(
-            "Sampigethaya, K., & Poovendran, R. (2006). A framework and taxonomy for comparison of electronic voting schemes. Computers & Security, 25(2), 137-153. https://doi.org/10.1016/j.cose.2005.10.003",
-            false
-          ),
-          bodyP(
-            "Sommerville, I. (2016). Software Engineering (10th ed.). Boston: Pearson Education.",
-            false
-          ),
-          bodyP(
-            "Turso Technologies. (2024). LibSQL: An Open-Source Fork of SQLite for Serverless Cloud Architectures. Diakses dari https://turso.tech/libsql",
-            false
-          ),
-          bodyP(
-            "Vercel Inc. (2024). Next.js 16 Documentation: Server Actions, Streaming, and App Router Optimization. Diakses dari https://nextjs.org/docs",
-            false
-          ),
-          bodyP(
-            "Wahyudi, T., & Santoso, B. (2023). Implementasi Protokol Blind Signature untuk Menjamin Kerahasiaan Pemilih pada Sistem E-Voting. Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi), 7(1), 145-152. https://doi.org/10.29207/resti.v7i1.4820",
-            false
-          ),
-          bodyP(
-            "World Wide Web Consortium (W3C). (2018). Web Content Accessibility Guidelines (WCAG) 2.1. W3C Recommendation. Diakses dari https://www.w3.org/TR/WCAG21/",
-            false
-          ),
-        ],
+        footers: { default: makeFooter() },
+        children: mainBody,
       },
     ],
   });
 
+  const outPath = path.join(rootDir, "Proposal_Tugas_Akhir_Smart_Pemira_PoltekCWE.docx");
   const buffer = await Packer.toBuffer(doc);
-  const outPath = path.resolve(__dirname, "..", "Proposal_Tugas_Akhir_Smart_Pemira_PoltekCWE.docx");
   fs.writeFileSync(outPath, buffer);
-  console.log(`✅ File Proposal DOCX berhasil dibuat di: ${outPath}`);
+  console.log(`Proposal DOCX berhasil dibuat: ${outPath} (${buffer.byteLength.toLocaleString("id-ID")} bytes)`);
 }
 
-generate().catch((err) => {
-  console.error("❌ Gagal membuat DOCX:", err);
+generateProposal().catch((err) => {
+  console.error("Gagal membuat Proposal DOCX:", err);
   process.exit(1);
 });

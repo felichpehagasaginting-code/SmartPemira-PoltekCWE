@@ -4,6 +4,8 @@ description: Clean, maintainable, non-slop code. Use for every code change, bug 
 ---
 
 - Match the repo's patterns. Smallest change that solves the problem; delete dead code and unused paths before adding new ones.
+- Scope discipline: `git diff --stat` must map 1:1 to the request. Unrelated edits get reverted or reported under `Perubahan di luar permintaan`.
+- Version truth: before using an API, check the lockfile / `pip show` / installed `.d.ts`; the installed version wins over docs and memory. Never invent APIs; flag guesses in the report.
 - Minimize reader load: avoid unnecessary layers, wrappers or speculative abstractions.
 - Comments explain why, not what.
 - Model the domain with strict types; make illegal states unrepresentable. No `any` or unchecked casts to silence errors.

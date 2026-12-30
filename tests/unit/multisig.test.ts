@@ -63,7 +63,7 @@ describe("Ed25519 Multisig Engine (Paket #5)", () => {
     it("gagal verifikasi jika signature rusak", () => {
       const pair = generateSignerKeyPair();
       const sigB64 = signCanonicalPayload(sampleCanonical, pair.privateKeyPem);
-      const brokenSig = "A" + sigB64.slice(1);
+      const brokenSig = (sigB64[0] === "A" ? "B" : "A") + sigB64.slice(1);
 
       const isValid = verifySingleSignature(sampleCanonical, brokenSig, pair.publicKeyPem);
       expect(isValid).toBe(false);

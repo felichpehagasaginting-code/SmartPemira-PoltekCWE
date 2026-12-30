@@ -3,7 +3,7 @@
 ## SISTEM E-VOTING SMART PEMIRA — POLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI
 **Dokumen Referensi**: SP-CWE-DOC-04  
 **Klasifikasi**: Rekayasa Perangkat Lunak / Spesifikasi Teknis Basis Data  
-**Versi**: 1.0.0 (Baseline Akademik & Produksi)  
+**Versi**: 2.0.0 (Baseline Produksi — 13 Entitas Prisma + Hardening Audit)  
 **Status**: Disahkan oleh Tim Informasi dan Teknologi Pemira Online (ITPO)  
 **Dasar Yuridis**: UUD IKM Poltek CWE & Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024  
 
@@ -31,6 +31,7 @@
    - 5.9 [Entitas `ElectionSetting` (Konfigurasi Global & Pleno Vault Gate)](#59-entitas-electionsetting-konfigurasi-global--pleno-vault-gate)
    - 5.10 [Entitas `ElectionArchive` (Kapsul Segel Periode & Snapshot)](#510-entitas-electionarchive-kapsul-segel-periode--snapshot)
    - 5.11 [Entitas `Operator` (Otentikasi Petugas RBAC & 2FA TOTP)](#511-entitas-operator-otentikasi-petugas-rbac--2fa-totp)
+   - 5.12 [Entitas `RateLimitBucket` (Pembatas Laju Persisten Lintas Instance)](#512-entitas-ratelimitbucket-pembatas-laju-persisten-lintas-instance)
 6. [Analisis Keamanan Data & Bukti Ketiadaan Jembatan Rekonstruksi](#6-analisis-keamanan-data--bukti-ketiadaan-jembatan-rekonstruksi)
 7. [Integritas Transaksional (ACID) & Aturan Bisnis Basis Data](#7-integritas-transaksional-acid--aturan-bisnis-basis-data)
 
@@ -104,10 +105,10 @@ Model Konseptual Data (CDM) Smart Pemira memetakan entitas bisnis, batasan integ
 ## 3. Diagram ERD Lengkap & Notasi Kardinalitas
 
 > [!TIP]
-> **Berkas Visual Draw.io (.drawio) Resmi**:
-> Diagram ERD lengkap ini tersedia dalam format standar **Draw.io / diagrams.net** yang dapat langsung dibuka, diedit, dan diekspor ke PDF/PNG resolusi tinggi melalui aplikasi Draw.io Desktop atau web [app.diagrams.net](https://app.diagrams.net):
-> 📁 **[ERD_SMART_PEMIRA_POLTEK_CWE.drawio](file:///f:/Projects/Smart-Pemira-PoltekCWE/Dokumentasi/04_ENTITY_RELATIONSHIP_DIAGRAM_ERD/ERD_SMART_PEMIRA_POLTEK_CWE.drawio)**  
-> *(Untuk membuat ulang berkas draw.io secara otomatis dari skrip: jalankan `npm run generate:erd`)*.
+> **Berkas Visual Draw.io (.drawio) & PNG High-DPI Resmi**:
+> Diagram ERD lengkap ini tersedia dalam format standar **Draw.io / diagrams.net** dan **PNG resolusi tinggi (3200×2027 px)**:
+> 📁 **[ERD_SMART_PEMIRA_POLTEK_CWE.drawio](ERD_SMART_PEMIRA_POLTEK_CWE.drawio)** *(regenerate: `npm run generate:erd`)*  
+> 🖼️ **[erd-smart-pemira-zk.png](../05_WIREFRAME_DAN_MOCKUP_UIUX/assets/erd-smart-pemira-zk.png)** *(regenerate: `npx tsx scripts/generate-erd-png.ts`)*
 
 Berikut adalah diagram relasi entitas lengkap yang menegaskan batas isolasi Zero-Knowledge dengan seluruh notasi kardinalitas Crow's Foot:
 
@@ -248,6 +249,7 @@ erDiagram
         string sessionSecret "Rahasia Kunci Sesi & Turunan Kunci 2FA"
         string baSignatureEd25519 "Tanda Tangan Digital Kanonikal BA (Base64)"
         datetime baSignedAt "Waktu Pembubuhan Tanda Tangan Pleno"
+        string baSignaturesJson "Array JSON Multi-Signature Ed25519 Pleno"
         string periodLabel "Label Periode Pemira Aktif"
         datetime periodStartedAt "Waktu Lembar Suara Periode Dibuka"
         datetime updatedAt "Waktu Pembaruan Konfigurasi"
@@ -289,6 +291,15 @@ erDiagram
         string backupCodesJson "Array Hash scrypt Kode Cadangan Sekali Pakai"
         datetime lastLoginAt "Waktu Terakhir Berhasil Login"
         datetime createdAt "Waktu Pendaftaran Akun Petugas"
+    }
+
+    RateLimitBucket {
+        string key PK "Kunci Bucket (IP / Token / Username)"
+        int count "Jumlah Permintaan dalam Window Aktif"
+        bigint windowStart "Epoch ms Awal Sliding Window"
+        bigint lockedUntil "Epoch ms Batas Akhir Lockout (0=Tidak Terkunci)"
+        int lockCount "Jumlah Lockout Beruntun (Exponential Backoff)"
+        datetime updatedAt "Waktu Pembaruan Bucket Terakhir"
     }
 ```
 
@@ -400,10 +411,10 @@ Jika pemilih tercatat di meja registrasi pada pukul `09:14:22` dan satu suara te
 
 ## 5. Kamus Data Komprehensif (Data Dictionary)
 
-Berikut adalah definisi struktur data terperinci untuk seluruh 11 entitas basis data Smart Pemira:
+Berikut adalah definisi struktur data terperinci untuk seluruh **13 entitas** basis data Smart Pemira:
 
 > **Catatan Konvensi Penamaan Fisik**:  
-> Pada mesin SQLite default Prisma tanpa direktif `@@map`, tabel fisik di basis data tersimpan dan diakses menggunakan nama model PascalCase persis (`StudyProgram`, `Tps`, `Voter`, `VotingToken`, `BallotBox`, `Candidate`, `AuditLog`, `ElectionIncident`, `ElectionSetting`, `ElectionArchive`, `Operator`). Bagian ini mencantumkan konvensi relasional snake_case standar industri sekaligus pemetaan PascalCase aktualnya.
+> Pada mesin SQLite/LibSQL default Prisma tanpa direktif `@@map`, tabel fisik di basis data tersimpan dan diakses menggunakan nama model PascalCase persis (`StudyProgram`, `Tps`, `Voter`, `VotingToken`, `BallotBox`, `Candidate`, `CandidatePhoto`, `AuditLog`, `ElectionIncident`, `ElectionSetting`, `ElectionArchive`, `Operator`, `RateLimitBucket`). Bagian ini mencantumkan konvensi relasional snake_case standar industri sekaligus pemetaan PascalCase aktualnya.
 
 ### 5.1 Entitas `StudyProgram` (Program Studi)
 * **Tujuan Entitas**: Menyimpan master data program studi vokasi perkebunan kelapa sawit di Poltek CWE sebagai acuan pembagian hak suara Himpunan Mahasiswa (Hima) dan identitas visual antarmuka.
@@ -414,8 +425,8 @@ Berikut adalah definisi struktur data terperinci untuk seluruh 11 entitas basis 
 | `id` | `VARCHAR(32)` | **PK** | Tidak | - | `TPTP` \| `TPHP` \| `MANLOG` \| `BD` \| `TRPL` (alias: `BKS`, `LOGISTIK`) | Kode singkatan unik prodi sesuai SK Direktur Poltek CWE. |
 | `name` | `VARCHAR(128)` | - | Tidak | - | Panjang 5 - 128 karakter | Nama resmi lengkap program studi (e.g., "Budidaya Kelapa Sawit"). |
 | `facultyName` | `VARCHAR(128)` | - | Tidak | - | Panjang 5 - 128 karakter | Nama jurusan/departemen penaung akademik. |
-| `colorPrimary`| `VARCHAR(7)` | - | Tidak | - | Regex: `^#[0-9A-Fa-f]{6}$` | Kode HEX warna primer aksen surat suara Hima (e.g., `#D95338`). |
-| `colorTint` | `VARCHAR(7)` | - | Tidak | - | Regex: `^#[0-9A-Fa-f]{6}$` | Kode HEX warna soft background tint surat suara (e.g., `#FCECE8`). |
+| `colorPrimary`| `VARCHAR(7)` | - | Tidak | - | Regex: `^#[0-9A-Fa-f]{6}$` | Kode HEX warna primer aksen surat suara Hima (e.g., `#A8341F`). |
+| `colorTint` | `VARCHAR(7)` | - | Tidak | - | Regex: `^#[0-9A-Fa-f]{6}$` | Kode HEX warna soft background tint surat suara (e.g., `#F7E7E2`). |
 
 ---
 
@@ -510,7 +521,7 @@ Berikut adalah definisi struktur data terperinci untuk seluruh 11 entitas basis 
 | `photoSecondViceUrl`|`VARCHAR(255)`| - | **Ya** | `NULL` | Format URL / Path lokal | Berkas foto resmi wakil kedua DPM. |
 | `vision` | `TEXT` | - | Tidak | - | Panjang minimal 10 karakter | Pernyataan visi kandidat dalam masa kampanye. |
 | `missionJson` | `TEXT` | - | Tidak | - | Valid JSON Array of Strings | Butir-butir misi calon (tersimpan format JSON string). |
-| `photoAccent` | `VARCHAR(7)` | - | Tidak | `"#1B7F4E"` | Hex color code | Warna aksen bingkai kartu kandidat di Kiosk Bilik Suara. |
+| `photoAccent` | `VARCHAR(7)` | - | Tidak | `"#22301F"` | Hex color code | Warna aksen bingkai kartu kandidat di bilik suara `/pemilih`. |
 | `isEmptyBox` | `BOOLEAN` | Index | Tidak | `false` | Nilai boolean | Penanda entitas sistem untuk penantang Calon Tunggal. |
 
 ---
@@ -581,6 +592,7 @@ Berikut adalah definisi struktur data terperinci untuk seluruh 11 entitas basis 
 | `sessionSecret`| `VARCHAR(255)`| - | Tidak | `""` | Kunci simetris acak tinggi | Kunci master penandatanganan HMAC sesi & enkripsi 2FA. |
 | `baSignatureEd25519`|`TEXT` | - | **Ya** | `NULL` | Base64 Ed25519 Signature | Tanda tangan asimetris digital atas teks kanonikal Berita Acara. |
 | `baSignedAt` | `DATETIME` | - | **Ya** | `NULL` | Timestamp ISO-8601 | Waktu pembubuhan tanda tangan digital resmi pleno. |
+| `baSignaturesJson`| `TEXT` | - | **Ya** | `NULL` | Valid JSON Array | Daftar tanda tangan kolektif Multi-Signature Ed25519 (KPUM, Panwaslu, Saksi, DPM). |
 | `periodLabel` | `VARCHAR(100)` | - | Tidak | `'Pemira Poltek CWE 2026'` | Label periode teks | Nama gelombang/periode pemira yang sedang berjalan. |
 | `periodStartedAt`|`DATETIME` | - | **Ya** | `CURRENT_TIMESTAMP`| Timestamp ISO-8601 | Waktu inisialisasi lembaran periode aktif. |
 | `updatedAt` | `DATETIME` | - | Tidak | `CURRENT_TIMESTAMP` | Auto-update timestamp | Waktu modifikasi parameter terakhir kali. |
@@ -635,6 +647,22 @@ Berikut adalah definisi struktur data terperinci untuk seluruh 11 entitas basis 
 | `backupCodesJson`| `TEXT` | - | **Ya** | `NULL` | Valid JSON Array of scrypt hash| 8 kode cadangan sekali pakai format `XXXX-XXXX` ter-hash scrypt. |
 | `lastLoginAt` | `DATETIME` | - | **Ya** | `NULL` | Timestamp ISO-8601 | Catatan waktu terakhir kali operator berhasil login. |
 | `createdAt` | `DATETIME` | - | Tidak | `CURRENT_TIMESTAMP` | Timestamp ISO-8601 | Waktu pendaftaran akun petugas ke dalam sistem. |
+
+---
+
+### 5.12 Entitas `RateLimitBucket` (Pembatas Laju Persisten Lintas Instance)
+* **Tujuan Entitas**: Menyimpan status *sliding window rate limiter* dan kunci pengamanan (*exponential lockout*) secara persisten di basis data agar pembatasan anti *brute-force* dan anti *spam* tetap konsisten di lingkungan serverless multi-instance (Vercel Edge/Node + Turso LibSQL), termasuk pola `campusNatLimit` ramah NAT Wi-Fi kampus.
+* **Tabel Fisik**: `rate_limit_buckets` (dipetakan ke `RateLimitBucket` di Prisma)
+* **Prinsip**: Berdiri independen tanpa relasi *Foreign Key* ke `Voter` maupun `BallotBox`.
+
+| Nama Atribut | Tipe Data Fisik | Keys & Index | Nullable | Nilai Default | Batasan & Format (Constraint) | Deskripsi Fungsional & Aturan Bisnis |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- |
+| `key` | `VARCHAR(128)` | **PK** | Tidak | - | Prefix namespace (`login:`, `token:`, `nat:`, dsb.) | Kunci unik pengelompokan bucket pembatas laju per IP, username, atau hash token. |
+| `count` | `INTEGER` | - | Tidak | `0` | Integer $\ge 0$ | Jumlah permintaan yang telah tercatat pada jendela waktu aktif. |
+| `windowStart` | `BIGINT` | - | Tidak | `0` | Epoch milidetik ($\ge 0$) | Timestamp awal jendela waktu (*sliding window*) saat ini. |
+| `lockedUntil` | `BIGINT` | - | Tidak | `0` | Epoch milidetik ($\ge 0$) | Timestamp batas akhir penguncian sementara (`HTTP 429`); `0` berarti tidak terkunci. |
+| `lockCount` | `INTEGER` | - | Tidak | `0` | Integer $\ge 0$ | Counter berapa kali penguncian beruntun terjadi untuk *exponential backoff*. |
+| `updatedAt` | `DATETIME` | - | Tidak | `CURRENT_TIMESTAMP` | Auto-update timestamp | Waktu pembaruan terakhir catatan bucket. |
 
 ---
 

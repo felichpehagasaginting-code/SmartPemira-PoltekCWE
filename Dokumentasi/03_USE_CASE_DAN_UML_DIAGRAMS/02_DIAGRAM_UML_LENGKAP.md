@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Judul Dokumen** | Suite Pemodelan Diagram UML Lengkap (Struktural, Perilaku, Interaksi, dan Deployment) |
 | **Kode Dokumen** | `DOC-UML-002` |
-| **Versi Dokumen** | `1.0.0` (Master Release Baseline) |
+| **Versi Dokumen** | `2.0.0` (Selaras Produksi — 13 Entitas Prisma, Next.js 16 & BYOD `/pemilih`) |
 | **Klasifikasi Standar** | Standar Unified Modeling Language (UML 2.5) |
 | **Penyusun** | Tim Informasi dan Teknologi Pemira Online (ITPO) Poltek CWE |
 
@@ -162,6 +162,22 @@ classDiagram
         +Int ballotCount
     }
 
+    class CandidatePhoto {
+        +String id
+        +String candidateId
+        +String role
+        +String mimeType
+        +Bytes data
+    }
+
+    class RateLimitBucket {
+        +String key
+        +Int count
+        +BigInt windowStart
+        +BigInt lockedUntil
+        +Int lockCount
+    }
+
     %% Layanan Bisnis Inti (Core Services)
     class BallotService {
         +submitBallots(rawToken, selections) SubmitResult
@@ -210,6 +226,7 @@ classDiagram
     BallotBox "many" --> "1" Tps : chainedIn
     BallotBox "many" --> "1" VotingToken : anonymousCredential
     BallotBox "many" --> "1" Candidate : chosenIn
+    Candidate "1" --> "0..3" CandidatePhoto : storesBlob
     Candidate "many" --> "0..1" StudyProgram : represents
 
     %% Dependensi Layanan
@@ -613,7 +630,7 @@ Diagram penyebaran (*Deployment Diagram*) berikut memetakan arsitektur penyebara
 ```mermaid
 graph TD
     subgraph DeploymentLAN["LINGKUNGAN ON-PREMISE LAN TERPILIH (TPS KAMPUS POLTEK CWE)"]
-        ServerMiniPC["Server Mini-PC (Linux Ubuntu Server 22.04 LTS)\n- Next.js 15 Standalone Node Engine\n- SQLite / LibSQL Engine (ACID Transaction)\n- Node.js Native Crypto (CSPRNG, SHA-256, Ed25519)\n- Caddy Reverse Proxy (Internal TLS / HTTPS)"]
+        ServerMiniPC["Server Mini-PC (Linux Ubuntu Server 22.04 LTS)\n- Next.js 16 Standalone Node Engine\n- SQLite / LibSQL Engine (ACID Transaction)\n- Node.js Native Crypto (CSPRNG, SHA-256, Ed25519)\n- Caddy Reverse Proxy (Internal TLS / HTTPS)"]
         DiskKeys["Penyimpanan Kunci Privat Ed25519\n(keys/ba-signing-key.json)"]
         Switch["Gigabit Switch Cat6 & Router Wi-Fi 6\n(Subnet Intranet 192.168.10.0/24)"]
         UPS["UPS Daya Cadangan 1200VA / 720W"]

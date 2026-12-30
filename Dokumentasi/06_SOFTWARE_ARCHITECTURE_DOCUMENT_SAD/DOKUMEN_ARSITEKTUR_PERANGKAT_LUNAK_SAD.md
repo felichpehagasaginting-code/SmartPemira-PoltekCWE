@@ -3,7 +3,7 @@
 ## SISTEM E-VOTING SMART PEMIRA — POLITEKNIK KELAPA SAWIT CITRA WIDYA EDUKASI
 **Dokumen Referensi**: SP-CWE-DOC-06  
 **Klasifikasi**: Rekayasa Perangkat Lunak / Dokumen Arsitektur Sistem Produksi  
-**Versi**: 1.0.0 (Master Release)  
+**Versi**: 2.0.0 (Master Release — Hardening Audit A1–B6, 13 Entitas, 100% BYOD `/pemilih`)  
 **Model Arsitektur**: Kruchten 4+1 Architectural View Model  
 **Standar Keamanan**: STRIDE Threat Modeling & Cryptographic Assurance  
 **Dasar Yuridis**: UUD IKM Poltek CWE & Ketetapan DPM No. 005/DPM-CWE/KEP/VII/2024  
@@ -89,17 +89,17 @@ Logical View menguraikan dekomposisi sistem ke dalam lapisan-lapisan arsitektur 
 ```mermaid
 graph TD
     subgraph PresentationLayer["Lapisan Presentasi (Client / UI Modules)"]
-        UI_Kiosk["Kiosk Bilik Suara (/bilik)<br>Tactile Neo-Brutalism (Fullscreen)"]
-        UI_Ppur["Meja Registrasi PPUR (/ppur)<br>Bento 60:40 (KTM & Token Generator)"]
-        UI_Kpum["Dashboard Komisioner KPUM (/kpum)<br>DPT, Kandidat, Vault Gate"]
-        UI_Panwaslu["Live Audit Monitor Panwaslu (/panwaslu)<br>High-Craft Dark Mode (SSE Stream)"]
-        UI_Public["Portal Kampanye & Cek Struk (/public)<br>Editorial Botanical (Public Web)"]
+        UI_Pemilih["Bilik Suara BYOD (/pemilih)<br>Editorial Botanical + Taktil Ringan"]
+        UI_Ppur["Meja Registrasi PPUR (/)<br>Editorial Bento 60:40 + TPS Scoping"]
+        UI_Kpum["Dashboard Komisioner KPUM (/)<br>DPT, Kandidat BLOB, Vault Gate"]
+        UI_Panwaslu["Live Audit Monitor Panwaslu (/)<br>Editorial Terang Linen (SSE + Snapshot Hub)"]
+        UI_Public["Portal Publik & Verifikasi (/verifikasi, /cek-struk)<br>Editorial Botanical (Public Web)"]
     end
 
-    subgraph GatewayLayer["Lapisan Keamanan & Gateway (Next.js Middleware)"]
-        MW_RateLimit["Rate Limiter In-Memory<br>(Brute-Force & DoS Guard)"]
-        MW_Rbac["RBAC & Session Guard<br>(HMAC Signature Verification)"]
-        MW_Freeze["Emergency Freeze Filter<br>(Kill-Switch Interceptor)"]
+    subgraph GatewayLayer["Lapisan Keamanan & Gateway (Next.js Route Guards)"]
+        MW_RateLimit["Rate Limiter Persisten (RateLimitBucket)<br>(campusNatLimit & Exponential Lockout)"]
+        MW_Rbac["RBAC, PPUR TPS Scoping & Session Guard<br>(HMAC Signature + Zod readJson)"]
+        MW_Freeze["Emergency Freeze Filter & 410 Gone<br>(Kill-Switch + Deprekasi /api/kiosk/*)"]
     end
 
     subgraph ServiceLayer["Lapisan Logika Bisnis & Domain Kriptografi (src/lib)"]
@@ -125,19 +125,16 @@ graph TD
 ```
 
 #### Komponen Utama Logical View:
-1. **Presentation Layer**: Dibangun menggunakan Next.js App Router dengan pemisahan rute berbasis kelompok otorisasi:
-   * `(kiosk)`: Antarmuka bilik pemilih ergonomis layar sentuh dengan isolasi navigasi.
-   * `(ppur)`: Antarmuka meja registrasi split bento untuk pencarian DPT dan pencetakan slip token.
-   * `(kpum)`: Panel kontrol eksekutif pemira dan otorisasi sidang pleno.
-   * `(panwaslu)`: Panel live audit stream bertema gelap (`.theme-pleno-dark`).
-   * `(public)`: Portal informasi kampanye mahasiswa dan fasilitas verifikasi struk mandiri.
-2. **Gateway Layer**: Bertindak sebagai garis pertahanan terluar yang memeriksa status *Emergency Freeze*, membatasi laju permintaan (*Rate Limiting* berbasis sliding window), dan memvalidasi token sesi HMAC petugas.
-3. **Service Layer**: Mengimplementasikan logika pemira secara deterministik tanpa dependensi eksternal yang rentan:
-   * `token-generator.ts`: Pembangkitan token CSPRNG bebas karakter ambigu.
-   * `ballot-hash-chain.ts`: Pemeliharaan dan audit rantai hash SHA-256 per TPS.
-   * `ba-signing.ts`: Penandatanganan digital kanonikal Berita Acara berbasis Ed25519.
-   * `totp.ts`: Otentikasi dua faktor RFC 6238 dengan enkripsi at-rest AES-256-GCM.
-4. **Data Access Layer**: Memanfaatkan Prisma ORM yang dipadukan dengan `@prisma/adapter-libsql` untuk menyediakan fleksibilitas penyimpanan lokal maupun cloud terdistribusi.
+1. **Presentation Layer**: Dibangun menggunakan Next.js 16 App Router dengan gerbang terpadu `/` untuk panitia (RBAC dinamis: Portal Publik, Pos Bantuan PPUR, Dashboard KPUM, Monitor Panwaslu & Pleno, Manajemen Operator) serta rute mandiri pemilih dan publik:
+   * `/pemilih`: Bilik suara BYOD 100% online (pemindai QR, mode latihan, wizard 3 surat suara DPM→BEM→HIMA, *re-vote* Estonia, struk digital). Komponen warisan `kiosk-terminal.tsx` telah dihapus dan seluruh `/api/kiosk/*` mengembalikan `HTTP 410 Gone`.
+   * `/cek-struk`, `/verifikasi`, `/verify`, `/offline`: Portal verifikasi struk mandiri, verifikasi tanda tangan Berita Acara Ed25519, dan halaman cadangan PWA offline.
+   * Tema terpadu **Editorial Botanical Hibrida** (*Linen* `#F1EBE0`, *Lembar* `#FBF7F0`, *Field* `#22301F`, *Poppy* `#A8341F`, 3 font *self-hosted* `.woff2`), termasuk Monitor Panwaslu bertema terang.
+2. **Gateway & Hardening Layer (Audit A1–A10 & B1–B6)**:
+   * **Rate Limiting Persisten (`RateLimitBucket`)**: Menyimpan status *sliding window* dan *exponential lockout* lintas instance serverless (`campusNatLimit`: 300 req/menit per IP kampus + 6 req/menit per token), menggunakan ekstraksi IP tepercaya `PEMIRA_TRUSTED_PROXY_HOPS`.
+   * **Validasi Payload Terpusat (`readJson` + Zod)**: Seluruh endpoint mutasi memvalidasi batas ukuran JSON dan skema tipe secara ketat.
+   * **PPUR TPS Scoping**: Petugas PPUR dibatasi di sisi server hanya untuk menerbitkan/mencabut token pada `tpsId` penugasannya.
+3. **Service Layer**: Mengimplementasikan logika pemira secara deterministik (`token.ts`, `hash-chain.ts`, `ba-signing.ts`, `ba-canonical.ts`, `totp.ts`, `snapshot-hub.ts`, serta penandatanganan **Multi-Signature Ed25519 berbasis WebCrypto API** langsung di browser saksi/komisioner sehingga kunci privat tidak pernah meninggalkan perangkat penanda tangan).
+4. **Data Access Layer**: Memanfaatkan Prisma ORM (13 entitas) dengan `@prisma/adapter-libsql` untuk fleksibilitas SQLite lokal maupun Turso LibSQL Cloud.
 
 ---
 
@@ -186,8 +183,8 @@ sequenceDiagram
    Setiap surat suara yang masuk mengunci pointer rantai TPS (`Tps.lastChainHash`) secara sekuensial. Hal ini mencegah terjadinya *race condition* atau *forking* rantai suara saat dua bilik suara mengirimkan coblosan pada milidetik yang sama.
 2. **Pembersihan Jembatan Transien Seketika**:
    Nilai `pendingTokenHash` pada tabel `Voter` dihapus secara permanen di dalam transaksi yang sama. Tidak ada kondisi balapan (*race condition*) di mana suara tersimpan namun penanda identitas masih tertinggal.
-3. **Penyebaran Data Real-Time Non-Blocking (Server-Sent Events)**:
-   Setelah transaksi commit, event disiarkan ke *Memory Bus* internal (`src/lib/server/bus.ts`). Koneksi HTTP streaming SSE pada dasbor Panwaslu menerima notifikasi instan tanpa melakukan kueri berulang (*polling free*) yang membebani kinerja basis data.
+3. **Penyebaran Data Real-Time & Snapshot Hub (`src/lib/server/snapshot-hub.ts`)**:
+   Setelah transaksi commit, pembaruan status disiarkan melalui `snapshot-hub.ts` bersama aliran SSE (`/api/stream`) dan mekanisme *visibility-aware polling* di klien. Arsitektur ini mencegah badai kueri (*query storm*) ke Turso LibSQL pada saat ratusan tab pemantau terbuka bersamaan.
 
 ---
 
@@ -197,43 +194,28 @@ Development View menyajikan tata kelola kode sumber pada repositori produksi `Sm
 
 ```
 src/
-├── app/                                # Next.js App Router (Routing & Halaman)
-│   ├── (kiosk)/                        # Lingkungan Bilik Suara Mandiri
-│   │   └── bilik/                      # Step 1: Gate Token -> Step 2: Ballots -> Step 3: Review -> Step 4: Success
-│   ├── (ppur)/                         # Lingkungan Meja Registrasi TPS
-│   │   └── ppur/                       # Pencarian DPT, Check-in KTM, & Slip Token Printer
-│   ├── (kpum)/                         # Lingkungan Komisioner Penyelenggara
-│   │   └── kpum/                       # Manajemen DPT, Paslon, Vault Gate, & Berita Acara
-│   ├── (panwaslu)/                     # Lingkungan Badan Pengawas Pemira
-│   │   └── panwaslu/                   # Live Audit Rantai Hash, Logs, & Laporan Sengketa
-│   ├── (public)/                       # Lingkungan Terbuka Mahasiswa
-│   │   └── verify/                     # Audit Mandiri Struk Suara oleh Pemilih
-│   └── api/                            # REST API Endpoints & SSE Streams
-│       ├── auth/                       # Login Petugas, Logout, Session Profile, 2FA
-│       ├── bilik/                      # Validasi Token & Submit Suara Zero-Knowledge
-│       ├── pleno/                      # Buka Kunci Hasil Suara & Download Berita Acara PDF
-│       └── sse/                        # Real-Time Event Stream Monitor Panwaslu
-├── components/                         # Pustaka Komponen Antarmuka Pengguna
-│   ├── ui/                             # Komponen Primitif (TactileButton, BentoCard, Badge)
-│   ├── kiosk/                          # Komponen Khusus Bilik (BallotCard, EmptyBox, Keypad)
-│   ├── ppur/                           # Komponen Meja Registrasi (TokenSlipModal, QueueTable)
-│   └── pleno/                          # Komponen Sidang Pleno (TurnoutBar, HashVerifier)
+├── app/                                # Next.js 16 App Router (Routing & Halaman)
+│   ├── page.tsx                        # Gerbang Terpadu RBAC (Portal Publik, PPUR, KPUM, Panwaslu, Operator)
+│   ├── pemilih/                        # Bilik Suara BYOD 100% Online (Token/QR -> DPM -> BEM -> HIMA -> Struk)
+│   ├── cek-struk/                      # Verifikasi Struk Suara Digital Mandiri oleh Pemilih
+│   ├── verifikasi/ & verify/           # Verifikasi Publik Berita Acara & Multi-Signature Ed25519
+│   ├── offline/                        # Halaman Cadangan PWA Offline
+│   ├── fonts/                          # 3 Font Self-Hosted (.woff2: Playfair, Bricolage, Plus Jakarta)
+│   └── api/                            # REST API Endpoints & SSE Streams (tervalidasi readJson + Zod)
+│       ├── auth/                       # Login Petugas, Logout, Session, 2FA TOTP, Ganti Sandi
+│       ├── pemilih/                    # Validasi Token, Submit Suara Atomik, Kunci Suaraku
+│       ├── ppur/                       # Pencarian DPT & Terbit/Cabut Token (ketat TPS Scoping)
+│       ├── admin/                      # DPT CSV, CRUD Kandidat + Foto BLOB, Operator, Segel & Reset
+│       ├── tally/                      # Pleno Vault Lock (423), Unlock, Rekapitulasi, BA & Multisig
+│       ├── kiosk/                      # Deprecated -> Mengembalikan HTTP 410 Gone
+│       └── stream/                     # Real-Time Event Stream & Snapshot Monitor Panwaslu
+├── components/                         # Pustaka Komponen Antarmuka Pengguna (Editorial Botanical Hibrida)
 ├── lib/                                # Core Engine & Modul Kriptografi Sistem
-│   ├── crypto/                         # Algoritma Kriptografi Dasar
-│   │   ├── ballot-hash-chain.ts        # SHA-256 Hash Chaining & Chain Integrity Verifier
-│   │   ├── receipt.ts                  # Voter Receipt Generator & Validator
-│   │   ├── time-jitter.ts              # Cryptographic Microsecond Jitter Injection
-│   │   └── token-generator.ts          # CSPRNG Crockford-Base32 6-Character Token
-│   ├── server/                         # Layanan Server-Side Khusus
-│   │   ├── ba-signing.ts               # Ed25519 Keypair Generation, Signing & Verification
-│   │   ├── ba-canonical.ts             # Deterministic Canonical C-KWE Text Normalization
-│   │   ├── totp.ts                     # RFC 6238 TOTP, AES-256-GCM Secret Encryption, scrypt
-│   │   ├── bus.ts                      # Internal Pub/Sub In-Memory Event Dispatcher
-│   │   └── rate-limit.ts               # Sliding Window Rate Limiting Engine
-│   ├── db.ts                           # Dual-Mode Prisma Client Singleton Factory
-│   └── types.ts                        # Definisi Tipe Data TypeScript Statis
-└── styles/
-    └── globals.css                     # Variabel CSS Tema Neo-Editorial Botanical
+│   ├── crypto/                         # hash-chain.ts, token.ts, receipt.ts, ba-canonical.ts, webcrypto-ed25519.ts
+│   ├── server/                         # auth.ts, ba-signing.ts, totp.ts, rate-limit.ts (RateLimitBucket), snapshot-hub.ts, read-json.ts
+│   ├── db/                             # ballot-service.ts, archive-service.ts, prisma.ts (Dual-Mode SQLite/Turso)
+│   └── ui/                             # color-contrast.ts (helper textOn() WCAG AA)
+└── app/globals.css                     # Token CSS Editorial Botanical Hibrida (Linen, Field, Poppy)
 ```
 
 ---
@@ -432,8 +414,8 @@ Akun pengelola sistem (Operator KPUM, Panwaslu, ITPO) dilindungi autentikasi dua
 | **Tampering** (Manipulasi Data) | Peretas atau oknum internal mengubah baris data perolehan suara paslon langsung pada tabel database. | **Kritis** | 1. Penerapan rantai hash SHA-256 berantai per TPS (`ballotHash`). Setiap perubahan data akan merusak rantai secara matematis.<br>2. Kanonikal Berita Acara disegel tanda tangan digital Ed25519.<br>3. Log audit bersifat *append-only*. |
 | **Repudiation** (Penyangkalan) | Saksi atau komisioner menyangkal telah menyetujui hasil perhitungan suara sidang pleno. | **Sedang** | 1. Dokumen Berita Acara ditandatangani secara kriptografis menggunakan kunci privat sistem.<br>2. Setiap aksi admin dicatat dalam `AuditLog` yang mencantumkan nama operator, IP, dan timestamp server. |
 | **Information Disclosure** (Kebocoran Data) | Pengawas atau DBA membongkar basis data untuk melihat siapa mencoblos siapa (pilihan politik mahasiswa). | **Kritis** | 1. Hukum 1: Ketiadaan relasi Foreign Key antara pemilih dan kotak suara.<br>2. Pembersihan jembatan transien `pendingTokenHash` seketika saat vote dikirim.<br>3. Injeksi timestamp jittering ($\pm 3-8$ dtk) untuk mencegah korelasi waktu. |
-| **Denial of Service** (Kelumpuhan Layanan) | Penyerang mengirimkan jutaan request ke bilik suara atau meja PPUR untuk melumpuhkan pemilihan. | **Tinggi** | 1. Jaringan On-Premise LAN terisolasi dari internet luar kampus.<br>2. Rate Limiting sliding window in-memory pada middleware.<br>3. Engine basis data lokal NVMe WAL mode mampu melayani ribuan read/sec tanpa bottleneck jaringan. |
-| **Elevation of Privilege** (Eskalasi Wewenang) | Petugas meja registrasi PPUR mencoba mengeksekusi fitur buka kunci pleno atau menghapus DPT. | **Tinggi** | 1. RBAC Middleware ketat: Pemeriksaan peran (`KPUM, PPUR, PANWASLU, SAKSI, ITPO`) pada setiap handler rute.<br>2. Kunci sesi dienkripsi HMAC dengan rahasia server. |
+| **Denial of Service** (Kelumpuhan Layanan) | Penyerang mengirimkan jutaan request ke bilik suara atau meja PPUR untuk melumpuhkan pemilihan. | **Tinggi** | 1. Rate Limiting persisten di tabel `RateLimitBucket` lintas instance serverless (`campusNatLimit` 300 req/menit per IP + 6 req/menit per token) dengan ekstraksi IP tepercaya `PEMIRA_TRUSTED_PROXY_HOPS`.<br>2. Validasi ukuran payload terpusat (`readJson` + Zod) dan `snapshot-hub.ts` untuk mencegah *query storm*.<br>3. Engine SQLite WAL / Turso LibSQL + PWA offline draft (`/offline`). |
+| **Elevation of Privilege** (Eskalasi Wewenang) | Petugas meja registrasi PPUR mencoba mengeksekusi fitur buka kunci pleno atau menerbitkan token lintas TPS. | **Tinggi** | 1. RBAC Middleware ketat pada setiap handler rute (`KPUM, PPUR, PANWASLU, SAKSI, ITPO`).<br>2. Server-side **PPUR TPS Scoping** menolak akses penerbitan/pencabutan token lintas TPS (`403 Forbidden`).<br>3. Kunci sesi HMAC + 2FA TOTP AES-256-GCM. |
 
 ### 4.2 Analisis Kerentanan Transien & Serangan Analisis Waktu (Side-Channel)
 Salah satu serangan paling berbahaya pada sistem e-voting anonim adalah **Side-Channel Timing Correlation Attack**:
