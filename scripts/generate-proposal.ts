@@ -1168,7 +1168,7 @@ async function generateProposal(): Promise<void> {
     ],
   });
 
-  const outPath = path.join(rootDir, "Proposal_Tugas_Akhir_Smart_Pemira_PoltekCWE.docx");
+  const outPath = path.join(rootDir, "Proposal TA PD Terapan.docx");
   const buffer = await Packer.toBuffer(doc);
   fs.writeFileSync(outPath, buffer);
   console.log(`Proposal DOCX berhasil dibuat: ${outPath} (${buffer.byteLength.toLocaleString("id-ID")} bytes)`);

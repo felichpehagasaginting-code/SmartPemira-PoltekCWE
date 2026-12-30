@@ -20,7 +20,7 @@
    - 3.4 [04_ENTITY_RELATIONSHIP_DIAGRAM_ERD (Data Design & Dictionary)](#34-04_entity_relationship_diagram_erd-data-design--dictionary)
    - 3.5 [05_WIREFRAME_DAN_MOCKUP_UIUX (Design System & Visual Catalog)](#35-05_wireframe_dan_mockup_uiux-design-system--visual-catalog)
    - 3.6 [06_SOFTWARE_ARCHITECTURE_DOCUMENT_SAD (4+1 Architectural Views)](#36-06_software_architecture_document_sad-41-architectural-views)
-   - 3.7 [07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Paper IEEE)](#37-07_publikasi_ilmiah-proposal-tugas-akhir--paper-ieee)
+   - 3.7 [07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Bibliografi)](#37-07_publikasi_ilmiah-proposal-tugas-akhir--bibliografi)
    - 3.8 [08_RUNBOOK_HARI_H s/d 10_PANDUAN_PENGGUNA](#38-08_runbook_hari_h-sd-10_panduan_pengguna)
 4. [Matriks Keterhubungan Antar Dokumen (Document Traceability Matrix)](#4-matriks-keterhubungan-antar-dokumen-document-traceability-matrix)
 5. [Riwayat Versi & Log Perubahan Dokumen](#5-riwayat-versi--log-perubahan-dokumen)
@@ -74,9 +74,8 @@ Dokumentasi/
 ├── 06_SOFTWARE_ARCHITECTURE_DOCUMENT_SAD/                   # [Fase 6: Arsitektur Sistem & Spesifikasi Keamanan]
 │   └── DOKUMEN_ARSITEKTUR_PERANGKAT_LUNAK_SAD.md            # Kruchten 4+1 View, Kriptografi, STRIDE & Dual-Mode DB
 │
-├── 07_PUBLIKASI_ILMIAH/                                     # [Fase 7: Diseminasi Akademik, Proposal & Publikasi IEEE]
+├── 07_PUBLIKASI_ILMIAH/                                     # [Fase 7: Proposal Tugas Akhir & Bibliografi]
 │   ├── PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md                # Proposal Tugas Akhir Sem 3 (Pemrograman Database Terapan)
-│   ├── PAPER_IEEE_SMART_PEMIRA.md                           # Manuskrip Ilmiah Konferensi IEEE 2-Kolom
 │   └── REFERENCES.bib                                       # Bibliografi BibTeX Standar IEEE (Terverifikasi)
 │
 ├── 08_RUNBOOK_HARI_H/                                       # [Fase 8: Operasional Lapangan & Tanggap Darurat]
@@ -188,10 +187,9 @@ Dokumentasi/
 
 ---
 
-### 3.7 07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Paper IEEE)
-* [**PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md): Proposal Tugas Akhir Semester 3 mata kuliah **Pemrograman Database Terapan** (Dosen Pengampu: Ahmad Rizal, S.T., M.M.S.I.; tim 6 mahasiswa TRPL Poltek CWE) dengan format rapi A4 4-3-3-3 cm & tabel/sitasi IEEE, dilengkapi ERD visual PNG (`erd-smart-pemira-zk.png`), logo resmi (`logo-poltek-cwe.png`), galeri 22 gambar modul, dan dikompilasi ke `Proposal_Tugas_Akhir_Smart_Pemira_PoltekCWE.docx` via `npm run generate:proposal`.
-* [**PAPER_IEEE_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PAPER_IEEE_SMART_PEMIRA.md): Manuskrip ilmiah konferensi IEEE dua kolom (*Dual-Layer Zero-Knowledge Ballot Architecture with Ephemeral Hash-Chaining and Ed25519 Multi-Signature Verification for High-Integrity Campus Elections*), dikompilasi ke `Paper_IEEE_Smart_Pemira_PoltekCWE.docx` via `npm run generate:paper`.
-* [**REFERENCES.bib**](07_PUBLIKASI_ILMIAH/REFERENCES.bib): Bibliografi BibTeX terverifikasi (siap impor Zotero/Mendeley/EndNote) memuat paper primer `Journal-Ref/` serta standar IEEE/ACM/IETF/NIST.
+### 3.7 07_PUBLIKASI_ILMIAH (Proposal Tugas Akhir & Bibliografi)
+* [**PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md**](07_PUBLIKASI_ILMIAH/PROPOSAL_TUGAS_AKHIR_SMART_PEMIRA.md): Proposal Tugas Akhir Semester 3 mata kuliah **Pemrograman Database Terapan** (Dosen Pengampu: Ahmad Rizal, S.T., M.M.S.I.; tim 6 mahasiswa TRPL Poltek CWE) dengan format rapi A4 4-3-3-3 cm & tabel/sitasi IEEE, dilengkapi ERD visual PNG (`erd-smart-pemira-zk.png`), logo resmi (`logo-poltek-cwe.png`), galeri 22 gambar modul, dan dikompilasi ke `Proposal TA PD Terapan.docx` via `npm run generate:proposal`.
+* [**REFERENCES.bib**](07_PUBLIKASI_ILMIAH/REFERENCES.bib): Bibliografi BibTeX terverifikasi (siap impor Zotero/Mendeley/EndNote) memuat referensi jurnal & standar IEEE/ACM/IETF/NIST.
 
 ### 3.8 08_RUNBOOK_HARI_H s/d 10_PANDUAN_PENGGUNA
 * [**SOP_OPERASIONAL_HARI_H.md**](08_RUNBOOK_HARI_H/SOP_OPERASIONAL_HARI_H.md): SOP operasional Hari-H, checklist pra-pembukaan, PPUR *TPS scoping*, pemulihan luring, dan prosedur tanggap darurat (*Emergency Freeze*).
